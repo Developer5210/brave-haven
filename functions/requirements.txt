@@ -1,0 +1,4 @@
+requests
+firebase_functions~=0.1.0
+firebase-admin>=6.0.0
+twilio>=8.0.0

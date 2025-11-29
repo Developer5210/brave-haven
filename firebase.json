@@ -1,0 +1,35 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "bravehaven-dev-2025",
+          "appId": "1:1001168856447:android:fb2a3a8c4a8b5dc7f7e64a",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "bravehaven-dev-2025",
+          "configurations": {
+            "android": "1:1001168856447:android:fb2a3a8c4a8b5dc7f7e64a",
+            "ios": "1:1001168856447:ios:40091bfb3bf2ca2df7e64a"
+          }
+        }
+      }
+    }
+  },
+
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+plugins {
+    id("com.android.application")
+    id("com.google.gms.google-services")
+    id("org.jetbrains.kotlin.android")     // modern plugin id
+    id("dev.flutter.flutter-gradle-plugin")
+}
+
+android {
+    namespace = "com.mybravehaven.app"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    // AGP 8.x runs on JDK 17. Align the module’s bytecode accordingly.
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17.toString()
+    }
+
+    defaultConfig {
+        applicationId = "com.mybravehaven.app"
+        minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+    // Vosk
+    implementation("com.alphacephei:vosk-android:0.3.47")
+
+    // Use the Firebase Android BoM (v34.x+, where KTX artifacts are removed)
+    implementation(platform("com.google.firebase:firebase-bom:34.4.0"))
+
+    // Cloud Functions client (no version when using the BoM)
+    implementation("com.google.firebase:firebase-functions")
+}
