@@ -1,4 +1,4 @@
-// lib/features/wake_words/domain/usecases/download/download_wake_word_media_usecase.dart
+// lib/features/wake_words/domain/usecases/download_wake_word_media_usecase.dart
 
 import 'dart:io';
 
@@ -7,9 +7,9 @@ import 'package:dartz/dartz.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../../../../core/errors/failures.dart';
-import '../../../../../core/service_locator.dart';
-import '../../../data/datasources/wake_word_local_datasource.dart';
+import '../../../../core/errors/failures.dart';
+import '../../../../core/service_locator.dart';
+import '../../data/datasources/wake_word_local_datasource.dart';
 
 // ========== Download Media Params ==========
 class DownloadMediaParams {

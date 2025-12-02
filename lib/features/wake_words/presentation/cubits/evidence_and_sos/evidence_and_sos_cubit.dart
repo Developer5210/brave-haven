@@ -10,13 +10,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart' as ja;
 
 import '../../../domain/entities/recording_status_entity.dart';
-import '../../../domain/usecases/download/download_evidence_audio_usecase.dart';
-import '../../../domain/usecases/evidence_and_sos/delete_evidence_usecase.dart';
-import '../../../domain/usecases/evidence_and_sos/delete_sos_usecase.dart';
-import '../../../domain/usecases/evidence_and_sos/get_all_evidence_usecase.dart';
-import '../../../domain/usecases/evidence_and_sos/get_all_sos_usecase.dart';
-import '../../../domain/usecases/evidence_and_sos/get_recording_status_usecase.dart';
-import '../../../domain/usecases/evidence_and_sos/save_recording_usecase.dart';
+import '../../../domain/usecases/download_evidence_audio_usecase.dart';
+import '../../../domain/usecases/wake_word_local_usecases.dart';
+import '../../../domain/usecases/wake_word_native_usecases.dart';
 import 'evidence_and_sos_state.dart';
 
 class EvidenceAndSosCubit extends Cubit<EvidenceAndSosState> {

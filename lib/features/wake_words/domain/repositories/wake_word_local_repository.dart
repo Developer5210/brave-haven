@@ -4,6 +4,8 @@ import 'package:dartz/dartz.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../data/models/wake_word_model.dart';
+import '../entities/evidence_entity.dart';
+import '../entities/sos_entity.dart';
 import '../entities/wake_word_entity.dart';
 
 abstract class WakeWordLocalRepository {
@@ -11,11 +13,13 @@ abstract class WakeWordLocalRepository {
 
   Future<Failure?> delete(String wakeWordId);
 
-  Future<Failure?> markAllSynced();
-
-  Future<Failure?> markAsFailed(String wakeWordId, String error);
-
   Future<Either<Failure, List<WakeWordEntity>>> getAll();
 
-  Future<Either<Failure, List<WakeWordEntity>>> getUnsynced();
+  Future<Either<Failure, List<EvidenceEntity>>> getAllEvidence();
+
+  Future<Failure?> deleteEvidence(String evidenceId);
+
+  Future<Either<Failure, List<SosEntity>>> getAllSos();
+
+  Future<Failure?> deleteSos(String sosId);
 }

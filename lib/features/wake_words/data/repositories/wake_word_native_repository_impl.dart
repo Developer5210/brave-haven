@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/recording_result_entity.dart';
+import '../../domain/entities/recording_status_entity.dart';
 import '../../domain/entities/service_status_entity.dart';
 import '../../domain/repositories/wake_word_native_repository.dart';
 import '../datasources/wake_word_local_datasource.dart';
@@ -59,5 +60,20 @@ class WakeWordNativeRepositoryImpl implements WakeWordNativeRepository {
         (entity) => Right(entity),
       ),
     );
+  }
+
+  @override
+  Future<Either<Failure, RecordingStatusEntity>> getRecordingStatus() async {
+    final result = await nativeDatasource.getRecordingStatus();
+
+    return result.fold(
+      (failure) => Left(failure),
+      (model) => model.toEntitySafe(),
+    );
+  }
+
+  @override
+  Future<Failure?> stopAndSaveRecording() {
+    return nativeDatasource.stopAndSaveRecording();
   }
 }

@@ -3,6 +3,8 @@
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/errors/failures.dart';
+import '../../domain/entities/evidence_entity.dart';
+import '../../domain/entities/sos_entity.dart';
 import '../../domain/entities/wake_word_entity.dart';
 import '../../domain/repositories/wake_word_local_repository.dart';
 import '../datasources/wake_word_local_datasource.dart';
@@ -20,13 +22,6 @@ class WakeWordLocalRepositoryImpl implements WakeWordLocalRepository {
 
   @override
   Future<Failure?> delete(String wakeWordId) => datasource.delete(wakeWordId);
-
-  @override
-  Future<Failure?> markAllSynced() => datasource.markAllSynced();
-
-  @override
-  Future<Failure?> markAsFailed(String wakeWordId, String error) =>
-      datasource.markAsFailed(wakeWordId, error);
 
   @override
   Future<Either<Failure, List<WakeWordEntity>>> getAll() async {
@@ -49,22 +44,58 @@ class WakeWordLocalRepositoryImpl implements WakeWordLocalRepository {
   }
 
   @override
-  Future<Either<Failure, List<WakeWordEntity>>> getUnsynced() async {
-    final either = await datasource.getUnsynced();
-    return either.fold((failure) => Left(failure), (models) {
-      final entities = <WakeWordEntity>[];
+  Future<Either<Failure, List<EvidenceEntity>>> getAllEvidence() async {
+    final result = await datasource.getAllEvidence();
+
+    return result.fold((failure) => Left(failure), (models) {
+      final entities = <EvidenceEntity>[];
+
       for (final model in models) {
-        final result = model.toEntitySafe();
-        if (result.isLeft()) {
+        final entityResult = model.toEntitySafe();
+        if (entityResult.isLeft()) {
           return Left(
-            result.swap().getOrElse(
-              () => CacheFailure('Wake word mapping error'),
-            ),
+            entityResult.swap().getOrElse(() => CacheFailure('Mapping error')),
           );
         }
-        entities.add(result.getOrElse(() => throw StateError('unreachable')));
+        entities.add(
+          entityResult.getOrElse(() => throw StateError('unreachable')),
+        );
       }
+
       return Right(entities);
     });
+  }
+
+  @override
+  Future<Failure?> deleteEvidence(String evidenceId) {
+    return datasource.deleteEvidence(evidenceId);
+  }
+
+  @override
+  Future<Either<Failure, List<SosEntity>>> getAllSos() async {
+    final result = await datasource.getAllSos();
+
+    return result.fold((failure) => Left(failure), (models) {
+      final entities = <SosEntity>[];
+
+      for (final model in models) {
+        final entityResult = model.toEntitySafe();
+        if (entityResult.isLeft()) {
+          return Left(
+            entityResult.swap().getOrElse(() => CacheFailure('Mapping error')),
+          );
+        }
+        entities.add(
+          entityResult.getOrElse(() => throw StateError('unreachable')),
+        );
+      }
+
+      return Right(entities);
+    });
+  }
+
+  @override
+  Future<Failure?> deleteSos(String sosId) {
+    return datasource.deleteSos(sosId);
   }
 }

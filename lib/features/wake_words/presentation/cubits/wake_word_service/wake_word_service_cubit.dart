@@ -8,9 +8,7 @@ import '../../../../profile/domain/usecases/profile_local_usecases.dart';
 import '../../../../trusted_contacts/domain/usecases/trusted_contacts_usecases.dart';
 import '../../../constants/wake_word_constants.dart';
 import '../../../data/models/service_config_model.dart';
-import '../../../domain/usecases/native/get_service_status_usecase.dart';
-import '../../../domain/usecases/native/start_service_usecase.dart';
-import '../../../domain/usecases/native/stop_service_usecase.dart';
+import '../../../domain/usecases/wake_word_native_usecases.dart';
 import 'wake_word_service_state.dart';
 
 class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {

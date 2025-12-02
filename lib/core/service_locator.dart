@@ -68,36 +68,18 @@ import '../features/trusted_contacts/data/repositories/trusted_contact_local_rep
 import '../features/trusted_contacts/domain/repositories/trusted_contact_local_repository.dart';
 import '../features/trusted_contacts/domain/usecases/trusted_contacts_usecases.dart';
 import '../features/trusted_contacts/presentation/cubit/trusted_contacts_cubit.dart';
-import '../features/wake_words/data/datasources/evidence_and_sos_datasource.dart';
-import '../features/wake_words/data/datasources/evidence_and_sos_datasource_impl.dart';
 import '../features/wake_words/data/datasources/wake_word_local_datasource.dart';
 import '../features/wake_words/data/datasources/wake_word_local_datasource_impl.dart';
 import '../features/wake_words/data/datasources/wake_word_native_datasource.dart';
 import '../features/wake_words/data/datasources/wake_word_native_datasource_impl.dart';
-import '../features/wake_words/data/repositories/evidence_and_sos_repository_impl.dart';
 import '../features/wake_words/data/repositories/wake_word_local_repository_impl.dart';
 import '../features/wake_words/data/repositories/wake_word_native_repository_impl.dart';
-import '../features/wake_words/domain/repositories/evidence_and_sos_repository.dart';
 import '../features/wake_words/domain/repositories/wake_word_local_repository.dart';
 import '../features/wake_words/domain/repositories/wake_word_native_repository.dart';
-import '../features/wake_words/domain/usecases/download/download_evidence_audio_usecase.dart';
-import '../features/wake_words/domain/usecases/download/download_wake_word_media_usecase.dart';
-import '../features/wake_words/domain/usecases/evidence_and_sos/delete_evidence_usecase.dart';
-import '../features/wake_words/domain/usecases/evidence_and_sos/delete_sos_usecase.dart';
-import '../features/wake_words/domain/usecases/evidence_and_sos/get_all_evidence_usecase.dart';
-import '../features/wake_words/domain/usecases/evidence_and_sos/get_all_sos_usecase.dart';
-import '../features/wake_words/domain/usecases/evidence_and_sos/get_recording_status_usecase.dart';
-import '../features/wake_words/domain/usecases/evidence_and_sos/save_recording_usecase.dart';
-import '../features/wake_words/domain/usecases/local/delete_wake_word_usecase.dart';
-import '../features/wake_words/domain/usecases/local/get_all_wake_words_usecase.dart';
-import '../features/wake_words/domain/usecases/local/get_unsynced_wake_words_usecase.dart';
-import '../features/wake_words/domain/usecases/local/mark_wake_words_synced_usecase.dart';
-import '../features/wake_words/domain/usecases/local/save_wake_word_usecase.dart';
-import '../features/wake_words/domain/usecases/native/check_model_ready_usecase.dart';
-import '../features/wake_words/domain/usecases/native/get_service_status_usecase.dart';
-import '../features/wake_words/domain/usecases/native/record_and_recognize_usecase.dart';
-import '../features/wake_words/domain/usecases/native/start_service_usecase.dart';
-import '../features/wake_words/domain/usecases/native/stop_service_usecase.dart';
+import '../features/wake_words/domain/usecases/download_evidence_audio_usecase.dart';
+import '../features/wake_words/domain/usecases/download_wake_word_media_usecase.dart';
+import '../features/wake_words/domain/usecases/wake_word_local_usecases.dart';
+import '../features/wake_words/domain/usecases/wake_word_native_usecases.dart';
 import '../features/wake_words/presentation/cubits/evidence_and_sos/evidence_and_sos_cubit.dart';
 import '../features/wake_words/presentation/cubits/wake_word_manager/wake_word_manager_cubit.dart';
 import '../features/wake_words/presentation/cubits/wake_word_recorder/wake_word_recorder_cubit.dart';
@@ -340,10 +322,6 @@ Future<void> _wakeWords() async {
     () => WakeWordNativeDatasourceImpl(),
   );
 
-  sl.registerLazySingleton<EvidenceAndSosDatasource>(
-    () => EvidenceAndSosDatasourceImpl(sl()),
-  );
-
   // ============================================================
   // WAKE WORDS - REPOSITORIES
   // ============================================================
@@ -356,10 +334,6 @@ Future<void> _wakeWords() async {
     () => WakeWordNativeRepositoryImpl(sl(), sl()),
   );
 
-  sl.registerLazySingleton<EvidenceAndSosRepository>(
-    () => EvidenceAndSosRepositoryImpl(sl()),
-  );
-
   // ============================================================
   // WAKE WORDS - USE CASES (LOCAL)
   // ============================================================
@@ -367,8 +341,12 @@ Future<void> _wakeWords() async {
   sl.registerLazySingleton(() => SaveWakeWordUseCase(sl()));
   sl.registerLazySingleton(() => DeleteWakeWordUseCase(sl()));
   sl.registerLazySingleton(() => GetAllWakeWordsUseCase(sl()));
-  sl.registerLazySingleton(() => GetUnsyncedWakeWordsUseCase(sl()));
-  sl.registerLazySingleton(() => MarkWakeWordsSyncedUseCase(sl()));
+  sl.registerLazySingleton(() => GetAllEvidenceUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteEvidenceUseCase(sl()));
+  sl.registerLazySingleton(() => GetAllSosUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteSosUseCase(sl()));
+  sl.registerLazySingleton(() => GetRecordingStatusUseCase(sl()));
+  sl.registerLazySingleton(() => SaveRecordingUseCase(sl()));
 
   // ============================================================
   // WAKE WORDS - USE CASES (NATIVE)
@@ -379,17 +357,6 @@ Future<void> _wakeWords() async {
   sl.registerLazySingleton(() => StopServiceUseCase(sl()));
   sl.registerLazySingleton(() => GetServiceStatusUseCase(sl()));
   sl.registerLazySingleton(() => CheckModelReadyUseCase(sl()));
-
-  // ============================================================
-  // WAKE WORDS - USE CASES (Evidence & SOS)
-  // ============================================================
-
-  sl.registerLazySingleton(() => GetAllEvidenceUseCase(sl()));
-  sl.registerLazySingleton(() => DeleteEvidenceUseCase(sl()));
-  sl.registerLazySingleton(() => GetAllSosUseCase(sl()));
-  sl.registerLazySingleton(() => DeleteSosUseCase(sl()));
-  sl.registerLazySingleton(() => GetRecordingStatusUseCase(sl()));
-  sl.registerLazySingleton(() => SaveRecordingUseCase(sl()));
 
   // ============================================================
   // WAKE WORDS - USE CASES (DOWNLOAD) (NEW - ADD THESE)

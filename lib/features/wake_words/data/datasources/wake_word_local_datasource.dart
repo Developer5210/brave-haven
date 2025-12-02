@@ -3,6 +3,8 @@
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/errors/failures.dart';
+import '../models/evidence_model.dart';
+import '../models/sos_model.dart';
 import '../models/wake_word_model.dart';
 
 abstract class WakeWordLocalDatasource {
@@ -10,16 +12,18 @@ abstract class WakeWordLocalDatasource {
 
   Future<Failure?> delete(String wakeWordId);
 
-  Future<Failure?> markAllSynced();
-
-  Future<Failure?> markAsFailed(String wakeWordId, String error);
-
   Future<Either<Failure, List<WakeWordModel>>> getAll();
-
-  Future<Either<Failure, List<WakeWordModel>>> getUnsynced();
 
   Future<Failure?> updateEvidenceWithLocalPath(
     String evidenceId,
     String localPath,
   );
+
+  Future<Either<Failure, List<EvidenceModel>>> getAllEvidence();
+
+  Future<Failure?> deleteEvidence(String evidenceId);
+
+  Future<Either<Failure, List<SosModel>>> getAllSos();
+
+  Future<Failure?> deleteSos(String sosId);
 }

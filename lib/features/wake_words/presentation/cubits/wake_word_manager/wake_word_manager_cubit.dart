@@ -6,9 +6,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart' as ja;
 
-import '../../../domain/usecases/download/download_wake_word_media_usecase.dart';
-import '../../../domain/usecases/local/delete_wake_word_usecase.dart';
-import '../../../domain/usecases/local/get_all_wake_words_usecase.dart';
+import '../../../domain/usecases/download_wake_word_media_usecase.dart';
+import '../../../domain/usecases/wake_word_local_usecases.dart';
 import 'wake_word_manager_state.dart';
 
 class WakeWordManagerCubit extends Cubit<WakeWordManagerState> {

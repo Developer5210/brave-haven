@@ -7,9 +7,8 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../../core/native_permission_service.dart';
 import '../../../data/models/wake_word_model.dart';
-import '../../../domain/usecases/local/save_wake_word_usecase.dart';
-import '../../../domain/usecases/native/check_model_ready_usecase.dart';
-import '../../../domain/usecases/native/record_and_recognize_usecase.dart';
+import '../../../domain/usecases/wake_word_local_usecases.dart';
+import '../../../domain/usecases/wake_word_native_usecases.dart';
 import 'wake_word_recorder_state.dart';
 
 class WakeWordRecorderCubit extends Cubit<WakeWordRecorderState> {

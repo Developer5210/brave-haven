@@ -1,4 +1,4 @@
-// lib/features/wake_words/domain/usecases/download/download_evidence_audio_usecase.dart
+// lib/features/wake_words/domain/usecases/download_evidence_audio_usecase.dart
 
 import 'dart:io';
 
@@ -9,7 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../../../core/errors/failures.dart';
 import '../../../../../core/service_locator.dart';
-import '../../../data/datasources/wake_word_local_datasource.dart';
+import '../../data/datasources/wake_word_local_datasource.dart';
 
 // ========== Download Evidence Audio Params ==========
 class DownloadEvidenceAudioParams {
