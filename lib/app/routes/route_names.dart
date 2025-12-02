@@ -38,6 +38,9 @@ abstract class MyRouteNames {
   static const wakeWordRecorder = '/wake-words/record';
   static const wakeWordService = '/wake-words/service';
   static const evidenceAndSos = '/wake-words/evidence';
+  static const safetyServiceSettingsScreen = '/safety-services-settings-screen';
+  static const evidenceHistoryScreen = '/evidence-history-screen';
+  static const serviceControlScreen = '/service-control-screen';
 
   /// others to be set
   static const protected = '/protected';

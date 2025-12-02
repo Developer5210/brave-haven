@@ -11,6 +11,7 @@ class ConfirmDialog extends StatelessWidget {
   final String message;
   final String confirmText;
   final Color confirmColor;
+  final VoidCallback? onConfirm;
 
   const ConfirmDialog({
     super.key,
@@ -18,6 +19,7 @@ class ConfirmDialog extends StatelessWidget {
     required this.message,
     this.confirmText = 'Confirm',
     required this.confirmColor,
+    this.onConfirm,
   });
 
   @override
@@ -62,11 +64,14 @@ class ConfirmDialog extends StatelessWidget {
             Flexible(
               child: MyButtons.outline(
                 height: 45,
-                title: 'Delete',
+                title: confirmText,
                 textColor: MyAppColors.white,
                 borderColor: MyAppColors.red,
                 fillColor: MyAppColors.red,
-                onPressed: () => Navigator.pop(context, true),
+                onPressed: () {
+                  if (onConfirm != null) onConfirm!();
+                  Navigator.pop(context, true);
+                },
               ),
             ),
           ],

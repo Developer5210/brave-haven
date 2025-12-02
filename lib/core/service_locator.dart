@@ -1,5 +1,8 @@
 // lib/core/service_locator.dart
 
+import 'package:app/features/safety_module/presentation/bloc/evidence_history_cubit.dart';
+import 'package:app/features/safety_module/presentation/bloc/safety_service_settings_cubit.dart';
+import 'package:app/features/safety_module/presentation/bloc/service_control_cubit.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 
@@ -45,6 +48,7 @@ import '../features/profile/domain/repositories/profile_remote_repository.dart';
 import '../features/profile/domain/usecases/auth_usecases.dart';
 import '../features/profile/domain/usecases/profile_local_usecases.dart';
 import '../features/profile/domain/usecases/profile_remote_usecasses.dart';
+import '../features/safety_module/domain/usecases/validate_service_requirements_usecase.dart';
 import '../features/security/data/datasources/pin_local_datasource.dart';
 import '../features/security/data/datasources/pin_local_datasource_impl.dart';
 import '../features/security/data/datasources/security_questions_local_datasource.dart';
@@ -314,56 +318,64 @@ Future<void> _wakeWords() async {
   // WAKE WORDS - DATA SOURCES
   // ============================================================
 
-  sl.registerLazySingleton<WakeWordLocalDatasource>(
-    () => WakeWordLocalDatasourceImpl(sl()),
+  sl.registerSingleton<WakeWordLocalDatasource>(
+    WakeWordLocalDatasourceImpl(sl()),
   );
 
-  sl.registerLazySingleton<WakeWordNativeDatasource>(
-    () => WakeWordNativeDatasourceImpl(),
+  sl.registerSingleton<WakeWordNativeDatasource>(
+    WakeWordNativeDatasourceImpl(),
   );
 
   // ============================================================
   // WAKE WORDS - REPOSITORIES
   // ============================================================
 
-  sl.registerLazySingleton<WakeWordLocalRepository>(
-    () => WakeWordLocalRepositoryImpl(sl()),
+  sl.registerSingleton<WakeWordLocalRepository>(
+    WakeWordLocalRepositoryImpl(sl()),
   );
 
-  sl.registerLazySingleton<WakeWordNativeRepository>(
-    () => WakeWordNativeRepositoryImpl(sl(), sl()),
+  sl.registerSingleton<WakeWordNativeRepository>(
+    WakeWordNativeRepositoryImpl(sl(), sl()),
   );
 
   // ============================================================
   // WAKE WORDS - USE CASES (LOCAL)
   // ============================================================
 
-  sl.registerLazySingleton(() => SaveWakeWordUseCase(sl()));
-  sl.registerLazySingleton(() => DeleteWakeWordUseCase(sl()));
-  sl.registerLazySingleton(() => GetAllWakeWordsUseCase(sl()));
-  sl.registerLazySingleton(() => GetAllEvidenceUseCase(sl()));
-  sl.registerLazySingleton(() => DeleteEvidenceUseCase(sl()));
-  sl.registerLazySingleton(() => GetAllSosUseCase(sl()));
-  sl.registerLazySingleton(() => DeleteSosUseCase(sl()));
-  sl.registerLazySingleton(() => GetRecordingStatusUseCase(sl()));
-  sl.registerLazySingleton(() => SaveRecordingUseCase(sl()));
+  sl.registerFactory(() => SaveWakeWordUseCase(sl()));
+  sl.registerFactory(() => DeleteWakeWordUseCase(sl()));
+  sl.registerFactory(() => GetAllWakeWordsUseCase(sl()));
+  sl.registerFactory(() => GetAllEvidenceUseCase(sl()));
+  sl.registerFactory(() => DeleteEvidenceUseCase(sl()));
+  sl.registerFactory(() => GetAllSosUseCase(sl()));
+  sl.registerFactory(() => DeleteSosUseCase(sl()));
+  sl.registerFactory(() => GetRecordingStatusUseCase(sl()));
+  sl.registerFactory(() => SaveRecordingUseCase(sl()));
+  sl.registerFactory(
+    () => ValidateServiceRequirementsUseCase(
+      getUser: sl(),
+      getAllInterestProfiles: sl(),
+      getAllTrustedContacts: sl(),
+      getAllWakeWords: sl(),
+    ),
+  );
 
   // ============================================================
   // WAKE WORDS - USE CASES (NATIVE)
   // ============================================================
 
-  sl.registerLazySingleton(() => RecordAndRecognizeUseCase(sl()));
-  sl.registerLazySingleton(() => StartServiceUseCase(sl()));
-  sl.registerLazySingleton(() => StopServiceUseCase(sl()));
-  sl.registerLazySingleton(() => GetServiceStatusUseCase(sl()));
-  sl.registerLazySingleton(() => CheckModelReadyUseCase(sl()));
+  sl.registerFactory(() => RecordAndRecognizeUseCase(sl()));
+  sl.registerFactory(() => StartServiceUseCase(sl()));
+  sl.registerFactory(() => StopServiceUseCase(sl()));
+  sl.registerFactory(() => GetServiceStatusUseCase(sl()));
+  sl.registerFactory(() => CheckModelReadyUseCase(sl()));
 
   // ============================================================
   // WAKE WORDS - USE CASES (DOWNLOAD) (NEW - ADD THESE)
   // ============================================================
 
-  sl.registerLazySingleton(() => DownloadEvidenceAudioUseCase());
-  sl.registerLazySingleton(() => DownloadWakeWordMediaUseCase());
+  sl.registerFactory(() => DownloadEvidenceAudioUseCase());
+  sl.registerFactory(() => DownloadWakeWordMediaUseCase());
 
   // ============================================================
   // WAKE WORDS - CUBITS
@@ -405,6 +417,39 @@ Future<void> _wakeWords() async {
       getRecordingStatus: sl(),
       stopAndSaveRecording: sl(),
       downloadEvidenceAudio: sl(),
+    ),
+  );
+
+  sl.registerFactory(
+    () => EvidenceHistoryCubit(
+      getAllInterestProfiles: sl(),
+      getAllEvidence: sl(),
+      getAllSos: sl(),
+      deleteEvidence: sl(),
+      deleteSos: sl(),
+      downloadAudio: sl(),
+    ),
+  );
+
+  sl.registerFactory(
+    () => SafetyServiceSettingsCubit(
+      getUser: sl(),
+      getAllWakeWords: sl(),
+      getAllTrustedContacts: sl(),
+      getAllInterestProfiles: sl(),
+    ),
+  );
+
+  sl.registerFactory(
+    () => ServiceControlCubit(
+      validateRequirements: sl(),
+      getAllInterestProfiles: sl(),
+      startService: sl(),
+      stopService: sl(),
+      getServiceStatus: sl(),
+      getUser: sl(),
+      getRecordingStatus: sl(),
+      saveRecording: sl(),
     ),
   );
 }

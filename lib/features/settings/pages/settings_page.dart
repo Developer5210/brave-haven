@@ -54,6 +54,24 @@ class SettingsPage extends StatelessWidget {
           onTap: () => context.push(MyRouteNames.deleteAccount),
           isDestructive: true,
         ),
+        const SizedBox(height: 12),
+        SettingsTile(
+          title: 'Setting',
+          subtitle: 'Permanently delete your account and all data',
+          onTap: () => context.push(MyRouteNames.safetyServiceSettingsScreen),
+        ),
+        const SizedBox(height: 12),
+        SettingsTile(
+          title: 'History',
+          subtitle: 'Permanently delete your account and all data',
+          onTap: () => context.push(MyRouteNames.evidenceHistoryScreen),
+        ),
+        const SizedBox(height: 12),
+        SettingsTile(
+          title: 'Control',
+          subtitle: 'Permanently delete your account and all data',
+          onTap: () => context.push(MyRouteNames.serviceControlScreen),
+        ),
       ],
     );
   }

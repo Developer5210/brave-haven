@@ -19,6 +19,12 @@ import '../../features/notes/presentation/screens/notes_screen.dart';
 import '../../features/profile/presentation/bloc/profile_bloc.dart';
 import '../../features/profile/presentation/screens/auth_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/safety_module/presentation/bloc/evidence_history_cubit.dart';
+import '../../features/safety_module/presentation/bloc/safety_service_settings_cubit.dart';
+import '../../features/safety_module/presentation/bloc/service_control_cubit.dart';
+import '../../features/safety_module/presentation/screens/evidence_history_screen.dart';
+import '../../features/safety_module/presentation/screens/safety_service_settings_screen.dart';
+import '../../features/safety_module/presentation/screens/service_control_screen.dart';
 import '../../features/security/presentation/bloc/security_cubit.dart';
 import '../../features/security/presentation/screens/confirm_pin_screen.dart';
 import '../../features/security/presentation/screens/create_pin_screen.dart';
@@ -392,6 +398,33 @@ abstract class AppRouter {
         builder: (context, state) => BlocProvider.value(
           value: sl<EvidenceAndSosCubit>(),
           child: const EvidenceAndSosScreen(),
+        ),
+      ),
+
+      GoRoute(
+        name: MyRouteNames.safetyServiceSettingsScreen,
+        path: MyRouteNames.safetyServiceSettingsScreen,
+        builder: (context, state) => BlocProvider.value(
+          value: sl<SafetyServiceSettingsCubit>(),
+          child: const SafetyServiceSettingsScreen(),
+        ),
+      ),
+
+      GoRoute(
+        name: MyRouteNames.evidenceHistoryScreen,
+        path: MyRouteNames.evidenceHistoryScreen,
+        builder: (context, state) => BlocProvider.value(
+          value: sl<EvidenceHistoryCubit>(),
+          child: const EvidenceHistoryScreen(),
+        ),
+      ),
+
+      GoRoute(
+        name: MyRouteNames.serviceControlScreen,
+        path: MyRouteNames.serviceControlScreen,
+        builder: (context, state) => BlocProvider.value(
+          value: sl<ServiceControlCubit>(),
+          child: const ServiceControlScreen(),
         ),
       ),
 
