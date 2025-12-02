@@ -1,12 +1,13 @@
 // lib/features/wake_words/domain/entities/sos_entity.dart
 
+import '../../data/models/sos_recipient_model.dart';
+
 class SosEntity {
   final String sosId;
   final String userId;
   final String profileId;
-  final String message;
   final String wakeWord;
-  final List<String> sentTo;
+  final List<SosRecipientModel> recipients; // ⭐ Changed
   final double locationLat;
   final double locationLng;
   final String? locationAddress;
@@ -15,7 +16,7 @@ class SosEntity {
   final DateTime lastModifiedAt;
   final String? syncError;
 
-  // Profile fields (from JOIN)
+  // Profile fields
   final String? profileName;
   final String? profileEmail;
   final String? profilePhone;
@@ -28,9 +29,8 @@ class SosEntity {
     required this.sosId,
     required this.userId,
     required this.profileId,
-    required this.message,
     required this.wakeWord,
-    required this.sentTo,
+    required this.recipients,
     required this.locationLat,
     required this.locationLng,
     this.locationAddress,

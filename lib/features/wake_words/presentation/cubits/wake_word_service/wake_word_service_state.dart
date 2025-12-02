@@ -1,6 +1,5 @@
-// lib/features/wake_words/presentation/cubits/wake_word_service/wake_word_service_state.dart
-
 import '../../../../interest_profiles/domain/entities/interest_profile_entity.dart';
+import '../../../../profile/domain/entities/profile_entity.dart';
 import '../../../domain/entities/service_status_entity.dart';
 
 abstract class WakeWordServiceState {
@@ -21,13 +20,14 @@ class WakeWordServiceLoaded extends WakeWordServiceState {
   final List<InterestProfileEntity> profiles;
   final String? selectedProfileId;
   final int ttlMinutes;
-  final String sosMessage;
   final int trustedContactsCount;
+  final int shareableContactsCount;
   final bool hasMicrophonePermission;
   final bool hasLocationPermission;
   final bool hasBackgroundLocationPermission;
   final DateTime? serviceEndsAt;
   final String remainingTime;
+  final MyUserEntity? user; // 🆕 Added user
 
   const WakeWordServiceLoaded({
     required this.isRunning,
@@ -35,21 +35,23 @@ class WakeWordServiceLoaded extends WakeWordServiceState {
     required this.profiles,
     this.selectedProfileId,
     required this.ttlMinutes,
-    required this.sosMessage,
     required this.trustedContactsCount,
+    required this.shareableContactsCount,
     required this.hasMicrophonePermission,
     required this.hasLocationPermission,
     required this.hasBackgroundLocationPermission,
     this.serviceEndsAt,
     required this.remainingTime,
+    this.user, // 🆕 Added user
   });
 
   bool get canStartService =>
       hasMicrophonePermission &&
       hasLocationPermission &&
-      trustedContactsCount > 0 &&
+      shareableContactsCount > 0 &&
       selectedProfileId != null &&
-      sosMessage.isNotEmpty;
+      user != null && // 🆕 User must exist
+      user!.name.isNotEmpty; // 🆕 User must have name
 
   WakeWordServiceLoaded copyWith({
     bool? isRunning,
@@ -57,13 +59,14 @@ class WakeWordServiceLoaded extends WakeWordServiceState {
     List<InterestProfileEntity>? profiles,
     String? selectedProfileId,
     int? ttlMinutes,
-    String? sosMessage,
     int? trustedContactsCount,
+    int? shareableContactsCount,
     bool? hasMicrophonePermission,
     bool? hasLocationPermission,
     bool? hasBackgroundLocationPermission,
     DateTime? serviceEndsAt,
     String? remainingTime,
+    MyUserEntity? user, // 🆕 Added user
     bool clearSelectedProfile = false,
   }) {
     return WakeWordServiceLoaded(
@@ -74,8 +77,9 @@ class WakeWordServiceLoaded extends WakeWordServiceState {
           ? null
           : (selectedProfileId ?? this.selectedProfileId),
       ttlMinutes: ttlMinutes ?? this.ttlMinutes,
-      sosMessage: sosMessage ?? this.sosMessage,
       trustedContactsCount: trustedContactsCount ?? this.trustedContactsCount,
+      shareableContactsCount:
+          shareableContactsCount ?? this.shareableContactsCount,
       hasMicrophonePermission:
           hasMicrophonePermission ?? this.hasMicrophonePermission,
       hasLocationPermission:
@@ -85,6 +89,7 @@ class WakeWordServiceLoaded extends WakeWordServiceState {
           this.hasBackgroundLocationPermission,
       serviceEndsAt: serviceEndsAt ?? this.serviceEndsAt,
       remainingTime: remainingTime ?? this.remainingTime,
+      user: user ?? this.user, // 🆕 Added user
     );
   }
 }

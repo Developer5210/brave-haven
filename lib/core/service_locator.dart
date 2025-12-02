@@ -425,6 +425,7 @@ Future<void> _wakeWords() async {
       getServiceStatus: sl(),
       getAllInterestProfiles: sl(),
       getAllTrustedContacts: sl(),
+      getUser: sl(),
     ),
   );
 

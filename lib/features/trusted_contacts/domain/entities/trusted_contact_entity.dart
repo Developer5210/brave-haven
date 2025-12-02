@@ -10,6 +10,8 @@ class TrustedContactEntity {
   final ContactType contactType;
   final bool shareLiveLocation;
   final bool shareInterestProfile;
+  final String sosMessage;
+  final bool shareable;
   final bool isSynced;
   final DateTime lastModifiedAt;
   final String? syncError;
@@ -22,6 +24,8 @@ class TrustedContactEntity {
     required this.contactType,
     required this.shareLiveLocation,
     required this.shareInterestProfile,
+    required this.sosMessage,
+    required this.shareable,
     required this.isSynced,
     required this.lastModifiedAt,
     this.syncError,
@@ -36,6 +40,8 @@ class TrustedContactEntity {
     ContactType? contactType,
     bool? shareLiveLocation,
     bool? shareInterestProfile,
+    String? sosMessage,
+    bool? shareable,
     bool? isSynced,
     DateTime? lastModifiedAt,
     String? syncError,
@@ -48,6 +54,8 @@ class TrustedContactEntity {
       contactType: contactType ?? this.contactType,
       shareLiveLocation: shareLiveLocation ?? this.shareLiveLocation,
       shareInterestProfile: shareInterestProfile ?? this.shareInterestProfile,
+      sosMessage: sosMessage ?? this.sosMessage,
+      shareable: shareable ?? this.shareable,
       isSynced: isSynced ?? this.isSynced,
       lastModifiedAt: lastModifiedAt ?? this.lastModifiedAt,
       syncError: syncError ?? this.syncError,

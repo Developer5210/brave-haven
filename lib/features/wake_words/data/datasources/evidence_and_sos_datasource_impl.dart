@@ -1,7 +1,5 @@
 // lib/features/wake_words/data/datasources/evidence_and_sos_datasource_impl.dart
 
-import 'dart:convert';
-
 import 'package:dartz/dartz.dart';
 import 'package:flutter/services.dart';
 
@@ -86,35 +84,21 @@ class EvidenceAndSosDatasourceImpl implements EvidenceAndSosDatasource {
         ORDER BY s.last_modified_at DESC
       ''');
 
+      print('✅ Loaded ${rows.length} SOS records from database');
+
       final models = rows.map((row) {
-        // Parse sent_to recipients
-        final sentToRaw = row['sent_to'] as String?;
-        List<String> sentToList = [];
+        print('📋 Processing SOS: ${row['sos_id']}');
+        print('   sent_to length: ${(row['sent_to'] as String?)?.length ?? 0}');
 
-        if (sentToRaw != null && sentToRaw.isNotEmpty) {
-          try {
-            final decoded = jsonDecode(sentToRaw);
-            if (decoded is List) {
-              sentToList = decoded.map((e) => e.toString()).toList();
-            } else if (decoded is String) {
-              // Handle CSV format
-              sentToList = decoded.split(',').map((e) => e.trim()).toList();
-            }
-          } catch (_) {
-            // Fallback: treat as CSV
-            sentToList = sentToRaw.split(',').map((e) => e.trim()).toList();
-          }
-        }
-
-        return SosModel.fromJson({
-          ...row,
-          'sent_to': sentToList, // Pass as list
-        });
+        return SosModel.fromJson(row);
       }).toList();
 
+      print('✅ Parsed ${models.length} SOS models');
+
       return Right(models);
-    } catch (e) {
+    } catch (e, stackTrace) {
       print('❌ Error loading SOS: $e');
+      print('Stack trace: $stackTrace');
       return Left(CacheFailure('Failed to load SOS: $e'));
     }
   }

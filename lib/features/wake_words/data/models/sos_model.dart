@@ -1,19 +1,17 @@
 // lib/features/wake_words/data/models/sos_model.dart
 
-import 'dart:convert';
-
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/sos_entity.dart';
+import 'sos_recipient_model.dart';
 
 class SosModel {
   final String sosId;
   final String userId;
   final String profileId;
-  final String message;
   final String wakeWord;
-  final List<String> sentTo;
+  final List<SosRecipientModel> recipients; // ⭐ Changed from sentTo + message
   final double locationLat;
   final double locationLng;
   final String? locationAddress;
@@ -36,9 +34,8 @@ class SosModel {
     required this.sosId,
     required this.userId,
     required this.profileId,
-    required this.message,
     required this.wakeWord,
-    required this.sentTo,
+    required this.recipients,
     required this.locationLat,
     required this.locationLng,
     this.locationAddress,
@@ -62,9 +59,8 @@ class SosModel {
     if (sosId.trim().isEmpty) errors.add('SOS ID is required');
     if (userId.trim().isEmpty) errors.add('User ID is required');
     if (profileId.trim().isEmpty) errors.add('Profile ID is required');
-    if (message.trim().isEmpty) errors.add('Message is required');
     if (wakeWord.trim().isEmpty) errors.add('Wake word is required');
-    if (sentTo.isEmpty) errors.add('Recipients are required');
+    if (recipients.isEmpty) errors.add('Recipients are required');
 
     if (errors.isNotEmpty) return ValidationFailure(errors.join('; '));
     return null;
@@ -75,9 +71,8 @@ class SosModel {
     'sos_id': sosId,
     'user_id': userId,
     'profile_id': profileId,
-    'message': message,
     'wake_word': wakeWord,
-    'sent_to': jsonEncode(sentTo),
+    'sent_to': SosRecipientModel.recipientsToJson(recipients),
     'location_lat': locationLat,
     'location_lng': locationLng,
     'location_address': locationAddress,
@@ -88,33 +83,16 @@ class SosModel {
   };
 
   factory SosModel.fromJson(Map<String, dynamic> json) {
-    // Parse sent_to
-    List<String> sentToList = [];
-    final sentToRaw = json['sent_to'];
-
-    if (sentToRaw is List) {
-      // Already a list
-      sentToList = sentToRaw.map((e) => e.toString()).toList();
-    } else if (sentToRaw is String && sentToRaw.isNotEmpty) {
-      try {
-        // Try to parse as JSON
-        final decoded = jsonDecode(sentToRaw);
-        if (decoded is List) {
-          sentToList = decoded.map((e) => e.toString()).toList();
-        }
-      } catch (_) {
-        // Fallback: treat as CSV
-        sentToList = sentToRaw.split(',').map((e) => e.trim()).toList();
-      }
-    }
+    // Parse recipients from sent_to JSON
+    final sentToRaw = json['sent_to'] as String?;
+    final recipients = SosRecipientModel.parseRecipientsList(sentToRaw);
 
     return SosModel(
       sosId: json['sos_id'] as String,
       userId: json['user_id'] as String,
       profileId: json['profile_id'] as String,
-      message: json['message'] as String,
       wakeWord: json['wake_word'] as String,
-      sentTo: sentToList,
+      recipients: recipients,
       locationLat: (json['location_lat'] as num).toDouble(),
       locationLng: (json['location_lng'] as num).toDouble(),
       locationAddress: json['location_address'] as String?,
@@ -138,9 +116,8 @@ class SosModel {
   Map<String, dynamic> toFirestore() => {
     'user_id': userId,
     'profile_id': profileId,
-    'message': message,
     'wake_word': wakeWord,
-    'sent_to': sentTo,
+    'recipients': recipients.map((r) => r.toJson()).toList(),
     'location_lat': locationLat,
     'location_lng': locationLng,
     'location_address': locationAddress,
@@ -149,19 +126,27 @@ class SosModel {
   };
 
   factory SosModel.fromFirestore(String id, Map<String, dynamic> doc) {
-    final sentToRaw = doc['sent_to'];
-    List<String> sentToList = [];
-    if (sentToRaw is List) {
-      sentToList = sentToRaw.map((e) => e.toString()).toList();
+    final recipientsRaw = doc['recipients'];
+    List<SosRecipientModel> recipientsList = [];
+
+    if (recipientsRaw is List) {
+      recipientsList = recipientsRaw
+          .map((item) {
+            if (item is Map<String, dynamic>) {
+              return SosRecipientModel.fromJson(item);
+            }
+            return null;
+          })
+          .whereType<SosRecipientModel>()
+          .toList();
     }
 
     return SosModel(
       sosId: id,
       userId: doc['user_id'] as String,
       profileId: doc['profile_id'] as String,
-      message: doc['message'] as String,
       wakeWord: doc['wake_word'] as String,
-      sentTo: sentToList,
+      recipients: recipientsList,
       locationLat: (doc['location_lat'] as num).toDouble(),
       locationLng: (doc['location_lng'] as num).toDouble(),
       locationAddress: doc['location_address'] as String?,
@@ -182,9 +167,8 @@ class SosModel {
         sosId: sosId,
         userId: userId,
         profileId: profileId,
-        message: message,
-        sentTo: sentTo,
         wakeWord: wakeWord,
+        recipients: recipients,
         locationLat: locationLat,
         locationLng: locationLng,
         locationAddress: locationAddress,
@@ -207,9 +191,8 @@ class SosModel {
     String? sosId,
     String? userId,
     String? profileId,
-    String? message,
     String? wakeWord,
-    List<String>? sentTo,
+    List<SosRecipientModel>? recipients,
     double? locationLat,
     double? locationLng,
     String? locationAddress,
@@ -230,9 +213,8 @@ class SosModel {
       sosId: sosId ?? this.sosId,
       userId: userId ?? this.userId,
       profileId: profileId ?? this.profileId,
-      message: message ?? this.message,
       wakeWord: wakeWord ?? this.wakeWord,
-      sentTo: sentTo ?? this.sentTo,
+      recipients: recipients ?? this.recipients,
       locationLat: locationLat ?? this.locationLat,
       locationLng: locationLng ?? this.locationLng,
       locationAddress: locationAddress ?? this.locationAddress,

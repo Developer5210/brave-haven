@@ -39,6 +39,8 @@ class ContactCard extends StatelessWidget {
               _buildStatusRow(),
               const SizedBox(height: 10),
               _buildSharingFlags(),
+              const SizedBox(height: 12),
+              _buildSOSMessage(),
             ],
           ),
         ),
@@ -80,7 +82,25 @@ class ContactCard extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         _SyncStatusPill(isSynced: contact.isSynced),
-        _ChannelIcons(contactType: contact.contactType),
+        Row(
+          children: [
+            if (contact.shareable)
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: MyAppColors.blue.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  Icons.share_outlined,
+                  size: 12,
+                  color: MyAppColors.blue,
+                ),
+              ),
+            _ChannelIcons(contactType: contact.contactType),
+          ],
+        ),
       ],
     );
   }
@@ -98,6 +118,46 @@ class ContactCard extends StatelessWidget {
           isEnabled: contact.shareInterestProfile,
         ),
       ],
+    );
+  }
+
+  Widget _buildSOSMessage() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: MyAppColors.red.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: MyAppColors.red.withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                size: 16,
+                color: MyAppColors.red,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'SOS Message',
+                style: AppStyles.body3(
+                  color: MyAppColors.red,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            contact.sosMessage,
+            style: AppStyles.body4(color: MyAppColors.textPrimary),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
     );
   }
 }

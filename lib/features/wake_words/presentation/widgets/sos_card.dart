@@ -2,12 +2,14 @@
 
 import 'package:app/shared/widgets/show_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../../app/themes/app_styles.dart';
 import '../../../../../app/themes/colors.dart';
 import '../../../../../shared/widgets/card_widget.dart';
 import '../../../../../shared/widgets/spaces.dart';
 import '../../../../core/constants/assets.dart';
+import '../../data/models/sos_recipient_model.dart';
 import '../../domain/entities/sos_entity.dart';
 import 'date_icon.dart';
 
@@ -137,7 +139,7 @@ class SosCard extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 8),
-                // Recipients
+                // Recipients Count
                 Row(
                   children: [
                     const Icon(
@@ -147,7 +149,7 @@ class SosCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'Sent to ${sos.sentTo.length} contact${sos.sentTo.length != 1 ? 's' : ''}',
+                      'Sent to ${sos.recipients.length} contact${sos.recipients.length != 1 ? 's' : ''}',
                       style: AppStyles.body3(),
                     ),
                   ],
@@ -275,67 +277,85 @@ class SosCard extends StatelessWidget {
   void _showSosSummaryDialog(BuildContext context) {
     showDialog(
       context: context,
-      barrierDismissible: false,
+      barrierDismissible: true,
       builder: (ctx) => Dialog(
         backgroundColor: MyAppColors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+        child: Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.8,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Align(
-                alignment: Alignment.topRight,
-                child: GestureDetector(
-                  child: const Icon(Icons.close, color: MyAppColors.red),
-                  onTap: () => Navigator.pop(ctx),
+              // Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 16, 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'SOS Alert Details',
+                      style: AppStyles.body().copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, color: MyAppColors.red),
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                  ],
                 ),
               ),
-              Row(
-                children: [
-                  const Icon(Icons.chat_bubble_outline, size: 20),
-                  const SizedBox(width: 8),
-                  Text('SOS Message', style: AppStyles.body()),
-                ],
+              const Divider(height: 1),
+
+              // Scrollable Content
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Location Section
+                      _buildSectionHeader(
+                        Icons.location_on_outlined,
+                        'Location',
+                      ),
+                      const SizedBox(height: 12),
+                      _buildLocationInfo(),
+
+                      const Divider(height: 32, color: MyAppColors.lightGrey),
+
+                      // Recipients Section
+                      _buildSectionHeader(
+                        Icons.people,
+                        'Recipients (${sos.recipients.length})',
+                      ),
+                      const SizedBox(height: 16),
+
+                      if (sos.recipients.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          child: Center(
+                            child: Text(
+                              'No recipients',
+                              style: AppStyles.body3(
+                                color: MyAppColors.textGrey,
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        ...sos.recipients.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final recipient = entry.value;
+                          return _buildRecipientCard(recipient, index, context);
+                        }).toList(),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 12),
-              Text(sos.message, style: AppStyles.body3()),
-              const Divider(height: 32, color: MyAppColors.lightGrey),
-              Row(
-                children: [
-                  const Icon(Icons.location_on_outlined, size: 20),
-                  const SizedBox(width: 8),
-                  Text('Location', style: AppStyles.body()),
-                ],
-              ),
-              const SizedBox(height: 8),
-              _buildLocationRow('Latitude', sos.locationLat.toStringAsFixed(6)),
-              _buildLocationRow(
-                'Longitude',
-                sos.locationLng.toStringAsFixed(6),
-              ),
-              SpaceH2(),
-              if (sos.locationAddress?.isNotEmpty == true)
-                Text(sos.locationAddress!, style: AppStyles.body3()),
-              const Divider(height: 32, color: MyAppColors.lightGrey),
-              Row(
-                children: [
-                  const Icon(Icons.people, size: 20),
-                  const SizedBox(width: 8),
-                  Text('Recipients', style: AppStyles.body()),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (sos.sentTo.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text('No recipients', style: AppStyles.body3()),
-                )
-              else
-                ...sos.sentTo
-                    .map((contactId) => _buildRecipientTile(contactId))
-                    .toList(),
             ],
           ),
         ),
@@ -343,82 +363,258 @@ class SosCard extends StatelessWidget {
     );
   }
 
-  Widget _buildLocationRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
+  Widget _buildSectionHeader(IconData icon, String title) {
+    return Row(
+      children: [
+        Icon(icon, size: 22, color: MyAppColors.primary),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: AppStyles.body().copyWith(
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLocationInfo() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.blue.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.blue.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 80,
-            child: Text(
-              label,
-              style: AppStyles.body2(color: MyAppColors.textGrey),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Latitude',
+                      style: AppStyles.body3(color: MyAppColors.textGrey),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      sos.locationLat.toStringAsFixed(6),
+                      style: AppStyles.body2(),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Longitude',
+                      style: AppStyles.body3(color: MyAppColors.textGrey),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      sos.locationLng.toStringAsFixed(6),
+                      style: AppStyles.body2(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppStyles.body2(),
-              textAlign: TextAlign.end,
+          if (sos.locationAddress?.isNotEmpty == true) ...[
+            const SizedBox(height: 12),
+            Text(
+              'Address',
+              style: AppStyles.body3(color: MyAppColors.textGrey),
             ),
-          ),
+            const SizedBox(height: 4),
+            Text(sos.locationAddress!, style: AppStyles.body2()),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildRecipientTile(String contactData) {
-    // Parse the contact data which comes as a string representation
-    String displayName = 'Unknown';
-    String? displayPhone;
+  Widget _buildRecipientCard(
+    SosRecipientModel recipient,
+    int index,
+    BuildContext context,
+  ) {
+    final colors = [
+      Colors.purple,
+      Colors.blue,
+      Colors.green,
+      Colors.orange,
+      Colors.pink,
+    ];
+    final color = colors[index % colors.length];
 
-    try {
-      // The contactData contains: name, phone, contactType
-      // Extract name using regex or string parsing
-      final nameMatch = RegExp(r'name:\s*([^,}]+)').firstMatch(contactData);
-      final phoneMatch = RegExp(r'phone:\s*([^,}]+)').firstMatch(contactData);
-
-      if (nameMatch != null) {
-        displayName = nameMatch.group(1)?.trim() ?? 'Unknown';
-      }
-
-      if (phoneMatch != null) {
-        displayPhone = phoneMatch.group(1)?.trim();
-      }
-    } catch (e) {
-      // Fallback: just show the raw string
-      displayName = contactData.length > 20
-          ? '${contactData.substring(0, 20)}...'
-          : contactData;
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.shade200, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: Colors.purple.shade100,
-            child: Text(
-              displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-              style: TextStyle(
-                color: Colors.purple.shade700,
-                fontWeight: FontWeight.bold,
+          // Recipient Header
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: color.shade50,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(10),
+                topRight: Radius.circular(10),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(displayName, style: AppStyles.body()),
-                if (displayPhone != null && displayPhone.isNotEmpty)
-                  Text(displayPhone, style: AppStyles.body3()),
+                CircleAvatar(
+                  radius: 24,
+                  backgroundColor: color.shade100,
+                  child: Text(
+                    recipient.name.isNotEmpty
+                        ? recipient.name[0].toUpperCase()
+                        : '?',
+                    style: TextStyle(
+                      color: color.shade700,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        recipient.name,
+                        style: AppStyles.body().copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.phone_outlined,
+                            size: 12,
+                            color: MyAppColors.textGrey,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              recipient.phone,
+                              style: AppStyles.body3(),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.shade100,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    recipient.contactType.toUpperCase(),
+                    style: AppStyles.body3(
+                      color: color.shade700,
+                    ).copyWith(fontSize: 10, fontWeight: FontWeight.bold),
+                  ),
+                ),
               ],
             ),
           ),
-          Container(width: 3, height: 40, color: Colors.purple.shade300),
+
+          // Message Content
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.message_outlined,
+                      size: 16,
+                      color: color.shade700,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Message Sent',
+                      style: AppStyles.body3(
+                        color: color.shade700,
+                      ).copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.grey.shade200),
+                  ),
+                  child: Text(
+                    recipient.message.isNotEmpty
+                        ? recipient.message
+                        : 'No message',
+                    style: AppStyles.body3(),
+                  ),
+                ),
+
+                // Copy Button
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: recipient.message));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Message copied to clipboard'),
+                          duration: Duration(seconds: 2),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
+                    icon: Icon(Icons.copy, size: 14),
+                    label: Text('Copy Message'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: color.shade700,
+                      textStyle: AppStyles.body3(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

@@ -158,6 +158,9 @@ class DatabaseHelper {
             CHECK (share_live_location IN ('true','false')),
           share_interest_profile TEXT NOT NULL DEFAULT 'false'
             CHECK (share_interest_profile IN ('true','false')),
+          sos_message            TEXT NOT NULL,
+          shareable              TEXT NOT NULL DEFAULT 'true'
+            CHECK (shareable IN ('true','false')),
           is_synced              TEXT NOT NULL DEFAULT 'false'
             CHECK (is_synced IN ('true','false')),
           last_modified_at       TEXT NOT NULL,
@@ -213,7 +216,6 @@ class DatabaseHelper {
           sos_id            TEXT PRIMARY KEY,
           user_id           TEXT NOT NULL,
           profile_id        TEXT NOT NULL,
-          message           TEXT NOT NULL,
           wake_word         TEXT NOT NULL,
           sent_to           TEXT NOT NULL,
           location_lat      REAL NOT NULL,
@@ -272,6 +274,7 @@ class DatabaseHelper {
         'CREATE INDEX idx_tc_user_type ON trusted_contacts(user_id, contact_type)',
       );
       b.execute('CREATE INDEX idx_tc_synced ON trusted_contacts(is_synced)');
+      b.execute('CREATE INDEX idx_tc_shareable ON trusted_contacts(shareable)');
 
       // Wake words indexes
       b.execute('CREATE INDEX idx_ww_user ON wake_words(user_id)');

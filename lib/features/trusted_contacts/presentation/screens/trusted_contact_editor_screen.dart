@@ -30,10 +30,12 @@ class _TrustedContactEditorScreenState
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
+  late final TextEditingController _sosMessageController;
 
   late ContactType _selectedChannel;
   late bool _shareLiveLocation;
   late bool _shareInterestProfile;
+  late bool _shareable;
 
   @override
   void initState() {
@@ -45,15 +47,22 @@ class _TrustedContactEditorScreenState
     final contact = widget.contact;
     _nameController = TextEditingController(text: contact?.name);
     _phoneController = TextEditingController(text: contact?.phone);
+    _sosMessageController = TextEditingController(
+      text:
+          contact?.sosMessage ??
+          'Emergency! I need immediate help. Please check my location and contact me as soon as possible.',
+    );
     _selectedChannel = contact?.contactType ?? ContactType.sms;
     _shareLiveLocation = contact?.shareLiveLocation ?? true;
     _shareInterestProfile = contact?.shareInterestProfile ?? true;
+    _shareable = contact?.shareable ?? true;
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
+    _sosMessageController.dispose();
     super.dispose();
   }
 
@@ -80,7 +89,11 @@ class _TrustedContactEditorScreenState
                     const SizedBox(height: 6),
                     _buildChannelSelector(),
                     const SizedBox(height: 20),
+                    _buildSOSMessageField(),
+                    const SizedBox(height: 20),
                     _buildSharingSection(),
+                    const SizedBox(height: 8),
+                    _buildShareableToggle(),
                   ],
                 ),
               ),
@@ -161,6 +174,45 @@ class _TrustedContactEditorScreenState
     );
   }
 
+  Widget _buildSOSMessageField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text('SOS Message', style: AppStyles.body()),
+            const SizedBox(width: 4),
+            Text('*', style: AppStyles.body3(color: MyAppColors.red)),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'This message will be sent when you trigger an SOS alert',
+          style: AppStyles.body4(color: MyAppColors.themeGrey),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _sosMessageController,
+          validator: _validateSOSMessage,
+          maxLength: 500,
+          maxLines: 4,
+          keyboardType: TextInputType.multiline,
+          decoration: InputDecoration(
+            hintText: 'Enter your emergency message...',
+            hintStyle: AppStyles.body3(color: MyAppColors.textLight),
+            filled: true,
+            fillColor: const Color(0xFFF9FAFB),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+            contentPadding: const EdgeInsets.all(16),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildSharingSection() {
     return Column(
       children: [
@@ -188,6 +240,19 @@ class _TrustedContactEditorScreenState
           },
         ),
       ],
+    );
+  }
+
+  Widget _buildShareableToggle() {
+    return SharingToggleCard(
+      icon: Icons.share_outlined,
+      title: 'Send SOS Alert',
+      subtitle: 'Receive messages on triggered',
+      value: _shareable,
+      color: MyAppColors.blue,
+      onChanged: (value) {
+        setState(() => _shareable = value);
+      },
     );
   }
 
@@ -261,6 +326,22 @@ class _TrustedContactEditorScreenState
     return null;
   }
 
+  String? _validateSOSMessage(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'SOS message is required';
+    }
+
+    final trimmed = value.trim();
+    if (trimmed.length < 10) {
+      return 'Message must be at least 10 characters';
+    }
+    if (trimmed.length > 500) {
+      return 'Message must not exceed 500 characters';
+    }
+
+    return null;
+  }
+
   // ==================== Actions ====================
 
   void _handleSave() {
@@ -279,6 +360,8 @@ class _TrustedContactEditorScreenState
       contactType: _selectedChannel,
       shareLiveLocation: _shareLiveLocation,
       shareInterestProfile: _shareInterestProfile,
+      sosMessage: _sosMessageController.text.trim(),
+      shareable: _shareable,
       isSynced: false,
       lastModifiedAt: DateTime.now(),
     );

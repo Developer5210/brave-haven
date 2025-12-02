@@ -12,39 +12,55 @@ import org.json.JSONObject
 import java.util.Locale
 import kotlin.concurrent.thread
 
-class SosHandler(private val context: Context) {
+class SosHandler(
+    private val context: Context,
+    // 🆕 ONLY THESE 4 NEW PARAMETERS
+    private val userId: String,
+    private val userName: String,
+    private val userEmail: String?,
+    private val userPhone: String?
+) {
 
     companion object {
         private const val TAG = "SosHandler"
     }
 
-    fun handleSos(wakeWord: String, profileId: String?, sosMessage: String) {
+    // Data class to hold both message and recipient info
+    data class RecipientMessage(
+        val contact: BraveHavenDbHelper.TrustedContactRow,
+        val messageBody: String
+    )
+
+    fun handleSos(wakeWord: String, profileId: String?) {
         Log.d(TAG, "════════════════════════════════════════════════════════")
         Log.d(TAG, "🚨 handleSos() CALLED")
         Log.d(TAG, "   wakeWord: '$wakeWord'")
         Log.d(TAG, "   profileId: '$profileId'")
-        Log.d(TAG, "   sosMessage: '$sosMessage'")
+        Log.d(TAG, "   userName: '$userName'") // 🆕 Log user info
         Log.d(TAG, "════════════════════════════════════════════════════════")
 
         thread {
             try {
-                Log.d(TAG, "📍 Step 1: Initializing DB and fetching trusted contacts...")
+                Log.d(TAG, "📋 Step 1: Initializing DB and fetching shareable trusted contacts...")
                 val db = BraveHavenDbHelper(context)
                 val contacts = db.getAllTrustedContacts()
-                    .filter { (it.phone ?: "").isNotBlank() }
+                    .filter { (it.phone ?: "").isNotBlank() && it.shareable == "true" }
 
-                Log.d(TAG, "📞 Total trusted contacts with phone numbers: ${contacts.size}")
+                Log.d(TAG, "📞 Total shareable contacts with phone numbers: ${contacts.size}")
                 contacts.forEachIndexed { index, contact ->
                     Log.d(
                         TAG,
                         "   Contact[$index]: id=${contact.id}, name=${contact.name}, phone=${
                             maskPhone(contact.phone)
-                        }, type=${contact.contactType}"
+                        }, type=${contact.contactType}, shareable=${contact.shareable}, sosMessage='${contact.sosMessage}'"
                     )
                 }
 
                 if (contacts.isEmpty()) {
-                    Log.w(TAG, "⚠️ SOS triggered but no trusted contacts found - ABORTING")
+                    Log.w(
+                        TAG,
+                        "⚠️ SOS triggered but no shareable trusted contacts found - ABORTING"
+                    )
                     return@thread
                 }
 
@@ -57,28 +73,33 @@ class SosHandler(private val context: Context) {
                 val address = if (location != null) getAddressFromLocation(lat, lng) else null
                 Log.d(TAG, "   Address: '$address'")
 
-                Log.d(TAG, "📍 Step 3: Building SOS message...")
-                val message = sosMessage.ifBlank { "Emergency assistance needed!" }
-                Log.d(TAG, "   Final message: '$message'")
-
                 val profileDetails = profileId?.let { db.getInterestProfileById(it) }
                 Log.d(TAG, "   Profile details loaded: ${profileDetails != null}")
 
-                Log.d(TAG, "📍 Step 4: Preparing messages for ${contacts.size} contacts...")
+                Log.d(
+                    TAG,
+                    "📍 Step 3: Building individual messages for ${contacts.size} contacts..."
+                )
 
-                val messages = contacts.map { contact ->
+                // Build messages and store them with contact info
+                val recipientMessages = contacts.mapIndexed { index, contact ->
                     val includeLocation = contact.shareLocation == "true"
                     val includeProfile = contact.shareProfileDetails == "true"
 
-                    Log.d(
-                        TAG,
-                        "   Building message for contact: ${contact.name} (${maskPhone(contact.phone)})"
-                    )
+                    // Use contact's individual SOS message or fallback
+                    val sosMessage = contact.sosMessage?.takeIf { it.isNotBlank() }
+                        ?: "Emergency assistance needed!"
+
+                    Log.d(TAG, "   ═══════════════════════════════════════════")
+                    Log.d(TAG, "   Building message for contact[$index]: ${contact.name}")
+                    Log.d(TAG, "      recipientId: ${contact.id}")
+                    Log.d(TAG, "      phone: ${maskPhone(contact.phone)}")
                     Log.d(TAG, "      includeLocation: $includeLocation")
                     Log.d(TAG, "      includeProfile: $includeProfile")
+                    Log.d(TAG, "      ⭐ Individual sosMessage: '$sosMessage'")
 
                     val messageBody = buildSosMessage(
-                        sosMessage = message,
+                        sosMessage = sosMessage,
                         wakeWord = wakeWord,
                         latitude = lat,
                         longitude = lng,
@@ -88,40 +109,37 @@ class SosHandler(private val context: Context) {
                         includeProfile = includeProfile
                     )
 
-                    Log.d(TAG, "   Message body length: ${messageBody.length} chars")
-                    Log.d(TAG, "   First 100 chars: ${messageBody.take(100)}")
+                    Log.d(TAG, "      ✅ Message built. Length: ${messageBody.length} chars")
+                    Log.d(TAG, "      📄 First 150 chars of message:")
+                    Log.d(TAG, "         ${messageBody.take(150).replace("\n", "\\n")}")
+                    Log.d(TAG, "   ═══════════════════════════════════════════")
 
-                    val messageMap = hashMapOf(
-                        "recipientId" to contact.id,
-                        "recipientName" to (contact.name ?: ""),
-                        "phone" to (contact.phone ?: ""),
-                        "contactType" to (contact.contactType ?: "sms"),
-                        "message" to messageBody
-                    )
-
-                    Log.d(
-                        TAG,
-                        "   Created message map: recipientId=${contact.id}, phone=${
-                            maskPhone(contact.phone)
-                        }, contactType=${contact.contactType}"
-                    )
-
-                    messageMap
+                    RecipientMessage(contact, messageBody)
                 }
 
-                Log.d(TAG, "📍 Step 5: Storing local SOS history...")
+                Log.d(TAG, "💾 Step 4: Storing local SOS history WITH individual messages...")
                 storeLocalSosHistory(
                     db = db,
                     profileId = profileId ?: "",
-                    message = message,
                     wakeWord = wakeWord,
-                    contacts = contacts,
+                    recipientMessages = recipientMessages,
                     lat = lat,
                     lng = lng,
                     address = address
                 )
 
-                Log.d(TAG, "📍 Step 6: Sending SOS via Firebase Function...")
+                Log.d(TAG, "📤 Step 5: Preparing Firebase Function payload...")
+                val messages = recipientMessages.map { rm ->
+                    hashMapOf(
+                        "recipientId" to rm.contact.id,
+                        "recipientName" to (rm.contact.name ?: ""),
+                        "phone" to (rm.contact.phone ?: ""),
+                        "contactType" to (rm.contact.contactType ?: "sms"),
+                        "message" to rm.messageBody
+                    )
+                }
+
+                Log.d(TAG, "🔥 Step 6: Sending SOS via Firebase Function...")
                 Log.d(TAG, "   Total messages to send: ${messages.size}")
                 sendSosViaFirebaseFunction(messages, profileId, wakeWord)
 
@@ -134,6 +152,7 @@ class SosHandler(private val context: Context) {
         }
     }
 
+    // 🆕 ONLY CHANGE: Add user info to message header
     private fun buildSosMessage(
         sosMessage: String,
         wakeWord: String,
@@ -144,14 +163,30 @@ class SosHandler(private val context: Context) {
         profileDetails: BraveHavenDbHelper.InterestProfileRow?,
         includeProfile: Boolean
     ): String {
-        Log.d(TAG, "      → buildSosMessage() called")
+        Log.d(TAG, "         → buildSosMessage() called")
         val sb = StringBuilder()
         sb.append("🚨 EMERGENCY ALERT 🚨\n\n")
+
+        // 🆕 ADD USER NAME HERE
+        sb.append(userName).append(" needs help!\n\n")
+
         sb.append(sosMessage)
         sb.append("\n\nTriggered by: \"").append(wakeWord).append('"')
 
+        // 🆕 ADD USER CONTACT INFO
+        val hasContactInfo = !userEmail.isNullOrBlank() || !userPhone.isNullOrBlank()
+        if (hasContactInfo) {
+            sb.append("\n\n👤 Contact:\n")
+            if (!userEmail.isNullOrBlank()) {
+                sb.append("📧 ").append(userEmail).append('\n')
+            }
+            if (!userPhone.isNullOrBlank()) {
+                sb.append("📱 ").append(userPhone).append('\n')
+            }
+        }
+
         if (includeLocation && latitude != 0.0 && longitude != 0.0) {
-            Log.d(TAG, "         Adding location to message")
+            Log.d(TAG, "            Adding location to message")
             sb.append("\n\n📍 LOCATION:\n")
             sb.append("Coordinates: ").append(latitude).append(", ").append(longitude).append('\n')
             sb.append("Google Maps: https://www.google.com/maps?q=")
@@ -162,7 +197,7 @@ class SosHandler(private val context: Context) {
         }
 
         if (includeProfile && profileDetails != null) {
-            Log.d(TAG, "         Adding profile details to message")
+            Log.d(TAG, "            Adding profile details to message")
             sb.append("\n\n👤 PROFILE DETAILS:\n")
             profileDetails.name?.takeIf { it.isNotBlank() }?.let {
                 sb.append("Name: ").append(it).append('\n')
@@ -198,16 +233,15 @@ class SosHandler(private val context: Context) {
         }
 
         sb.append("\n\n⚠️ This is an automated emergency alert.")
-        Log.d(TAG, "      → buildSosMessage() completed. Length: ${sb.length}")
+        Log.d(TAG, "         → buildSosMessage() completed. Length: ${sb.length}")
         return sb.toString()
     }
 
     private fun storeLocalSosHistory(
         db: BraveHavenDbHelper,
         profileId: String,
-        message: String,
         wakeWord: String,
-        contacts: List<BraveHavenDbHelper.TrustedContactRow>,
+        recipientMessages: List<RecipientMessage>,
         lat: Double,
         lng: Double,
         address: String?
@@ -215,25 +249,39 @@ class SosHandler(private val context: Context) {
         Log.d(TAG, "   → storeLocalSosHistory() called")
         Log.d(TAG, "      profileId: '$profileId'")
         Log.d(TAG, "      wakeWord: '$wakeWord'")
-        Log.d(TAG, "      contacts count: ${contacts.size}")
+        Log.d(TAG, "      recipients count: ${recipientMessages.size}")
 
         val recipients = JSONArray().apply {
-            contacts.forEach { contact ->
+            recipientMessages.forEachIndexed { index, rm ->
+                Log.d(TAG, "      ┌─────────────────────────────────────────")
+                Log.d(TAG, "      Building JSON for recipient[$index]:")
+                Log.d(TAG, "         id: ${rm.contact.id}")
+                Log.d(TAG, "         name: ${rm.contact.name}")
+                Log.d(TAG, "         phone: ${maskPhone(rm.contact.phone)}")
+                Log.d(TAG, "         contactType: ${rm.contact.contactType}")
+                Log.d(TAG, "         message length: ${rm.messageBody.length}")
+                Log.d(
+                    TAG,
+                    "         message preview: ${rm.messageBody.take(100).replace("\n", "\\n")}"
+                )
+
                 put(JSONObject().apply {
-                    put("id", contact.id)
-                    put("name", contact.name ?: "")
-                    put("phone", contact.phone ?: "")
-                    put("contactType", contact.contactType ?: "sms")
+                    put("id", rm.contact.id)
+                    put("name", rm.contact.name ?: "")
+                    put("phone", rm.contact.phone ?: "")
+                    put("contactType", rm.contact.contactType ?: "sms")
+                    put("message", rm.messageBody) // ⭐ STORING INDIVIDUAL MESSAGE HERE
                 })
+                Log.d(TAG, "      └─────────────────────────────────────────")
             }
         }
 
-        Log.d(TAG, "      Recipients JSON: ${recipients.toString().take(200)}")
+        Log.d(TAG, "      📦 Full Recipients JSON (first 500 chars):")
+        Log.d(TAG, "         ${recipients.toString().take(500)}")
 
         val success = db.insertSosHistoryRow(
-            userId = "user-id",
+            userId = userId, // 🆕 Use actual userId
             profileId = profileId,
-            message = message,
             wakeWord = wakeWord,
             sentToJson = recipients.toString(),
             lat = lat,
@@ -329,7 +377,7 @@ class SosHandler(private val context: Context) {
         Log.d(TAG, "         Results array size: ${results?.size ?: 0}")
 
         results?.forEachIndexed { idx, rAny ->
-            Log.d(TAG, "         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+            Log.d(TAG, "         ┌────────────────────────────────")
             Log.d(TAG, "         Result[$idx]:")
             val r = rAny as? Map<*, *>
             if (r == null) {
@@ -345,7 +393,7 @@ class SosHandler(private val context: Context) {
             logChannelResult("SMS", sms)
             logChannelResult("WhatsApp", wa)
         }
-        Log.d(TAG, "         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+        Log.d(TAG, "         └────────────────────────────────")
 
         if (totalSent > 0) {
             Log.d(TAG, "         ✅✅✅ SOS successfully sent to $totalSent contact(s)")

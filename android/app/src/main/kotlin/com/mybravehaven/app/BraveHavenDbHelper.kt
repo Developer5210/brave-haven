@@ -44,7 +44,9 @@ class BraveHavenDbHelper(context: Context) :
         val phone: String?,
         val contactType: String?,
         val shareLocation: String?,
-        val shareProfileDetails: String?
+        val shareProfileDetails: String?,
+        val sosMessage: String?,
+        val shareable: String?
     )
 
     data class SocialLink(
@@ -108,8 +110,11 @@ class BraveHavenDbHelper(context: Context) :
                     phone, 
                     contact_type,
                     share_live_location,
-                    share_interest_profile
+                    share_interest_profile,
+                    sos_message,
+                    shareable
                 FROM trusted_contacts 
+                WHERE shareable = 'true'
                 ORDER BY name COLLATE NOCASE ASC
                 """,
                 null
@@ -121,6 +126,8 @@ class BraveHavenDbHelper(context: Context) :
             val idxType = cursor.getColumnIndex("contact_type")
             val idxShareLoc = cursor.getColumnIndex("share_live_location")
             val idxShareProfile = cursor.getColumnIndex("share_interest_profile")
+            val idxSosMessage = cursor.getColumnIndex("sos_message")
+            val idxShareable = cursor.getColumnIndex("shareable")
 
             while (cursor.moveToNext()) {
                 val id = if (idxId >= 0) cursor.getString(idxId) ?: "" else ""
@@ -130,9 +137,24 @@ class BraveHavenDbHelper(context: Context) :
                 val shareLoc = if (idxShareLoc >= 0) cursor.getString(idxShareLoc) else "false"
                 val shareProf =
                     if (idxShareProfile >= 0) cursor.getString(idxShareProfile) else "false"
+                val sosMessage = if (idxSosMessage >= 0) cursor.getString(idxSosMessage) else null
+                val shareable = if (idxShareable >= 0) cursor.getString(idxShareable) else "false"
+
+                Log.d(TAG, "   📋 Fetched contact: id=$id, name=$name, sosMessage='$sosMessage'")
 
                 if (id.isNotBlank()) {
-                    result.add(TrustedContactRow(id, name, phone, type, shareLoc, shareProf))
+                    result.add(
+                        TrustedContactRow(
+                            id,
+                            name,
+                            phone,
+                            type,
+                            shareLoc,
+                            shareProf,
+                            sosMessage,
+                            shareable
+                        )
+                    )
                 }
             }
         } catch (e: Exception) {
@@ -206,10 +228,13 @@ class BraveHavenDbHelper(context: Context) :
         }
     }
 
+    /**
+     * Insert SOS history WITHOUT individual message parameter.
+     * Each recipient's message is now stored in sentToJson.
+     */
     fun insertSosHistoryRow(
         userId: String,
         profileId: String,
-        message: String,
         wakeWord: String,
         sentToJson: String,
         lat: Double,
@@ -217,6 +242,17 @@ class BraveHavenDbHelper(context: Context) :
         address: String?
     ): Boolean {
         return try {
+            Log.d(TAG, "   ═══════════════════════════════════════════")
+            Log.d(TAG, "   📝 insertSosHistoryRow() CALLED")
+            Log.d(TAG, "      userId: '$userId'")
+            Log.d(TAG, "      profileId: '$profileId'")
+            Log.d(TAG, "      wakeWord: '$wakeWord'")
+            Log.d(TAG, "      lat: $lat, lng: $lng")
+            Log.d(TAG, "      address: '$address'")
+            Log.d(TAG, "      sentToJson length: ${sentToJson.length} chars")
+            Log.d(TAG, "      sentToJson preview (first 300 chars):")
+            Log.d(TAG, "         ${sentToJson.take(300)}")
+
             // Build local-time ISO8601 string with up to 6 fractional digits (no 'Z')
             val now = LocalDateTime.now()
             val microTruncated = now.withNano((now.nano / 1000) * 1000)
@@ -236,9 +272,8 @@ class BraveHavenDbHelper(context: Context) :
                 put("sos_id", UUID.randomUUID().toString())
                 put("user_id", userId)
                 put("profile_id", profileId)
-                put("message", message)
                 put("wake_word", wakeWord)
-                put("sent_to", sentToJson)
+                put("sent_to", sentToJson) // ⭐ Contains array of recipients with their messages
                 put("location_lat", lat)
                 put("location_lng", lng)
                 put("location_address", address)
@@ -249,10 +284,15 @@ class BraveHavenDbHelper(context: Context) :
             }
 
             val rowId = writableDatabase.insert("sos_history", null, values)
-            Log.d(TAG, "SOS Insert: rowId=$rowId, lat=$lat, lng=$lng")
+            Log.d(TAG, "      ✅ SOS Insert: rowId=$rowId")
+            Log.d(TAG, "   ═══════════════════════════════════════════")
+
             rowId != -1L
         } catch (e: Exception) {
-            Log.e(TAG, "SOS Insert failed", e)
+            Log.e(TAG, "      ❌ SOS Insert failed", e)
+            Log.e(TAG, "      Exception: ${e.message}")
+            Log.d(TAG, "   ═══════════════════════════════════════════")
+            e.printStackTrace()
             false
         }
     }

@@ -1,5 +1,3 @@
-// lib/features/wake_words/presentation/screens/wake_word_service_screen.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,9 +11,9 @@ import '../cubits/wake_word_service/wake_word_service_state.dart';
 import '../widgets/permission_status_widget.dart';
 import '../widgets/profile_picker_widget.dart';
 import '../widgets/service_status_card.dart';
-import '../widgets/sos_message_card.dart';
 import '../widgets/trusted_contacts_info.dart';
 import '../widgets/ttl_selector_widget.dart';
+import '../widgets/user_status_widget.dart'; // 🆕 Import
 
 class WakeWordServiceScreen extends StatefulWidget {
   const WakeWordServiceScreen({super.key});
@@ -27,7 +25,7 @@ class WakeWordServiceScreen extends StatefulWidget {
 class _WakeWordServiceScreenState extends State<WakeWordServiceScreen>
     with WidgetsBindingObserver, AutomaticKeepAliveClientMixin {
   @override
-  bool get wantKeepAlive => true; // Keep state alive
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -44,7 +42,6 @@ class _WakeWordServiceScreenState extends State<WakeWordServiceScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      // Only reload service status, not everything
       _reloadOnResume();
     }
   }
@@ -54,7 +51,6 @@ class _WakeWordServiceScreenState extends State<WakeWordServiceScreen>
     final currentState = cubit.state;
 
     if (currentState is WakeWordServiceLoaded) {
-      // Don't call initialize(), just reload status
       // The cubit will handle this internally via polling
     }
   }
@@ -70,43 +66,9 @@ class _WakeWordServiceScreenState extends State<WakeWordServiceScreen>
     );
   }
 
-  void _showEditMessageDialog(String currentMessage) {
-    final controller = TextEditingController(text: currentMessage);
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Edit SOS Message', style: AppStyles.body()),
-        content: TextField(
-          controller: controller,
-          maxLines: 4,
-          decoration: const InputDecoration(
-            hintText: 'Enter your emergency message',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              context.read<WakeWordServiceCubit>().updateSosMessage(
-                controller.text,
-              );
-              Navigator.pop(ctx);
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    super.build(context); // Required for AutomaticKeepAliveClientMixin
+    super.build(context);
 
     return Scaffold(
       appBar: AppBarWidget(title: 'Wake Word Service'),
@@ -143,6 +105,9 @@ class _WakeWordServiceScreenState extends State<WakeWordServiceScreen>
                   ),
 
                 if (state.isRunning) const SizedBox(height: 16),
+
+                // 🆕 User Status Section
+                UserStatusWidget(user: state.user),
 
                 const SizedBox(height: 16),
 
@@ -192,6 +157,7 @@ class _WakeWordServiceScreenState extends State<WakeWordServiceScreen>
                 // Trusted Contacts Info
                 TrustedContactsInfo(
                   count: state.trustedContactsCount,
+                  shareableCount: state.shareableContactsCount,
                   onTapRefresh: () {
                     context.read<WakeWordServiceCubit>().initialize();
                   },
@@ -229,18 +195,38 @@ class _WakeWordServiceScreenState extends State<WakeWordServiceScreen>
                   enabled: !state.isRunning,
                 ),
 
-                const SizedBox(height: 16),
-
-                // SOS Message Card
-                SosMessageCard(
-                  message: state.sosMessage,
-                  onEdit: state.isRunning
-                      ? null
-                      : () => _showEditMessageDialog(state.sosMessage),
-                  enabled: !state.isRunning,
-                ),
-
                 const SizedBox(height: 24),
+
+                // Info text about per-contact SOS messages
+                if (!state.isRunning)
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: MyAppColors.blue.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: MyAppColors.blue.withOpacity(0.3),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.info_outline,
+                          color: MyAppColors.blue,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Each shareable contact will receive their own personalized SOS message',
+                            style: AppStyles.body4(color: MyAppColors.blue),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                const SizedBox(height: 16),
 
                 // Start/Stop Button
                 MyButtons.basic(

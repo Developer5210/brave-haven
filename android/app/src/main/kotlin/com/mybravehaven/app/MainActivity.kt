@@ -26,6 +26,12 @@ class MainActivity : FlutterActivity() {
         private const val K_STARTED_AT = "startedAt"
         private const val K_ENDS_AT = "endsAt"
 
+        // 🆕 User data keys
+        private const val K_USER_ID = "userId"
+        private const val K_USER_NAME = "userName"
+        private const val K_USER_EMAIL = "userEmail"
+        private const val K_USER_PHONE = "userPhone"
+
         // Recording status keys
         private const val K_REC_ACTIVE = "rec_active"
         private const val K_REC_STARTED_AT = "rec_started_at"
@@ -82,7 +88,10 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun handleAudioMethodCall(call: io.flutter.plugin.common.MethodCall, result: MethodChannel.Result) {
+    private fun handleAudioMethodCall(
+        call: io.flutter.plugin.common.MethodCall,
+        result: MethodChannel.Result
+    ) {
         when (call.method) {
             "isModelReady" -> result.success(!voskHelper.isModelLoading())
 
@@ -91,8 +100,21 @@ class MainActivity : FlutterActivity() {
             "startListeningService" -> {
                 val ttlMinutes = call.argument<Int>("ttlMinutes") ?: 15
                 val profileId = call.argument<String>("profileId") ?: ""
-                val message = call.argument<String>("message") ?: ""
-                startListeningService(ttlMinutes, profileId, message, result)
+                // 🆕 Extract user data
+                val userId = call.argument<String>("userId") ?: ""
+                val userName = call.argument<String>("userName") ?: ""
+                val userEmail = call.argument<String>("userEmail") ?: ""
+                val userPhone = call.argument<String>("userPhone") ?: ""
+
+                startListeningService(
+                    ttlMinutes,
+                    profileId,
+                    userId,
+                    userName,
+                    userEmail,
+                    userPhone,
+                    result
+                )
             }
 
             "stopListeningService" -> stopListeningService(result)
@@ -107,7 +129,10 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun handlePermissionMethodCall(call: io.flutter.plugin.common.MethodCall, result: MethodChannel.Result) {
+    private fun handlePermissionMethodCall(
+        call: io.flutter.plugin.common.MethodCall,
+        result: MethodChannel.Result
+    ) {
         when (call.method) {
             "checkMicrophonePermission" -> {
                 result.success(permissionManager.checkMicrophonePermission())
@@ -169,9 +194,7 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
 
-        // Let permission manager handle the result
         if (!permissionManager.onRequestPermissionsResult(requestCode, permissions, grantResults)) {
-            // If permission manager didn't handle it, pass to parent
             Log.d(TAG, "Permission result not handled by manager")
         }
     }
@@ -265,17 +288,24 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // 🆕 Updated to receive user data
     private fun startListeningService(
         ttlMinutes: Int,
         profileId: String,
-        message: String,
+        userId: String,
+        userName: String,
+        userEmail: String,
+        userPhone: String,
         result: MethodChannel.Result
     ) {
         try {
             val intent = Intent(this, WakeWordListeningService::class.java)
                 .putExtra("ttlMinutes", ttlMinutes)
                 .putExtra("profileId", profileId)
-                .putExtra("message", message)
+                .putExtra("userId", userId)
+                .putExtra("userName", userName)
+                .putExtra("userEmail", userEmail)
+                .putExtra("userPhone", userPhone)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 startForegroundService(intent)

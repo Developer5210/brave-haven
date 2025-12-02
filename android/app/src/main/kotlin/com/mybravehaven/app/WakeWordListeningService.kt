@@ -36,6 +36,12 @@ class WakeWordListeningService : Service() {
         private const val K_STARTED_AT = "startedAt"
         private const val K_ENDS_AT = "endsAt"
 
+        // 🆕 User data keys
+        private const val K_USER_ID = "userId"
+        private const val K_USER_NAME = "userName"
+        private const val K_USER_EMAIL = "userEmail"
+        private const val K_USER_PHONE = "userPhone"
+
         var isRunning = false
     }
 
@@ -46,8 +52,13 @@ class WakeWordListeningService : Service() {
     private var stopHandler: Handler? = null
     private var stopRunnable: Runnable? = null
     private var selectedProfileId: String? = null
-    private var currentSosMessage: String = ""
     private var currentTtlMinutes: Int = 15
+
+    // 🆕 User data fields
+    private var userId: String? = null
+    private var userName: String? = null
+    private var userEmail: String? = null
+    private var userPhone: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -61,7 +72,8 @@ class WakeWordListeningService : Service() {
 
         evidenceRecorder = EvidenceRecorder(this, filesDir, PREFS, null)
         wakeWordDetector = WakeWordDetector(this, filesDir, evidenceRecorder)
-        sosHandler = SosHandler(this)
+
+        // 🆕 Don't initialize SosHandler here, wait for user data in onStartCommand
 
         // CRITICAL: Set up wake word listener
         wakeWordDetector.setOnWakeWordDetectedListener { wakeWord, category ->
@@ -81,7 +93,7 @@ class WakeWordListeningService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Log.d(TAG, "📥 onStartCommand: action=${intent?.action}")
+        Log.d(TAG, "🔥 onStartCommand: action=${intent?.action}")
 
         if (intent?.action == ACTION_STOP_AND_SAVE) {
             handleStopAndSaveRequest(intent)
@@ -90,11 +102,30 @@ class WakeWordListeningService : Service() {
 
         currentTtlMinutes = intent?.getIntExtra("ttlMinutes", 15) ?: 15
         selectedProfileId = intent?.getStringExtra("profileId")
-        currentSosMessage = intent?.getStringExtra("message") ?: ""
+
+        // 🆕 Extract user data from intent
+        userId = intent?.getStringExtra("userId")
+        userName = intent?.getStringExtra("userName")
+        userEmail = intent?.getStringExtra("userEmail")
+        userPhone = intent?.getStringExtra("userPhone")
 
         Log.d(
             TAG,
-            "⚙️ Starting service: ttl=$currentTtlMinutes, profileId=$selectedProfileId, sosMsg='$currentSosMessage'"
+            "⚙️ Starting service: ttl=$currentTtlMinutes, profileId=$selectedProfileId"
+        )
+        Log.d(TAG, "👤 User Info:")
+        Log.d(TAG, "   ID: $userId")
+        Log.d(TAG, "   Name: $userName")
+        Log.d(TAG, "   Email: $userEmail")
+        Log.d(TAG, "   Phone: $userPhone")
+
+        // 🆕 Initialize SosHandler with user data
+        sosHandler = SosHandler(
+            context = this,
+            userId = userId ?: "",
+            userName = userName ?: "Unknown User",
+            userEmail = userEmail,
+            userPhone = userPhone
         )
 
         evidenceRecorder.setProfileId(selectedProfileId)
@@ -138,6 +169,11 @@ class WakeWordListeningService : Service() {
             .putString(K_PROFILE_ID, selectedProfileId ?: "")
             .putLong(K_STARTED_AT, now)
             .putLong(K_ENDS_AT, ends)
+            // 🆕 Save user data to SharedPreferences
+            .putString(K_USER_ID, userId)
+            .putString(K_USER_NAME, userName)
+            .putString(K_USER_EMAIL, userEmail)
+            .putString(K_USER_PHONE, userPhone)
             .apply()
     }
 
@@ -182,12 +218,11 @@ class WakeWordListeningService : Service() {
 
         when (categoryLower) {
             "sos" -> {
-                // SOS: send messages ONLY — do NOT start any recording here
+                // SOS: send messages ONLY – do NOT start any recording here
                 Log.d(TAG, "🚨 Triggering SOS handler (no recording).")
                 sosHandler.handleSos(
                     wakeWord = wakeWord,
-                    profileId = selectedProfileId,
-                    sosMessage = currentSosMessage
+                    profileId = selectedProfileId
                 )
                 // Keep existing recording state unchanged if evidence is already running
             }
@@ -293,7 +328,6 @@ class WakeWordListeningService : Service() {
 
         stopHandler?.removeCallbacks(stopRunnable ?: Runnable {})
         wakeWordDetector.stopListening()
-        currentSosMessage = ""
 
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(K_RUNNING, false)
@@ -301,6 +335,11 @@ class WakeWordListeningService : Service() {
             .remove(K_PROFILE_ID)
             .remove(K_STARTED_AT)
             .remove(K_ENDS_AT)
+            // 🆕 Clear user data
+            .remove(K_USER_ID)
+            .remove(K_USER_NAME)
+            .remove(K_USER_EMAIL)
+            .remove(K_USER_PHONE)
             .apply()
 
         val latch = CountDownLatch(1)

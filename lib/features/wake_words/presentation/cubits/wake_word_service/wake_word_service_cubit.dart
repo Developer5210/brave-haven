@@ -1,11 +1,10 @@
-// lib/features/wake_words/presentation/cubits/wake_word_service/wake_word_service_cubit.dart
-
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/native_permission_service.dart';
 import '../../../../interest_profiles/domain/usecases/interest_profile_usecases.dart';
+import '../../../../profile/domain/usecases/profile_local_usecases.dart';
 import '../../../../trusted_contacts/domain/usecases/trusted_contacts_usecases.dart';
 import '../../../constants/wake_word_constants.dart';
 import '../../../data/models/service_config_model.dart';
@@ -20,6 +19,7 @@ class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {
   final GetServiceStatusUseCase getServiceStatus;
   final GetAllInterestProfilesUseCase getAllInterestProfiles;
   final GetAllTrustedContactsUseCase getAllTrustedContacts;
+  final MyGetUserUC getUser; // 🆕 Added
 
   Timer? _statusTimer;
   Timer? _countdownTimer;
@@ -30,6 +30,7 @@ class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {
     required this.getServiceStatus,
     required this.getAllInterestProfiles,
     required this.getAllTrustedContacts,
+    required this.getUser, // 🆕 Added
   }) : super(const WakeWordServiceInitial());
 
   /// Initialize - load all data
@@ -41,15 +42,17 @@ class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {
       isRunning: false,
       profiles: [],
       ttlMinutes: WakeWordConstants.defaultTTLMinutes,
-      sosMessage: WakeWordConstants.defaultSosMessage,
       trustedContactsCount: 0,
+      shareableContactsCount: 0,
       hasMicrophonePermission: false,
       hasLocationPermission: false,
       hasBackgroundLocationPermission: false,
       remainingTime: '—',
+      user: null, // 🆕 Added
     );
 
     // Load all data sequentially to avoid race conditions
+    currentState = await _loadUser(currentState); // 🆕 Load user first
     currentState = await _loadPermissions(currentState);
     currentState = await _loadTrustedContactsCount(currentState);
     currentState = await _loadProfiles(currentState);
@@ -59,10 +62,20 @@ class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {
     _startStatusPolling();
   }
 
+  /// 🆕 Load user
+  Future<WakeWordServiceLoaded> _loadUser(WakeWordServiceLoaded state) async {
+    final result = await getUser(param: null);
+
+    return result.fold(
+      (failure) => state, // User not found, keep null
+      (user) => state.copyWith(user: user),
+    );
+  }
+
   /// Load permissions
   Future<WakeWordServiceLoaded> _loadPermissions(
-      WakeWordServiceLoaded state,
-      ) async {
+    WakeWordServiceLoaded state,
+  ) async {
     final mic = await PermissionService.checkMicrophonePermission();
     final loc = await PermissionService.checkLocationWhenInUsePermission();
     final locAlways = await PermissionService.checkLocationAlwaysPermission();
@@ -80,9 +93,15 @@ class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {
   ) async {
     final result = await getAllTrustedContacts(param: null);
 
-    final count = result.fold((failure) => 0, (contacts) => contacts.length);
+    return result.fold((failure) => state, (contacts) {
+      final totalCount = contacts.length;
+      final shareableCount = contacts.where((c) => c.shareable).length;
 
-    return state.copyWith(trustedContactsCount: count);
+      return state.copyWith(
+        trustedContactsCount: totalCount,
+        shareableContactsCount: shareableCount,
+      );
+    });
   }
 
   /// Load interest profiles
@@ -142,7 +161,6 @@ class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {
     emit(updatedState);
   }
 
-
   /// Request all permissions
   Future<void> requestPermissions() async {
     // Microphone
@@ -156,13 +174,16 @@ class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {
     // Speech (for iOS/wake word detection)
     final speechGranted = await PermissionService.requestSpeechPermission();
     if (!speechGranted) {
-      emit(const WakeWordServiceError('Speech recognition permission is required'));
+      emit(
+        const WakeWordServiceError('Speech recognition permission is required'),
+      );
       await _checkPermissions();
       return;
     }
 
     // Location When In Use
-    final locGranted = await PermissionService.requestLocationWhenInUsePermission();
+    final locGranted =
+        await PermissionService.requestLocationWhenInUsePermission();
     if (!locGranted) {
       emit(const WakeWordServiceError('Location permission is required'));
       await _checkPermissions();
@@ -191,14 +212,6 @@ class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {
     }
   }
 
-  /// Update SOS message
-  void updateSosMessage(String message) {
-    final currentState = state;
-    if (currentState is WakeWordServiceLoaded) {
-      emit(currentState.copyWith(sosMessage: message));
-    }
-  }
-
   /// Toggle service (start/stop)
   Future<void> toggleService() async {
     final currentState = state;
@@ -218,7 +231,28 @@ class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {
     final currentState = state;
     if (currentState is! WakeWordServiceLoaded) return;
 
-    // Validate
+    // 🆕 Validate user first
+    if (currentState.user == null) {
+      emit(
+        const WakeWordServiceError(
+          '👤 No user profile found. Please set up your profile first',
+        ),
+      );
+      emit(currentState);
+      return;
+    }
+
+    if (currentState.user!.name.isEmpty) {
+      emit(
+        const WakeWordServiceError(
+          '👤 User profile incomplete. Please add your name first',
+        ),
+      );
+      emit(currentState);
+      return;
+    }
+
+    // Validate permissions
     if (!currentState.hasMicrophonePermission) {
       emit(const WakeWordServiceError('🎤 Microphone permission required'));
       emit(currentState);
@@ -231,10 +265,10 @@ class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {
       return;
     }
 
-    if (currentState.trustedContactsCount <= 0) {
+    if (currentState.shareableContactsCount <= 0) {
       emit(
         const WakeWordServiceError(
-          '👥 Please add at least one trusted contact',
+          '👥 Please add at least one shareable trusted contact',
         ),
       );
       emit(currentState);
@@ -247,16 +281,14 @@ class WakeWordServiceCubit extends Cubit<WakeWordServiceState> {
       return;
     }
 
-    if (currentState.sosMessage.trim().isEmpty) {
-      emit(const WakeWordServiceError('💬 Please enter an SOS message'));
-      emit(currentState);
-      return;
-    }
-
+    // 🆕 Create config with user data
     final config = ServiceConfigModel(
       ttlMinutes: currentState.ttlMinutes,
       profileId: currentState.selectedProfileId,
-      message: currentState.sosMessage,
+      userId: currentState.user!.id,
+      userName: currentState.user!.name,
+      userEmail: currentState.user!.email,
+      userPhone: currentState.user!.phoneNumber,
     );
 
     final error = await startService(param: config);

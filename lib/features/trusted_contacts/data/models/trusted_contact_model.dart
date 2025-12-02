@@ -14,6 +14,8 @@ class TrustedContactModel {
   final String? contactType;
   final bool? shareLiveLocation;
   final bool? shareInterestProfile;
+  final String? sosMessage;
+  final bool? shareable;
   final bool? isSynced;
   final DateTime? lastModifiedAt;
   final String? syncError;
@@ -26,6 +28,8 @@ class TrustedContactModel {
     this.contactType,
     this.shareLiveLocation,
     this.shareInterestProfile,
+    this.sosMessage,
+    this.shareable,
     this.isSynced,
     this.lastModifiedAt,
     this.syncError,
@@ -40,12 +44,24 @@ class TrustedContactModel {
     if (userId?.isEmpty ?? true) errors.add('User ID is required');
     if (name?.trim().isEmpty ?? true) errors.add('Name is required');
     if (phone?.trim().isEmpty ?? true) errors.add('Phone is required');
+    if (sosMessage?.trim().isEmpty ?? true)
+      errors.add('SOS message is required');
     if (isSynced == null) errors.add('Sync status is required');
+    if (shareable == null) errors.add('Shareable status is required');
     if (lastModifiedAt == null) errors.add('Date is required');
 
     final normalizedType = _normalizeContactType(contactType);
     if (!_allowedTypes.contains(normalizedType)) {
       errors.add('Contact type must be sms, whatsapp, or both');
+    }
+
+    // Validate SOS message length
+    final trimmedSosMessage = sosMessage?.trim() ?? '';
+    if (trimmedSosMessage.isNotEmpty && trimmedSosMessage.length < 10) {
+      errors.add('SOS message must be at least 10 characters');
+    }
+    if (trimmedSosMessage.length > 500) {
+      errors.add('SOS message must not exceed 500 characters');
     }
 
     return errors.isEmpty ? null : MyError(errors.join('; '));
@@ -67,6 +83,8 @@ class TrustedContactModel {
         contactType: ContactType.fromString(contactType),
         shareLiveLocation: shareLiveLocation ?? false,
         shareInterestProfile: shareInterestProfile ?? false,
+        sosMessage: sosMessage!,
+        shareable: shareable ?? true,
         isSynced: isSynced!,
         lastModifiedAt: lastModifiedAt!,
         syncError: syncError,
@@ -84,6 +102,8 @@ class TrustedContactModel {
       contactType: entity.contactType.value,
       shareLiveLocation: entity.shareLiveLocation,
       shareInterestProfile: entity.shareInterestProfile,
+      sosMessage: entity.sosMessage,
+      shareable: entity.shareable,
       isSynced: entity.isSynced,
       lastModifiedAt: entity.lastModifiedAt,
       syncError: entity.syncError,
@@ -100,6 +120,8 @@ class TrustedContactModel {
       contactType: json['contact_type'] as String?,
       shareLiveLocation: _parseBool(json['share_live_location']),
       shareInterestProfile: _parseBool(json['share_interest_profile']),
+      sosMessage: json['sos_message'] as String?,
+      shareable: _parseBool(json['shareable']),
       isSynced: _parseBool(json['is_synced']),
       lastModifiedAt: _parseDateTime(json['last_modified_at']),
       syncError: json['sync_error'] as String?,
@@ -116,6 +138,8 @@ class TrustedContactModel {
       'contact_type': _normalizeContactType(contactType),
       'share_live_location': _boolToString(shareLiveLocation),
       'share_interest_profile': _boolToString(shareInterestProfile),
+      'sos_message': sosMessage,
+      'shareable': _boolToString(shareable),
       'is_synced': _boolToString(isSynced),
       'last_modified_at': (lastModifiedAt ?? DateTime.now()).toIso8601String(),
       'sync_error': syncError,
@@ -131,6 +155,8 @@ class TrustedContactModel {
     String? contactType,
     bool? shareLiveLocation,
     bool? shareInterestProfile,
+    String? sosMessage,
+    bool? shareable,
     bool? isSynced,
     DateTime? lastModifiedAt,
     String? syncError,
@@ -143,6 +169,8 @@ class TrustedContactModel {
       contactType: contactType ?? this.contactType,
       shareLiveLocation: shareLiveLocation ?? this.shareLiveLocation,
       shareInterestProfile: shareInterestProfile ?? this.shareInterestProfile,
+      sosMessage: sosMessage ?? this.sosMessage,
+      shareable: shareable ?? this.shareable,
       isSynced: isSynced ?? this.isSynced,
       lastModifiedAt: lastModifiedAt ?? this.lastModifiedAt,
       syncError: syncError ?? this.syncError,
