@@ -30,12 +30,8 @@ abstract class MyRouteNames {
   static const deleteAccount = '/my-profile/delete-account';
 
   /// AI Chat & Analysis
-  static const aiChat = '/ai/chat';
-  static const aiAnalysis = '/ai/analysis';
-  static const sentimentDetail = '/ai/analysis/sentiment-detail';
-  static const toneDetail = '/ai/analysis/tone-detail';
-  static const emotionDetail = '/ai/analysis/emotion-detail';
-  static const toxicityDetail = '/ai/analysis/toxicity-detail';
+  static const aiChat = '/aiChat';
+  static const aiAnalytics = '/analytics';
 
   /// Wake Words
   static const wakeWordManager = '/wake-words';

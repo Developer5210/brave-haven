@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/service_locator.dart';
 import '../../../interest_profiles/domain/usecases/interest_profile_usecases.dart';
-import '../../../journals/domain/usecases/jnl_local_usecases.dart';
 import 'ip_state.dart';
 
 // ==================== VIEW MODEL ====================
@@ -56,63 +55,63 @@ class InterestProfilesCubit extends Cubit<IpState> {
         final cards = <ProfileCardVM>[];
 
         for (final profile in profiles) {
-          final messagesResult = await sl<MyGetAllAiMessageByProfileUC>().call(
-            param: profile.profileId,
-          );
-
-          await messagesResult.fold(
-            (error) {
-              cards.add(
-                ProfileCardVM(
-                  profileId: profile.profileId,
-                  imageUrl: profile.imageUrl,
-                  imageLocalPath: profile.imageLocalPath,
-                  name: profile.name,
-                  greenCount: 0,
-                  neutralCount: 0,
-                  redCount: 0,
-                  isPositive: true,
-                  percent: null,
-                  totalCount: 0,
-                ),
-              );
-            },
-            (messages) {
-              if (messages.isEmpty) {
-                cards.add(
-                  ProfileCardVM(
-                    profileId: profile.profileId,
-                    imageUrl: profile.imageUrl,
-                    imageLocalPath: profile.imageLocalPath,
-                    name: profile.name,
-                    greenCount: 0,
-                    neutralCount: 0,
-                    redCount: 0,
-                    isPositive: true,
-                    percent: null,
-                    totalCount: 0,
-                  ),
-                );
-              } else {
-                final analysis = _calculateAnalysis(messages);
-
-                cards.add(
-                  ProfileCardVM(
-                    profileId: profile.profileId,
-                    imageUrl: profile.imageUrl,
-                    imageLocalPath: profile.imageLocalPath,
-                    name: profile.name,
-                    greenCount: analysis['greenCount']!,
-                    neutralCount: analysis['neutralCount']!,
-                    redCount: analysis['redCount']!,
-                    isPositive: analysis['isPositive']! == 1,
-                    percent: analysis['percent'],
-                    totalCount: analysis['totalCount']!,
-                  ),
-                );
-              }
-            },
-          );
+          // final messagesResult = await sl<MyGetAllAiMessageByProfileUC>().call(
+          //   param: profile.profileId,
+          // );
+          //
+          // await messagesResult.fold(
+          //   (error) {
+          //     cards.add(
+          //       ProfileCardVM(
+          //         profileId: profile.profileId,
+          //         imageUrl: profile.imageUrl,
+          //         imageLocalPath: profile.imageLocalPath,
+          //         name: profile.name,
+          //         greenCount: 0,
+          //         neutralCount: 0,
+          //         redCount: 0,
+          //         isPositive: true,
+          //         percent: null,
+          //         totalCount: 0,
+          //       ),
+          //     );
+          //   },
+          //   (messages) {
+          //     if (messages.isEmpty) {
+          //       cards.add(
+          //         ProfileCardVM(
+          //           profileId: profile.profileId,
+          //           imageUrl: profile.imageUrl,
+          //           imageLocalPath: profile.imageLocalPath,
+          //           name: profile.name,
+          //           greenCount: 0,
+          //           neutralCount: 0,
+          //           redCount: 0,
+          //           isPositive: true,
+          //           percent: null,
+          //           totalCount: 0,
+          //         ),
+          //       );
+          //     } else {
+          //       final analysis = _calculateAnalysis(messages);
+          //
+          //       cards.add(
+          //         ProfileCardVM(
+          //           profileId: profile.profileId,
+          //           imageUrl: profile.imageUrl,
+          //           imageLocalPath: profile.imageLocalPath,
+          //           name: profile.name,
+          //           greenCount: analysis['greenCount']!,
+          //           neutralCount: analysis['neutralCount']!,
+          //           redCount: analysis['redCount']!,
+          //           isPositive: analysis['isPositive']! == 1,
+          //           percent: analysis['percent'],
+          //           totalCount: analysis['totalCount']!,
+          //         ),
+          //       );
+          //     }
+          //   },
+          // );
         }
 
         emit(IpLoaded(cards));

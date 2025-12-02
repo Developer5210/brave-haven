@@ -9,7 +9,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._();
 
   static const _dbName = 'brave_haven.db';
-  static const _dbVersion = 1;
+  static const _dbVersion = 1; // Fresh start - version 1
 
   Database? _db;
   Future<Database>? _opening;
@@ -31,42 +31,21 @@ class DatabaseHelper {
     }
   }
 
-  Future<void> _ensureReady() => _ready.future;
-
   Future<Database> _open() async {
     final dbDir = await getDatabasesPath();
     final path = p.join(dbDir, _dbName);
-    return openDatabase(
-      path,
-      version: _dbVersion,
-      onCreate: _createDB,
-      onUpgrade: _onUpgrade,
-    );
+    return openDatabase(path, version: _dbVersion, onCreate: _createDB);
   }
 
   Future<void> _createDB(Database db, int version) async {
     await db.transaction((txn) async {
       final b = txn.batch();
 
-      // Notes
+      // ========================================================================
+      // USERS TABLE
+      // ========================================================================
       b.execute('''
-        CREATE TABLE IF NOT EXISTS notes (
-          notes_id          TEXT PRIMARY KEY,
-          user_id           TEXT NOT NULL,
-          title             TEXT NOT NULL,
-          detail            TEXT NOT NULL,
-          is_secret         TEXT NOT NULL DEFAULT 'false'
-            CHECK (is_secret IN ('true','false')),
-          is_synced         TEXT NOT NULL DEFAULT 'false'
-            CHECK (is_synced IN ('true','false')),
-          last_modified_at  TEXT NOT NULL,
-          sync_error        TEXT
-        )
-      ''');
-
-      // Users (single row)
-      b.execute('''
-        CREATE TABLE IF NOT EXISTS users (
+        CREATE TABLE users (
           id                      TEXT PRIMARY KEY,
           name                    TEXT NOT NULL,
           email                   TEXT NOT NULL,
@@ -80,9 +59,29 @@ class DatabaseHelper {
         )
       ''');
 
-      // Interest Profiles
+      // ========================================================================
+      // NOTES TABLE
+      // ========================================================================
       b.execute('''
-        CREATE TABLE IF NOT EXISTS interest_profiles (
+        CREATE TABLE notes (
+          notes_id          TEXT PRIMARY KEY,
+          user_id           TEXT NOT NULL,
+          title             TEXT NOT NULL,
+          detail            TEXT NOT NULL,
+          is_secret         TEXT NOT NULL DEFAULT 'false'
+            CHECK (is_secret IN ('true','false')),
+          is_synced         TEXT NOT NULL DEFAULT 'false'
+            CHECK (is_synced IN ('true','false')),
+          last_modified_at  TEXT NOT NULL,
+          sync_error        TEXT
+        )
+      ''');
+
+      // ========================================================================
+      // INTEREST PROFILES TABLE
+      // ========================================================================
+      b.execute('''
+        CREATE TABLE interest_profiles (
           profile_id         TEXT PRIMARY KEY,
           user_id            TEXT NOT NULL,
           name               TEXT NOT NULL,
@@ -95,31 +94,60 @@ class DatabaseHelper {
           social_links       TEXT NOT NULL DEFAULT '[]',
           is_synced          TEXT NOT NULL DEFAULT 'false'
             CHECK (is_synced IN ('true','false')),
-          last_modified_at   TEXT NOT NULL, -- UTC ISO-8601
+          last_modified_at   TEXT NOT NULL,
           sync_error         TEXT
         )
       ''');
 
-      // Ai Messages
+      // ========================================================================
+      // AI MESSAGES TABLE - GPT Integration
+      // ========================================================================
       b.execute('''
-        CREATE TABLE IF NOT EXISTS ai_messages (
+        CREATE TABLE ai_messages (
           message_id          TEXT PRIMARY KEY,
           user_id             TEXT NOT NULL,
           interest_profile_id TEXT NOT NULL,
-          request_json        TEXT NOT NULL DEFAULT '{}',
-          response_json       TEXT NOT NULL DEFAULT '{}',
-          wave_forms_json     TEXT NOT NULL DEFAULT '[]',
+          text_content        TEXT NOT NULL,
+          transcription       TEXT,
+          voice_path          TEXT,
+          ai_response         TEXT NOT NULL DEFAULT '{}',
+          wave_forms          TEXT,
           is_synced           TEXT NOT NULL DEFAULT 'false'
             CHECK (is_synced IN ('true','false')),
-          last_modified_at    TEXT NOT NULL,
-          status              TEXT NOT NULL,
-          sync_error          TEXT
+          timestamp           TEXT NOT NULL,
+          status              TEXT NOT NULL DEFAULT 'sent'
+            CHECK (status IN ('sending','sent','failed')),
+          sync_error          TEXT,
+          FOREIGN KEY (interest_profile_id) REFERENCES interest_profiles(profile_id)
+            ON DELETE CASCADE
         )
       ''');
 
-      // Trusted Contacts
+      // ========================================================================
+      // ANALYTICS SUMMARIES CACHE TABLE
+      // ========================================================================
       b.execute('''
-        CREATE TABLE IF NOT EXISTS trusted_contacts (
+        CREATE TABLE analytics_summaries (
+          summary_id          TEXT PRIMARY KEY,
+          interest_profile_id TEXT NOT NULL,
+          time_filter         TEXT NOT NULL
+            CHECK (time_filter IN ('week','month','overall')),
+          summary_json        TEXT NOT NULL DEFAULT '{}',
+          message_count       INTEGER NOT NULL DEFAULT 0,
+          generated_at        TEXT NOT NULL,
+          is_stale            TEXT NOT NULL DEFAULT 'false'
+            CHECK (is_stale IN ('true','false')),
+          UNIQUE(interest_profile_id, time_filter),
+          FOREIGN KEY (interest_profile_id) REFERENCES interest_profiles(profile_id)
+            ON DELETE CASCADE
+        )
+      ''');
+
+      // ========================================================================
+      // TRUSTED CONTACTS TABLE
+      // ========================================================================
+      b.execute('''
+        CREATE TABLE trusted_contacts (
           contact_id             TEXT PRIMARY KEY,
           user_id                TEXT NOT NULL,
           name                   TEXT NOT NULL,
@@ -134,13 +162,15 @@ class DatabaseHelper {
             CHECK (is_synced IN ('true','false')),
           last_modified_at       TEXT NOT NULL,
           sync_error             TEXT,
-          UNIQUE(user_id, phone) -- prevent dup contacts per user
+          UNIQUE(user_id, phone)
         )
       ''');
 
-      // Wake Words
+      // ========================================================================
+      // WAKE WORDS TABLE
+      // ========================================================================
       b.execute('''
-        CREATE TABLE IF NOT EXISTS wake_words (
+        CREATE TABLE wake_words (
           wake_word_id      TEXT PRIMARY KEY,
           user_id           TEXT NOT NULL,
           text              TEXT NOT NULL,
@@ -152,20 +182,22 @@ class DatabaseHelper {
             CHECK (is_synced IN ('true','false')),
           last_modified_at  TEXT NOT NULL,
           sync_error        TEXT,
-          UNIQUE(user_id, text) -- prevent duplicates per user
+          UNIQUE(user_id, text)
         )
       ''');
 
-      // Evidence
+      // ========================================================================
+      // EVIDENCE TABLE
+      // ========================================================================
       b.execute('''
-        CREATE TABLE IF NOT EXISTS evidence (
+        CREATE TABLE evidence (
           evidence_id       TEXT PRIMARY KEY,
           user_id           TEXT NOT NULL,
           profile_id        TEXT NOT NULL,
           recording_path    TEXT,
           recording_url     TEXT,
           wake_word         TEXT NOT NULL,
-          wave_forms        TEXT, -- nullable JSON/text
+          wave_forms        TEXT,
           is_synced         TEXT NOT NULL DEFAULT 'false'
             CHECK (is_synced IN ('true','false')),
           last_modified_at  TEXT NOT NULL,
@@ -173,18 +205,20 @@ class DatabaseHelper {
         )
       ''');
 
-      // SOS History
+      // ========================================================================
+      // SOS HISTORY TABLE
+      // ========================================================================
       b.execute('''
-        CREATE TABLE IF NOT EXISTS sos_history (
+        CREATE TABLE sos_history (
           sos_id            TEXT PRIMARY KEY,
           user_id           TEXT NOT NULL,
           profile_id        TEXT NOT NULL,
           message           TEXT NOT NULL,
           wake_word         TEXT NOT NULL,
-          sent_to           TEXT NOT NULL, -- CSV/JSON list of recipients
-          location_lat      REAL NOT NULL, -- latitude
-          location_lng      REAL NOT NULL, -- longitude
-          location_address  TEXT,          -- location address (optional)
+          sent_to           TEXT NOT NULL,
+          location_lat      REAL NOT NULL,
+          location_lng      REAL NOT NULL,
+          location_address  TEXT,
           is_synced         TEXT NOT NULL DEFAULT 'false'
             CHECK (is_synced IN ('true','false')),
           delivered         TEXT NOT NULL DEFAULT 'false'
@@ -194,67 +228,85 @@ class DatabaseHelper {
         )
       ''');
 
-      // Indexes
-      b.execute('CREATE INDEX IF NOT EXISTS idx_notes_user ON notes(user_id)');
+      // ========================================================================
+      // INDEXES FOR PERFORMANCE
+      // ========================================================================
+
+      // Users indexes
+      b.execute('CREATE INDEX idx_users_email ON users(email)');
+
+      // Notes indexes
+      b.execute('CREATE INDEX idx_notes_user ON notes(user_id)');
+      b.execute('CREATE INDEX idx_notes_modified ON notes(last_modified_at)');
+      b.execute('CREATE INDEX idx_notes_synced ON notes(is_synced)');
       b.execute(
-        'CREATE INDEX IF NOT EXISTS idx_notes_modified ON notes(last_modified_at)',
+        'CREATE INDEX idx_notes_user_secret ON notes(user_id, is_secret)',
+      );
+
+      // Interest profiles indexes
+      b.execute('CREATE INDEX idx_ip_user ON interest_profiles(user_id)');
+      b.execute(
+        'CREATE INDEX idx_ip_modified ON interest_profiles(last_modified_at)',
+      );
+      b.execute('CREATE INDEX idx_ip_synced ON interest_profiles(is_synced)');
+
+      // AI messages indexes (critical for chat performance)
+      b.execute(
+        'CREATE INDEX idx_ai_msg_profile_time ON ai_messages(interest_profile_id, timestamp DESC)',
+      );
+      b.execute('CREATE INDEX idx_ai_msg_user ON ai_messages(user_id)');
+      b.execute('CREATE INDEX idx_ai_msg_status ON ai_messages(status)');
+      b.execute('CREATE INDEX idx_ai_msg_synced ON ai_messages(is_synced)');
+
+      // Analytics summaries indexes
+      b.execute(
+        'CREATE INDEX idx_analytics_profile_filter ON analytics_summaries(interest_profile_id, time_filter)',
       );
       b.execute(
-        'CREATE INDEX IF NOT EXISTS idx_notes_synced ON notes(is_synced)',
+        'CREATE INDEX idx_analytics_stale ON analytics_summaries(is_stale)',
+      );
+
+      // Trusted contacts indexes
+      b.execute('CREATE INDEX idx_tc_user ON trusted_contacts(user_id)');
+      b.execute(
+        'CREATE INDEX idx_tc_user_type ON trusted_contacts(user_id, contact_type)',
+      );
+      b.execute('CREATE INDEX idx_tc_synced ON trusted_contacts(is_synced)');
+
+      // Wake words indexes
+      b.execute('CREATE INDEX idx_ww_user ON wake_words(user_id)');
+      b.execute(
+        'CREATE INDEX idx_ww_user_cat ON wake_words(user_id, category)',
+      );
+      b.execute('CREATE INDEX idx_ww_synced ON wake_words(is_synced)');
+
+      // Evidence indexes
+      b.execute(
+        'CREATE INDEX idx_evd_user_profile ON evidence(user_id, profile_id)',
+      );
+      b.execute('CREATE INDEX idx_evd_modified ON evidence(last_modified_at)');
+      b.execute('CREATE INDEX idx_evd_synced ON evidence(is_synced)');
+
+      // SOS history indexes
+      b.execute(
+        'CREATE INDEX idx_sos_user_profile ON sos_history(user_id, profile_id)',
       );
       b.execute(
-        'CREATE INDEX IF NOT EXISTS idx_notes_user_secret ON notes(user_id, is_secret)',
+        'CREATE INDEX idx_sos_modified ON sos_history(last_modified_at)',
       );
-      b.execute(
-        'CREATE INDEX IF NOT EXISTS idx_ip_user          ON interest_profiles(user_id)',
-      );
-      b.execute(
-        'CREATE INDEX IF NOT EXISTS idx_ip_modified      ON interest_profiles(last_modified_at)',
-      );
-      b.execute(
-        'CREATE INDEX IF NOT EXISTS idx_j_user_profile   ON ai_messages(user_id, interest_profile_id, last_modified_at)',
-      );
-      b.execute(
-        'CREATE INDEX IF NOT EXISTS idx_tc_user_type     ON trusted_contacts(user_id, contact_type)',
-      );
-      b.execute(
-        'CREATE INDEX IF NOT EXISTS idx_ww_user_cat_txt  ON wake_words(user_id, category, text)',
-      );
-      b.execute(
-        'CREATE INDEX IF NOT EXISTS idx_evd_user_profile ON evidence(user_id, profile_id, last_modified_at)',
-      );
-      b.execute(
-        'CREATE INDEX IF NOT EXISTS idx_sos_user_profile ON sos_history(user_id, profile_id, last_modified_at)',
-      );
+      b.execute('CREATE INDEX idx_sos_synced ON sos_history(is_synced)');
 
       await b.commit(noResult: true);
     });
   }
 
-  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    // No-op for fresh install; keep for future migrations.
-  }
-
-  // Add this method to DatabaseHelper class
-  Future<void> addMissingColumns() async {
-    final db = await database;
-    try {
-      // Try to add interest_profiles column if it doesn't exist
-      await db.execute(
-        'ALTER TABLE interest_profiles ADD COLUMN image_local_path TEXT',
-      );
-    } catch (e) {
-      // Column already exists, ignore error
-    }
-
-    try {
-      // Try to add users column if it doesn't exist
-      await db.execute(
-        'ALTER TABLE users ADD COLUMN profile_pic_local_path TEXT',
-      );
-    } catch (e) {
-      // Column already exists, ignore error
-    }
+  /// Delete database (for development/testing)
+  Future<void> deleteDatabase() async {
+    final dbDir = await getDatabasesPath();
+    final path = p.join(dbDir, _dbName);
+    await databaseFactory.deleteDatabase(path);
+    _db = null;
+    _opening = null;
   }
 
   Future<void> close() async {
@@ -262,7 +314,6 @@ class DatabaseHelper {
       await _db!.close();
       _db = null;
     }
-    // Allow reopening after close.
     _opening = null;
   }
 }

@@ -3,18 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/service_locator.dart';
-import '../../features/analytics/presentation/bloc/analytics_cubit.dart';
-import '../../features/analytics/presentation/screens/analytics_screen.dart';
-import '../../features/analytics/presentation/screens/emotion_detail_screen.dart';
-import '../../features/analytics/presentation/screens/sentiment_detail_screen.dart';
-import '../../features/analytics/presentation/screens/tone_detail_screen.dart';
-import '../../features/analytics/presentation/screens/toxicity_detail_screen.dart';
+import '../../features/ai_module/presentation/bloc/ai_chat_cubit.dart';
+import '../../features/ai_module/presentation/bloc/analytics_cubit.dart';
+import '../../features/ai_module/presentation/screens/ai_chat_screen.dart';
+import '../../features/ai_module/presentation/screens/analytics_screen.dart';
+import '../../features/ai_module/presentation/screens/journals_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/interest_profiles/domain/entities/interest_profile_entity.dart';
 import '../../features/interest_profiles/presentation/screens/interest_profile_editor_screen.dart';
 import '../../features/interest_profiles/presentation/screens/interest_profile_view_screen.dart';
-import '../../features/journals/presentation/screens/ai_chat_screen.dart';
-import '../../features/journals/presentation/screens/journals_screen.dart';
 import '../../features/notes/domain/entities/notes_entity.dart';
 import '../../features/notes/presentation/bloc/notes_cubit.dart';
 import '../../features/notes/presentation/screens/note_details_screen.dart';
@@ -315,62 +312,41 @@ abstract class AppRouter {
         path: MyRouteNames.aiChat,
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>? ?? {};
-          final profile = extra['profile'] as InterestProfileEntity;
-          return JournalChatScreen(profile: profile);
-        },
-      ),
-
-      GoRoute(
-        name: MyRouteNames.aiAnalysis,
-        path: MyRouteNames.aiAnalysis,
-        builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>? ?? {};
-          final profileId = extra['profileId'] as String;
-          final showDropDown = extra['showDropDown'] as bool;
-          return AnalyticsScreen(
-            profileId: profileId,
-            showDropDown: showDropDown,
+          final ipID = extra['interestProfileId'] as String;
+          print(ipID);
+          final profileName = extra['profileName'] as String;
+          final redFlags = extra['redFlags'] as List<String>;
+          final greenFlags = extra['greenFlags'] as List<String>;
+          return BlocProvider<AiChatCubit>(
+            create: (context) => sl<AiChatCubit>(),
+            child: AiChatScreen(
+              interestProfileId: ipID,
+              profileName: profileName,
+              greenFlags: redFlags,
+              redFlags: greenFlags,
+            ),
           );
         },
       ),
 
       GoRoute(
-        name: MyRouteNames.sentimentDetail,
-        path: MyRouteNames.sentimentDetail,
+        name: MyRouteNames.aiAnalytics,
+        path: MyRouteNames.aiAnalytics,
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>? ?? {};
-          final data = extra['data'] as SentimentData;
-          return SentimentDetailScreen(data: data);
-        },
-      ),
-
-      GoRoute(
-        name: MyRouteNames.toneDetail,
-        path: MyRouteNames.toneDetail,
-        builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>? ?? {};
-          final data = extra['data'] as ToneData;
-          return ToneDetailScreen(data: data);
-        },
-      ),
-
-      GoRoute(
-        name: MyRouteNames.emotionDetail,
-        path: MyRouteNames.emotionDetail,
-        builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>? ?? {};
-          final data = extra['data'] as EmotionData;
-          return EmotionDetailScreen(data: data);
-        },
-      ),
-
-      GoRoute(
-        name: MyRouteNames.toxicityDetail,
-        path: MyRouteNames.toxicityDetail,
-        builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>? ?? {};
-          final data = extra['data'] as ToxicityData;
-          return ToxicityDetailScreen(data: data);
+          final ipID = extra['interestProfileId'] as String;
+          final profileName = extra['profileName'] as String;
+          final redFlags = extra['redFlags'] as List<String>;
+          final greenFlags = extra['greenFlags'] as List<String>;
+          return BlocProvider<AiAnalyticsCubit>(
+            create: (context) => sl<AiAnalyticsCubit>(),
+            child: AiAnalyticsScreen(
+              interestProfileId: ipID,
+              profileName: profileName,
+              greenFlags: redFlags,
+              redFlags: greenFlags,
+            ),
+          );
         },
       ),
 

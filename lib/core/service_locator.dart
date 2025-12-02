@@ -3,22 +3,27 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 
+import '../features/ai_module/data/datasources/ai_firebase_datasource.dart';
+import '../features/ai_module/data/datasources/ai_local_datasource.dart';
+import '../features/ai_module/data/repositories/ai_message_repository_impl.dart';
+import '../features/ai_module/data/repositories/analytics_repository_impl.dart';
+import '../features/ai_module/data/services/voice_transcription_service.dart';
+import '../features/ai_module/domain/repositories/ai_message_repository.dart';
+import '../features/ai_module/domain/repositories/analytics_repository.dart';
+import '../features/ai_module/domain/usecases/delete_message_usecase.dart';
+import '../features/ai_module/domain/usecases/get_analytics_summary_usecase.dart';
+import '../features/ai_module/domain/usecases/get_messages_usecase.dart';
+import '../features/ai_module/domain/usecases/retry_message_usecase.dart';
+import '../features/ai_module/domain/usecases/send_text_message_usecase.dart';
+import '../features/ai_module/domain/usecases/send_voice_message_usecase.dart';
+import '../features/ai_module/presentation/bloc/ai_chat_cubit.dart';
+import '../features/ai_module/presentation/bloc/analytics_cubit.dart';
 import '../features/interest_profiles/data/datasources/interest_profile_local_datasource.dart';
 import '../features/interest_profiles/data/datasources/interest_profile_local_datasource_impl.dart';
 import '../features/interest_profiles/data/repositories/interest_profile_repository_impl.dart';
 import '../features/interest_profiles/domain/repositories/interest_profile_repository.dart';
 import '../features/interest_profiles/domain/usecases/interest_profile_usecases.dart';
 import '../features/interest_profiles/presentation/bloc/interest_profile_cubit.dart';
-import '../features/journals/data/datasources/ai_msg_datasource.dart';
-import '../features/journals/data/datasources/ai_msg_datasource_impl.dart';
-import '../features/journals/data/datasources/jnl_local_datasource.dart';
-import '../features/journals/data/datasources/jnl_local_datasource_impl.dart';
-import '../features/journals/data/repositories/ai_msg_repository_impl.dart';
-import '../features/journals/data/repositories/jnl_local_repository_impl.dart';
-import '../features/journals/domain/repositories/ai_msg_repository.dart';
-import '../features/journals/domain/repositories/jnl_local_repository.dart';
-import '../features/journals/domain/usecases/jnl_download_audio_uc.dart';
-import '../features/journals/domain/usecases/jnl_local_usecases.dart';
 import '../features/notes/data/datasources/notes_local_datasource.dart';
 import '../features/notes/data/datasources/notes_local_datasource_impl.dart';
 import '../features/notes/data/repositories/notes_repository_impl.dart';
@@ -121,31 +126,10 @@ void setupServiceLocator() {
   // ========== Wake Words Feature ==========
   _wakeWords();
 
+  // ========== Ai Module Feature ==========
+  _aiModule();
+
   // ========== Other ==========
-
-  // Services
-  sl.registerSingleton<AiMessageLocalDatasource>(
-    AiMessageLocalDatasourceImpl(sl()),
-  );
-  sl.registerSingleton<AiMessageFunctionDatasource>(
-    AiMessageFunctionDatasourceImpl(),
-  );
-
-  // Repositories
-  sl.registerSingleton<AiMessageLocalRepository>(AiMessageLocalRepositoryImp());
-  sl.registerSingleton<AiMessageFunctionRepository>(
-    AiMessageFunctionRepositoryImpl(),
-  );
-
-  // UseCases
-  sl.registerFactory<MySaveAiMessageUC>(() => MySaveAiMessageUC());
-  sl.registerFactory<MyUpdateAiMessageUC>(() => MyUpdateAiMessageUC());
-  sl.registerFactory<MyGetAllAiMessageByProfileUC>(
-    () => MyGetAllAiMessageByProfileUC(),
-  );
-  sl.registerFactory<MyDeleteAiMessageUC>(() => MyDeleteAiMessageUC());
-
-  sl.registerFactory(() => DownloadMessageAudioUseCase());
 
   // Stores
   // sl.registerSingleton<MyAuthStore>(MyAuthStore());
@@ -455,4 +439,64 @@ Future<void> _wakeWords() async {
       downloadEvidenceAudio: sl(),
     ),
   );
+}
+
+Future<void> _aiModule() async {
+  // ========================================================================
+  // DATA SOURCES
+  // ========================================================================
+  sl.registerLazySingleton<AiFirebaseDatasource>(
+    () => AiFirebaseDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<AiLocalDatasource>(
+    () => AiLocalDatasourceImpl(dbHelper: sl()),
+  );
+
+  sl.registerLazySingleton<VoiceTranscriptionService>(
+    () => VoiceTranscriptionServiceImpl(),
+  );
+
+  // ========================================================================
+  // REPOSITORIES
+  // ========================================================================
+  sl.registerLazySingleton<AiMessageRepository>(
+    () => AiMessageRepositoryImpl(
+      firebaseDatasource: sl(),
+      localDatasource: sl(),
+      transcriptionService: sl(),
+    ),
+  );
+
+  sl.registerLazySingleton<AnalyticsRepository>(
+    () => AnalyticsRepositoryImpl(
+      firebaseDatasource: sl(),
+      localDatasource: sl(),
+    ),
+  );
+
+  // ========================================================================
+  // USE CASES
+  // ========================================================================
+  sl.registerFactory(() => SendTextMessageUseCase(sl()));
+  sl.registerFactory(() => SendVoiceMessageUseCase(sl()));
+  sl.registerFactory(() => GetMessagesUseCase(sl()));
+  sl.registerFactory(() => RetryMessageUseCase(sl()));
+  sl.registerFactory(() => DeleteMessageUseCase(sl()));
+  sl.registerFactory(() => GetAnalyticsSummaryUseCase(sl()));
+
+  // ========================================================================
+  // CUBITS
+  // ========================================================================
+  sl.registerFactory(
+    () => AiChatCubit(
+      sendTextMessageUseCase: sl(),
+      sendVoiceMessageUseCase: sl(),
+      getMessagesUseCase: sl(),
+      retryMessageUseCase: sl(),
+      deleteMessageUseCase: sl(),
+    ),
+  );
+
+  sl.registerFactory(() => AiAnalyticsCubit(getAnalyticsSummaryUseCase: sl()));
 }

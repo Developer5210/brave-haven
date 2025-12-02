@@ -10,7 +10,6 @@ import '../../../../core/database_helper.dart';
 import '../../../../core/errors/error.dart';
 import '../../../../core/service_locator.dart';
 import '../../../interest_profiles/data/models/interest_profile_model.dart';
-import '../../../journals/data/models/jnl_model.dart';
 import '../../../notes/data/models/notes_model.dart';
 import '../../../trusted_contacts/data/models/trusted_contact_model.dart';
 import '../../../wake_words/data/models/evidence_model.dart';
@@ -38,7 +37,7 @@ class SyncRepositoryImpl implements SyncRepository {
       yield* _syncInterestProfiles();
 
       // 2. Sync Journals (AI Messages)
-      yield* _syncJournals();
+      // yield* _syncJournals();
 
       // 3. Sync Notes
       yield* _syncNotes();
@@ -143,90 +142,6 @@ class SyncRepositoryImpl implements SyncRepository {
           };
         },
         status: SyncStatus.syncingInterestProfiles,
-      ),
-    )) {
-      yield progress;
-    }
-  }
-
-  // ========== Journals (AI Messages) ==========
-  Stream<SyncProgress> _syncJournals() async* {
-    yield SyncProgress(
-      currentCollection: 'ai_messages',
-      totalRecords: 0,
-      syncedRecords: 0,
-      percentage: 0,
-      status: SyncStatus.syncingJournals,
-    );
-
-    final result = await _localSource.getUnsyncedRecords('ai_messages');
-
-    await for (final progress in result.fold(
-      (error) async* {
-        yield SyncProgress(
-          currentCollection: 'ai_messages',
-          totalRecords: 0,
-          syncedRecords: 0,
-          percentage: 0,
-          status: SyncStatus.error,
-          errorMessage: error.message,
-        );
-      },
-      (records) => _syncCollection<MyAiMessageModel>(
-        collectionName: 'ai_messages',
-        tableName: 'ai_messages',
-        idColumn: 'message_id',
-        records: records,
-        fromJson: MyAiMessageModel.fromDbRow,
-        toFirestore: (model) async {
-          // Sanitize request (never upload local voice path)
-          final req = model.request;
-          final Map<String, dynamic> requestMap = Map<String, dynamic>.from(
-            req?.toJson() ?? {},
-          );
-          // strip any local-path keys
-          requestMap.remove('voice_path');
-          requestMap.remove('voicePath');
-
-          // Prepare voice_url
-          String? voiceUrl =
-              (requestMap['voice_url'] ?? requestMap['voiceUrl']) as String?;
-          final String? voicePath = req?.voicePath;
-
-          // Upload voice file if we only have a local path
-          if ((voiceUrl == null || voiceUrl.isEmpty) &&
-              voicePath != null &&
-              voicePath.isNotEmpty) {
-            final ext = _inferExt(voicePath);
-            final uploaded = await _fileSource.uploadFile(
-              localPath: voicePath,
-              storagePath:
-                  'users/${model.userId}/ai_messages/${model.messageId}.$ext',
-            );
-            uploaded.fold(
-              (e) => null,
-              // do nothing on failure; do not write local path
-              (url) => voiceUrl = url,
-            );
-          }
-
-          if (voiceUrl != null && (voiceUrl?.isNotEmpty ?? false)) {
-            requestMap['voice_url'] = voiceUrl;
-          } else {
-            requestMap.remove('voice_url');
-            requestMap.remove('voiceUrl');
-          }
-
-          return {
-            'user_id': model.userId,
-            'interest_profile_id': model.interestProfileId,
-            'request': requestMap, // sanitized, URL-only
-            'response': model.response?.toJson(),
-            'wave_forms': model.waveForms,
-            'last_modified_at': model.lastModifiedAt?.toIso8601String(),
-          };
-        },
-        status: SyncStatus.syncingJournals,
       ),
     )) {
       yield progress;
@@ -714,7 +629,7 @@ class SyncRepositoryImpl implements SyncRepository {
       yield* _downloadInterestProfiles(userId);
 
       // 2. Download Journals (AI Messages)
-      yield* _downloadJournals(userId);
+      // yield* _downloadJournals(userId);
 
       // 3. Download Notes
       yield* _downloadNotes(userId);
@@ -794,58 +709,6 @@ class SyncRepositoryImpl implements SyncRepository {
     } catch (e) {
       yield DownloadProgress(
         currentCollection: 'Interest Profiles',
-        totalRecords: 0,
-        downloadedRecords: 0,
-        percentage: 0,
-        status: DownloadStatus.error,
-        errorMessage: e.toString(),
-      );
-    }
-  }
-
-  // ========== Download Journals (AI Messages) ==========
-  Stream<DownloadProgress> _downloadJournals(String userId) async* {
-    yield DownloadProgress(
-      currentCollection: 'AI Messages',
-      totalRecords: 0,
-      downloadedRecords: 0,
-      percentage: 0,
-      status: DownloadStatus.downloadingJournals,
-    );
-
-    try {
-      final docs = await _remoteSource.downloadCollection(
-        collection: 'ai_messages',
-        userId: userId,
-      );
-
-      final total = docs.length;
-      int downloaded = 0;
-
-      for (final doc in docs) {
-        final model = MyAiMessageModel.fromJson(doc);
-
-        final db = await DatabaseHelper.instance.database;
-        await db.insert(
-          'ai_messages',
-          model
-              .copyWith(messageId: doc['id'] as String, isSynced: true)
-              .toDbRow(),
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
-
-        downloaded++;
-        yield DownloadProgress(
-          currentCollection: 'AI Messages',
-          totalRecords: total,
-          downloadedRecords: downloaded,
-          percentage: total > 0 ? (downloaded / total) * 100 : 100,
-          status: DownloadStatus.downloadingJournals,
-        );
-      }
-    } catch (e) {
-      yield DownloadProgress(
-        currentCollection: 'AI Messages',
         totalRecords: 0,
         downloadedRecords: 0,
         percentage: 0,

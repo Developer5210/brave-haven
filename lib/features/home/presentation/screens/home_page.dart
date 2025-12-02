@@ -26,10 +26,11 @@ class _MyHome extends StatelessWidget {
           _buildMenuItem(
             icon: MyAssets.report,
             title: 'Analysis Report',
-            onTap: () => context.push(
-              MyRouteNames.aiAnalysis,
-              extra: {'profileId': '', 'showDropDown': true},
-            ),
+            onTap: () => null,
+            // onTap: () => context.push(
+            //   MyRouteNames.aiAnalysis,
+            //   extra: {'profileId': '', 'showDropDown': true},
+            // ),
           ),
         ],
       ),
