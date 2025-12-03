@@ -29,19 +29,19 @@ class SettingsPage extends StatelessWidget {
             extra: {'cubit': sl<SecurityCubit>()},
           ),
         ),
-        const SizedBox(height: 12),
-        SettingsTile(
-          title: 'Change Password',
-          subtitle: 'Send password reset link to your email',
-          onTap: () => context.push(MyRouteNames.changePassword),
-        ),
-        const SizedBox(height: 12),
-        SettingsTile(
-          title: 'Delete Account',
-          subtitle: 'Permanently delete your account and all data',
-          onTap: () => context.push(MyRouteNames.deleteAccount),
-          isDestructive: true,
-        ),
+        // const SizedBox(height: 12),
+        // SettingsTile(
+        //   title: 'Change Password',
+        //   subtitle: 'Send password reset link to your email',
+        //   onTap: () => context.push(MyRouteNames.changePassword),
+        // ),
+        // const SizedBox(height: 12),
+        // SettingsTile(
+        //   title: 'Delete Account',
+        //   subtitle: 'Permanently delete your account and all data',
+        //   onTap: () => context.push(MyRouteNames.deleteAccount),
+        //   isDestructive: true,
+        // ),
       ],
     );
   }

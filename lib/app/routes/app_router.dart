@@ -18,7 +18,7 @@ import '../../features/notes/presentation/screens/note_details_screen.dart';
 import '../../features/notes/presentation/screens/notes_screen.dart';
 import '../../features/profile/presentation/bloc/profile_bloc.dart';
 import '../../features/profile/presentation/screens/auth_screen.dart';
-import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/simple_profile_screen.dart';
 import '../../features/safety_module/presentation/bloc/safety_service_settings_cubit.dart';
 import '../../features/safety_module/presentation/bloc/safety_word_recorder_cubit.dart';
 import '../../features/safety_module/presentation/bloc/safety_words_cubit.dart';
@@ -295,7 +295,8 @@ abstract class AppRouter {
       GoRoute(
         name: MyRouteNames.myProfile,
         path: MyRouteNames.myProfile,
-        builder: (context, state) => const MyProfileDetailScreen(),
+        builder: (context, state) => const SimpleProfileScreen(),
+        // builder: (context, state) => const MyProfileDetailScreen(),
       ),
 
       GoRoute(

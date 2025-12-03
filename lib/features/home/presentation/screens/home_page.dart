@@ -18,7 +18,7 @@ class _MyHome extends StatelessWidget {
           _buildMenuItem(
             icon: MyAssets.chat,
             title: 'Daily Journal',
-            onTap: () => context.pushNamed('/journals'),
+            onTap: () => context.pushNamed(MyRouteNames.journals),
           ),
         ],
       ),

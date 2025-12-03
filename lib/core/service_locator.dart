@@ -104,64 +104,8 @@ void setupServiceLocator() {
   // ========== Ai Module Feature ==========
   _aiModule();
 
-  // ========== Other ==========
-
-  // Stores
-  // sl.registerSingleton<MyAuthStore>(MyAuthStore());
-  // sl.registerSingleton<MyLanguageCubit>(MyLanguageCubit());
-
-  // ========== Use Cases - Local ==========
-  sl.registerFactory(() => MySaveOrUpdateUserUC());
-  sl.registerFactory(() => MyGetUserUC());
-
-  // ========== Use Cases - Auth ==========
-  sl.registerFactory(() => SignUpUseCase());
-  sl.registerFactory(() => LoginUseCase());
-  sl.registerFactory(() => LogoutUseCase());
-  sl.registerFactory(() => CheckAuthStateUseCase());
-  sl.registerFactory(() => GetCurrentUserIdUseCase());
-
-  // ========== Use Cases - Remote ==========
-  sl.registerFactory(() => SaveUserRemoteUseCase());
-  sl.registerFactory(() => GetUserRemoteUseCase());
-  sl.registerFactory(() => UpdateUserRemoteUseCase());
-  sl.registerFactory(() => SendEmailVerificationUseCase());
-  sl.registerFactory(() => CheckEmailVerificationUseCase());
-  sl.registerFactory(() => SendPasswordResetUseCase());
-
-  // ========== Data Sources ==========
-  sl.registerSingleton<UserLocalDatasource>(UserLocalDatasourceImpl());
-  sl.registerSingleton<AuthRemoteDatasource>(AuthRemoteDatasourceImpl());
-  sl.registerSingleton<UserRemoteDatasource>(UserRemoteDatasourceImpl());
-
-  // ========== Repositories ==========
-  sl.registerSingleton<UserLocalRepository>(UserLocalRepositoryImpl());
-  sl.registerSingleton<AuthRepository>(AuthRepositoryImpl());
-  sl.registerSingleton<UserRemoteRepository>(UserRemoteRepositoryImpl());
-
-  // ========== Use Cases ==========
-  sl.registerFactory(() => ReplaceUserIdPlaceholdersUseCase());
-  sl.registerFactory(() => SyncAllDataUseCase());
-  sl.registerFactory(() => ForceDeleteRecordUseCase());
-  sl.registerFactory(() => GetUnsyncedCountsUseCase());
-
-  sl.registerFactory(() => DownloadAllFirebaseDataUseCase());
-  sl.registerFactory(() => CheckUserHasFirestoreDataUseCase());
-  sl.registerFactory(() => ClearAllLocalDataUseCase());
-  sl.registerFactory(() => GetUnsyncedRecordDetailsUseCase());
-
-  // ========== Data Sources ==========
-  sl.registerSingleton<SyncLocalDatasource>(SyncLocalDatasourceImpl());
-  sl.registerSingleton<SyncRemoteDatasource>(SyncRemoteDatasourceImpl());
-  sl.registerSingleton<FileUploadDatasource>(FileUploadDatasourceImpl());
-
-  // ========== Repository ==========
-  sl.registerSingleton<SyncRepository>(SyncRepositoryImpl());
-
-  sl.registerFactory(() => GetCurrentUserEmailUseCase());
-  sl.registerFactory(() => ReAuthenticateUseCase());
-  sl.registerFactory(() => DeleteAccountUseCase());
-  sl.registerFactory(() => CheckIfPasswordChangedUseCase());
+  // ========== Auth And User ==========
+  _authAndUser();
 }
 
 Future<void> _security() async {
@@ -463,4 +407,59 @@ Future<void> _aiModule() async {
   );
 
   sl.registerFactory(() => AiAnalyticsCubit(getAnalyticsSummaryUseCase: sl()));
+}
+
+Future<void> _authAndUser() async {
+  // ========== Use Cases - Local ==========
+  sl.registerFactory(() => MySaveOrUpdateUserUC());
+  sl.registerFactory(() => MyGetUserUC());
+
+  // ========== Use Cases - Auth ==========
+  sl.registerFactory(() => SignUpUseCase());
+  sl.registerFactory(() => LoginUseCase());
+  sl.registerFactory(() => LogoutUseCase());
+  sl.registerFactory(() => CheckAuthStateUseCase());
+  sl.registerFactory(() => GetCurrentUserIdUseCase());
+
+  // ========== Use Cases - Remote ==========
+  sl.registerFactory(() => SaveUserRemoteUseCase());
+  sl.registerFactory(() => GetUserRemoteUseCase());
+  sl.registerFactory(() => UpdateUserRemoteUseCase());
+  sl.registerFactory(() => SendEmailVerificationUseCase());
+  sl.registerFactory(() => CheckEmailVerificationUseCase());
+  sl.registerFactory(() => SendPasswordResetUseCase());
+
+  // ========== Data Sources ==========
+  sl.registerSingleton<UserLocalDatasource>(UserLocalDatasourceImpl());
+  sl.registerSingleton<AuthRemoteDatasource>(AuthRemoteDatasourceImpl());
+  sl.registerSingleton<UserRemoteDatasource>(UserRemoteDatasourceImpl());
+
+  // ========== Repositories ==========
+  sl.registerSingleton<UserLocalRepository>(UserLocalRepositoryImpl());
+  sl.registerSingleton<AuthRepository>(AuthRepositoryImpl());
+  sl.registerSingleton<UserRemoteRepository>(UserRemoteRepositoryImpl());
+
+  // ========== Use Cases ==========
+  sl.registerFactory(() => ReplaceUserIdPlaceholdersUseCase());
+  sl.registerFactory(() => SyncAllDataUseCase());
+  sl.registerFactory(() => ForceDeleteRecordUseCase());
+  sl.registerFactory(() => GetUnsyncedCountsUseCase());
+
+  sl.registerFactory(() => DownloadAllFirebaseDataUseCase());
+  sl.registerFactory(() => CheckUserHasFirestoreDataUseCase());
+  sl.registerFactory(() => ClearAllLocalDataUseCase());
+  sl.registerFactory(() => GetUnsyncedRecordDetailsUseCase());
+
+  // ========== Data Sources ==========
+  sl.registerSingleton<SyncLocalDatasource>(SyncLocalDatasourceImpl());
+  sl.registerSingleton<SyncRemoteDatasource>(SyncRemoteDatasourceImpl());
+  sl.registerSingleton<FileUploadDatasource>(FileUploadDatasourceImpl());
+
+  // ========== Repository ==========
+  sl.registerSingleton<SyncRepository>(SyncRepositoryImpl());
+
+  sl.registerFactory(() => GetCurrentUserEmailUseCase());
+  sl.registerFactory(() => ReAuthenticateUseCase());
+  sl.registerFactory(() => DeleteAccountUseCase());
+  sl.registerFactory(() => CheckIfPasswordChangedUseCase());
 }
