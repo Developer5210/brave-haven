@@ -1,8 +1,7 @@
-// lib/features/safety_module/presentation/cubits/service_control/service_control_state.dart
-
+//
 import '../../../interest_profiles/domain/entities/interest_profile_entity.dart';
 import '../../../profile/domain/entities/profile_entity.dart';
-import '../../../wake_words/domain/entities/recording_status_entity.dart';
+import '../../domain/entities/recording_status_entity.dart';
 
 abstract class ServiceControlState {
   const ServiceControlState();
@@ -56,8 +55,8 @@ class ServiceControlRunning extends ServiceControlState {
   final int ttlMinutes;
   final DateTime serviceEndsAt;
   final String remainingTime;
-  final RecordingStatusEntity? recordingStatus; // ⭐ ADDED
-  final String? recordingElapsedTime; // ⭐ ADDED
+  final RecordingStatusEntity? recordingStatus;
+  final String? recordingElapsedTime;
 
   const ServiceControlRunning({
     required this.profileId,
@@ -65,8 +64,8 @@ class ServiceControlRunning extends ServiceControlState {
     required this.ttlMinutes,
     required this.serviceEndsAt,
     required this.remainingTime,
-    this.recordingStatus, // ⭐ ADDED
-    this.recordingElapsedTime, // ⭐ ADDED
+    this.recordingStatus,
+    this.recordingElapsedTime,
   });
 
   ServiceControlRunning copyWith({
@@ -75,9 +74,9 @@ class ServiceControlRunning extends ServiceControlState {
     int? ttlMinutes,
     DateTime? serviceEndsAt,
     String? remainingTime,
-    RecordingStatusEntity? recordingStatus, // ⭐ ADDED
-    String? recordingElapsedTime, // ⭐ ADDED
-    bool clearRecording = false, // ⭐ ADDED
+    RecordingStatusEntity? recordingStatus,
+    String? recordingElapsedTime,
+    bool clearRecording = false,
   }) {
     return ServiceControlRunning(
       profileId: profileId ?? this.profileId,
@@ -88,10 +87,10 @@ class ServiceControlRunning extends ServiceControlState {
       recordingStatus: clearRecording
           ? null
           : (recordingStatus ?? this.recordingStatus),
-      // ⭐ ADDED
+
       recordingElapsedTime: clearRecording
           ? null
-          : (recordingElapsedTime ?? this.recordingElapsedTime), // ⭐ ADDED
+          : (recordingElapsedTime ?? this.recordingElapsedTime),
     );
   }
 }

@@ -6,18 +6,18 @@ import '../../../../../core/native_permission_service.dart';
 import '../../../interest_profiles/domain/usecases/interest_profile_usecases.dart';
 import '../../../profile/domain/usecases/profile_local_usecases.dart';
 import '../../../trusted_contacts/domain/usecases/trusted_contacts_usecases.dart';
-import '../../../wake_words/domain/usecases/wake_word_local_usecases.dart';
+import '../../domain/usecases/safety_words_and_services_usecases.dart';
 import 'safety_service_settings_state.dart';
 
 class SafetyServiceSettingsCubit extends Cubit<SafetyServiceSettingsState> {
   final MyGetUserUC getUser;
-  final GetAllWakeWordsUseCase getAllWakeWords;
+  final GetAllSafetyWordsUseCase getAllSafetyWords;
   final GetAllTrustedContactsUseCase getAllTrustedContacts;
   final GetAllInterestProfilesUseCase getAllInterestProfiles;
 
   SafetyServiceSettingsCubit({
     required this.getUser,
-    required this.getAllWakeWords,
+    required this.getAllSafetyWords,
     required this.getAllTrustedContacts,
     required this.getAllInterestProfiles,
   }) : super(const SafetyServiceSettingsInitial());
@@ -35,7 +35,7 @@ class SafetyServiceSettingsCubit extends Cubit<SafetyServiceSettingsState> {
       hasMicrophonePermission: false,
       hasLocationPermission: false,
       hasBackgroundLocationPermission: false,
-      wakeWordsCount: 0,
+      safetyWordsCount: 0,
       shareableContactsCount: 0,
       interestProfilesCount: 0,
     );
@@ -86,7 +86,7 @@ class SafetyServiceSettingsCubit extends Cubit<SafetyServiceSettingsState> {
   Future<SafetyServiceSettingsLoaded> _loadWakeWords(
     SafetyServiceSettingsLoaded state,
   ) async {
-    final result = await getAllWakeWords(param: null);
+    final result = await getAllSafetyWords(param: null);
 
     return result.fold(
       (failure) => state,

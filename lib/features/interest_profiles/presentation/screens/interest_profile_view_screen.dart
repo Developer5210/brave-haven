@@ -21,7 +21,7 @@ class InterestProfileViewScreen extends StatelessWidget {
     final socials = entity.socialLinks;
 
     return Scaffold(
-      appBar: AppBarWidget(title: Strings.profileDetails),
+      appBar: AppBarWidget(title: Strings.partnerProfileDetails),
       body: SheetCard(
         child: SafeArea(
           child: SingleChildScrollView(

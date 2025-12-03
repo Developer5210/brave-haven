@@ -1,7 +1,12 @@
 // lib/features/safety_module/presentation/cubits/safety_service_settings/safety_service_settings_state.dart
 
-abstract class SafetyServiceSettingsState {
+import 'package:equatable/equatable.dart';
+
+abstract class SafetyServiceSettingsState extends Equatable {
   const SafetyServiceSettingsState();
+
+  @override
+  List<Object?> get props => [];
 }
 
 class SafetyServiceSettingsInitial extends SafetyServiceSettingsState {
@@ -22,7 +27,7 @@ class SafetyServiceSettingsLoaded extends SafetyServiceSettingsState {
   final bool hasLocationPermission;
   final bool hasBackgroundLocationPermission;
 
-  final int wakeWordsCount;
+  final int safetyWordsCount;
   final int shareableContactsCount;
   final int interestProfilesCount;
 
@@ -34,7 +39,7 @@ class SafetyServiceSettingsLoaded extends SafetyServiceSettingsState {
     required this.hasMicrophonePermission,
     required this.hasLocationPermission,
     required this.hasBackgroundLocationPermission,
-    required this.wakeWordsCount,
+    required this.safetyWordsCount,
     required this.shareableContactsCount,
     required this.interestProfilesCount,
   });
@@ -45,9 +50,23 @@ class SafetyServiceSettingsLoaded extends SafetyServiceSettingsState {
   bool get allRequirementsMet =>
       userProfileComplete &&
       allPermissionsGranted &&
-      wakeWordsCount > 0 &&
+      safetyWordsCount > 0 &&
       shareableContactsCount > 0 &&
       interestProfilesCount > 0;
+
+  @override
+  List<Object?> get props => [
+    userProfileComplete,
+    userName,
+    userEmail,
+    userPhone,
+    hasMicrophonePermission,
+    hasLocationPermission,
+    hasBackgroundLocationPermission,
+    safetyWordsCount,
+    shareableContactsCount,
+    interestProfilesCount,
+  ];
 
   SafetyServiceSettingsLoaded copyWith({
     bool? userProfileComplete,
@@ -73,7 +92,7 @@ class SafetyServiceSettingsLoaded extends SafetyServiceSettingsState {
       hasBackgroundLocationPermission:
           hasBackgroundLocationPermission ??
           this.hasBackgroundLocationPermission,
-      wakeWordsCount: wakeWordsCount ?? this.wakeWordsCount,
+      safetyWordsCount: wakeWordsCount ?? this.safetyWordsCount,
       shareableContactsCount:
           shareableContactsCount ?? this.shareableContactsCount,
       interestProfilesCount:
@@ -86,4 +105,7 @@ class SafetyServiceSettingsError extends SafetyServiceSettingsState {
   final String message;
 
   const SafetyServiceSettingsError(this.message);
+
+  @override
+  List<Object?> get props => [message];
 }

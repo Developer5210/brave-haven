@@ -1,6 +1,5 @@
 // lib/core/service_locator.dart
 
-import 'package:app/features/safety_module/presentation/bloc/evidence_history_cubit.dart';
 import 'package:app/features/safety_module/presentation/bloc/safety_service_settings_cubit.dart';
 import 'package:app/features/safety_module/presentation/bloc/service_control_cubit.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -8,19 +7,16 @@ import 'package:get_it/get_it.dart';
 
 import '../features/ai_module/data/datasources/ai_firebase_datasource.dart';
 import '../features/ai_module/data/datasources/ai_local_datasource.dart';
-import '../features/ai_module/data/repositories/ai_message_repository_impl.dart';
-import '../features/ai_module/data/repositories/analytics_repository_impl.dart';
+import '../features/ai_module/data/repositories/ai_firebase_repository_impl.dart';
+import '../features/ai_module/data/repositories/ai_local_repository_impl.dart';
 import '../features/ai_module/data/services/voice_transcription_service.dart';
-import '../features/ai_module/domain/repositories/ai_message_repository.dart';
-import '../features/ai_module/domain/repositories/analytics_repository.dart';
-import '../features/ai_module/domain/usecases/delete_message_usecase.dart';
-import '../features/ai_module/domain/usecases/get_analytics_summary_usecase.dart';
-import '../features/ai_module/domain/usecases/get_messages_usecase.dart';
-import '../features/ai_module/domain/usecases/retry_message_usecase.dart';
-import '../features/ai_module/domain/usecases/send_text_message_usecase.dart';
-import '../features/ai_module/domain/usecases/send_voice_message_usecase.dart';
+import '../features/ai_module/domain/repositories/ai_firebase_repository.dart';
+import '../features/ai_module/domain/repositories/ai_local_repository.dart';
+import '../features/ai_module/domain/usecases/ai_module_firebase_usecases.dart';
+import '../features/ai_module/domain/usecases/ai_module_local_usecases.dart';
 import '../features/ai_module/presentation/bloc/ai_chat_cubit.dart';
 import '../features/ai_module/presentation/bloc/analytics_cubit.dart';
+import '../features/ai_module/presentation/bloc/safety_record_cubit.dart';
 import '../features/interest_profiles/data/datasources/interest_profile_local_datasource.dart';
 import '../features/interest_profiles/data/datasources/interest_profile_local_datasource_impl.dart';
 import '../features/interest_profiles/data/repositories/interest_profile_repository_impl.dart';
@@ -48,7 +44,16 @@ import '../features/profile/domain/repositories/profile_remote_repository.dart';
 import '../features/profile/domain/usecases/auth_usecases.dart';
 import '../features/profile/domain/usecases/profile_local_usecases.dart';
 import '../features/profile/domain/usecases/profile_remote_usecasses.dart';
+import '../features/safety_module/data/datasources/safety_datasource.dart';
+import '../features/safety_module/data/datasources/safety_datasource_impl.dart';
+import '../features/safety_module/data/repositories/safety_repository_impl.dart';
+import '../features/safety_module/domain/repositories/safety_repository.dart';
+import '../features/safety_module/domain/usecases/download_evidence_audio_usecase.dart';
+import '../features/safety_module/domain/usecases/download_safety_word_media_usecase.dart';
+import '../features/safety_module/domain/usecases/safety_words_and_services_usecases.dart';
 import '../features/safety_module/domain/usecases/validate_service_requirements_usecase.dart';
+import '../features/safety_module/presentation/bloc/safety_word_recorder_cubit.dart';
+import '../features/safety_module/presentation/bloc/safety_words_cubit.dart';
 import '../features/security/data/datasources/pin_local_datasource.dart';
 import '../features/security/data/datasources/pin_local_datasource_impl.dart';
 import '../features/security/data/datasources/security_questions_local_datasource.dart';
@@ -72,22 +77,6 @@ import '../features/trusted_contacts/data/repositories/trusted_contact_local_rep
 import '../features/trusted_contacts/domain/repositories/trusted_contact_local_repository.dart';
 import '../features/trusted_contacts/domain/usecases/trusted_contacts_usecases.dart';
 import '../features/trusted_contacts/presentation/cubit/trusted_contacts_cubit.dart';
-import '../features/wake_words/data/datasources/wake_word_local_datasource.dart';
-import '../features/wake_words/data/datasources/wake_word_local_datasource_impl.dart';
-import '../features/wake_words/data/datasources/wake_word_native_datasource.dart';
-import '../features/wake_words/data/datasources/wake_word_native_datasource_impl.dart';
-import '../features/wake_words/data/repositories/wake_word_local_repository_impl.dart';
-import '../features/wake_words/data/repositories/wake_word_native_repository_impl.dart';
-import '../features/wake_words/domain/repositories/wake_word_local_repository.dart';
-import '../features/wake_words/domain/repositories/wake_word_native_repository.dart';
-import '../features/wake_words/domain/usecases/download_evidence_audio_usecase.dart';
-import '../features/wake_words/domain/usecases/download_wake_word_media_usecase.dart';
-import '../features/wake_words/domain/usecases/wake_word_local_usecases.dart';
-import '../features/wake_words/domain/usecases/wake_word_native_usecases.dart';
-import '../features/wake_words/presentation/cubits/evidence_and_sos/evidence_and_sos_cubit.dart';
-import '../features/wake_words/presentation/cubits/wake_word_manager/wake_word_manager_cubit.dart';
-import '../features/wake_words/presentation/cubits/wake_word_recorder/wake_word_recorder_cubit.dart';
-import '../features/wake_words/presentation/cubits/wake_word_service/wake_word_service_cubit.dart';
 import 'database_helper.dart';
 
 final sl = GetIt.instance;
@@ -110,7 +99,7 @@ void setupServiceLocator() {
   _interestProfile();
 
   // ========== Wake Words Feature ==========
-  _wakeWords();
+  _safetyWords();
 
   // ========== Ai Module Feature ==========
   _aiModule();
@@ -313,38 +302,26 @@ Future<void> _interestProfile() async {
   );
 }
 
-Future<void> _wakeWords() async {
+Future<void> _safetyWords() async {
   // ============================================================
   // WAKE WORDS - DATA SOURCES
   // ============================================================
 
-  sl.registerSingleton<WakeWordLocalDatasource>(
-    WakeWordLocalDatasourceImpl(sl()),
-  );
-
-  sl.registerSingleton<WakeWordNativeDatasource>(
-    WakeWordNativeDatasourceImpl(),
-  );
+  sl.registerSingleton<SafetyWordsDatasource>(SafetyWordsDatasourceImpl(sl()));
 
   // ============================================================
   // WAKE WORDS - REPOSITORIES
   // ============================================================
 
-  sl.registerSingleton<WakeWordLocalRepository>(
-    WakeWordLocalRepositoryImpl(sl()),
-  );
-
-  sl.registerSingleton<WakeWordNativeRepository>(
-    WakeWordNativeRepositoryImpl(sl(), sl()),
-  );
+  sl.registerSingleton<SafetyWordsRepository>(SafetyWordsRepositoryImpl(sl()));
 
   // ============================================================
   // WAKE WORDS - USE CASES (LOCAL)
   // ============================================================
 
-  sl.registerFactory(() => SaveWakeWordUseCase(sl()));
-  sl.registerFactory(() => DeleteWakeWordUseCase(sl()));
-  sl.registerFactory(() => GetAllWakeWordsUseCase(sl()));
+  sl.registerFactory(() => SaveSafetyWordUseCase(sl()));
+  sl.registerFactory(() => DeleteSafetyWordUseCase(sl()));
+  sl.registerFactory(() => GetAllSafetyWordsUseCase(sl()));
   sl.registerFactory(() => GetAllEvidenceUseCase(sl()));
   sl.registerFactory(() => DeleteEvidenceUseCase(sl()));
   sl.registerFactory(() => GetAllSosUseCase(sl()));
@@ -356,7 +333,7 @@ Future<void> _wakeWords() async {
       getUser: sl(),
       getAllInterestProfiles: sl(),
       getAllTrustedContacts: sl(),
-      getAllWakeWords: sl(),
+      getAllSafetyWords: sl(),
     ),
   );
 
@@ -375,53 +352,30 @@ Future<void> _wakeWords() async {
   // ============================================================
 
   sl.registerFactory(() => DownloadEvidenceAudioUseCase());
-  sl.registerFactory(() => DownloadWakeWordMediaUseCase());
+  sl.registerFactory(() => DownloadSafetyWordMediaUseCase());
 
   // ============================================================
   // WAKE WORDS - CUBITS
   // ============================================================
 
   sl.registerFactory(
-    () => WakeWordManagerCubit(
-      getAllWakeWords: sl(),
-      deleteWakeWord: sl(),
+    () => SafetyWordsCubit(
+      getAllSafetyWords: sl(),
+      deleteSafetyWord: sl(),
       downloadMedia: sl(),
     ),
   );
 
   sl.registerFactory(
-    () => WakeWordRecorderCubit(
+    () => SafetyWordRecorderCubit(
       recordAndRecognize: sl(),
-      saveWakeWord: sl(),
+      saveSafetyWord: sl(),
       checkModelReady: sl(),
     ),
   );
 
   sl.registerFactory(
-    () => WakeWordServiceCubit(
-      startService: sl(),
-      stopService: sl(),
-      getServiceStatus: sl(),
-      getAllInterestProfiles: sl(),
-      getAllTrustedContacts: sl(),
-      getUser: sl(),
-    ),
-  );
-
-  sl.registerFactory(
-    () => EvidenceAndSosCubit(
-      getAllEvidence: sl(),
-      getAllSos: sl(),
-      deleteEvidence: sl(),
-      deleteSos: sl(),
-      getRecordingStatus: sl(),
-      stopAndSaveRecording: sl(),
-      downloadEvidenceAudio: sl(),
-    ),
-  );
-
-  sl.registerFactory(
-    () => EvidenceHistoryCubit(
+    () => EvidenceAndSosHistoryCubit(
       getAllInterestProfiles: sl(),
       getAllEvidence: sl(),
       getAllSos: sl(),
@@ -434,7 +388,7 @@ Future<void> _wakeWords() async {
   sl.registerFactory(
     () => SafetyServiceSettingsCubit(
       getUser: sl(),
-      getAllWakeWords: sl(),
+      getAllSafetyWords: sl(),
       getAllTrustedContacts: sl(),
       getAllInterestProfiles: sl(),
     ),
@@ -473,19 +427,16 @@ Future<void> _aiModule() async {
   // ========================================================================
   // REPOSITORIES
   // ========================================================================
-  sl.registerLazySingleton<AiMessageRepository>(
-    () => AiMessageRepositoryImpl(
+  sl.registerLazySingleton<AiFirebaseRepository>(
+    () => AiFirebaseRepositoryImpl(
       firebaseDatasource: sl(),
       localDatasource: sl(),
       transcriptionService: sl(),
     ),
   );
 
-  sl.registerLazySingleton<AnalyticsRepository>(
-    () => AnalyticsRepositoryImpl(
-      firebaseDatasource: sl(),
-      localDatasource: sl(),
-    ),
+  sl.registerLazySingleton<AiLocalRepository>(
+    () => AiLocalRepositoryImpl(localDatasource: sl()),
   );
 
   // ========================================================================

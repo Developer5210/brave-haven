@@ -16,6 +16,11 @@ abstract class MyRouteNames {
   static const pinResetSelection = '/pins/pin-reset-selection';
   static const pinReset = '/pins/pin-reset';
 
+  /// Home
+  static const home = '/home';
+  static const homeTrustedContacts = '/home/trusted-contacts';
+  static const homeInterestProfiles = '/home/interest-profiles';
+
   /// Trusted Contacts
   static const trustedEditorScreen = '/trusted-contact-editor';
 
@@ -34,16 +39,11 @@ abstract class MyRouteNames {
   static const aiAnalytics = '/analytics';
 
   /// Wake Words
-  static const wakeWordManager = '/wake-words';
-  static const wakeWordRecorder = '/wake-words/record';
-  static const wakeWordService = '/wake-words/service';
-  static const evidenceAndSos = '/wake-words/evidence';
   static const safetyServiceSettingsScreen = '/safety-services-settings-screen';
-  static const evidenceHistoryScreen = '/evidence-history-screen';
-  static const serviceControlScreen = '/service-control-screen';
+  static const safetyWordManager = '/safety-word-manager';
+  static const safetyWordsRecorder = '/safety-word-recorder';
 
   /// others to be set
-  static const protected = '/protected';
   static const journals = '/journals';
   static const analysisReportScreen = '/analysis-report';
 }

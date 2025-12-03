@@ -87,7 +87,7 @@ class _InterestProfilesContent extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 20.0, right: 20, bottom: 20),
           child: MyButtons.basic(
-            title: Strings.addInterestProfile,
+            title: Strings.addPartnerProfile,
             onPressed: () => _openAddEdit(context),
           ),
         ),

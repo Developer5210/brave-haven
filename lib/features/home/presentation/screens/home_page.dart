@@ -13,24 +13,12 @@ class _MyHome extends StatelessWidget {
           // Summary Section
           Text(Strings.summary, style: AppStyles.subHeading()),
           const SizedBox(height: 16),
-          const UserSliderWidget(),
+          const CombinedSliderWidget(),
           SpaceH20(),
-
           _buildMenuItem(
             icon: MyAssets.chat,
             title: 'Daily Journal',
             onTap: () => context.pushNamed('/journals'),
-          ),
-          SpaceH20(),
-
-          _buildMenuItem(
-            icon: MyAssets.report,
-            title: 'Analysis Report',
-            onTap: () => null,
-            // onTap: () => context.push(
-            //   MyRouteNames.aiAnalysis,
-            //   extra: {'profileId': '', 'showDropDown': true},
-            // ),
           ),
         ],
       ),

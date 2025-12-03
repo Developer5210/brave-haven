@@ -15,13 +15,15 @@ import '../../../profile/domain/entities/profile_entity.dart';
 import '../../../profile/domain/usecases/profile_local_usecases.dart';
 import '../../../settings/pages/settings_page.dart';
 import '../../../trusted_contacts/presentation/screens/trusted_contacts_list_page.dart';
-import '../widgets/user_slider_widget.dart';
+import '../widgets/slider_widget.dart';
 
 part '../widgets/bottom_navigation.dart';
 part 'home_page.dart';
 
 class MyHomeScreen extends StatefulWidget {
-  const MyHomeScreen({super.key});
+  final int? initialTab;
+
+  const MyHomeScreen({super.key, this.initialTab});
 
   @override
   State<MyHomeScreen> createState() => _MyHomeScreenState();
@@ -36,16 +38,20 @@ class _MyHomeScreenState extends State<MyHomeScreen>
   static const List<String> _titles = [
     Strings.dashboard,
     Strings.trustedContacts,
-    Strings.interestProfile,
+    Strings.partnersProfile,
     Strings.settings,
   ];
 
   @override
   void initState() {
     super.initState();
-    _controller = TabController(length: 4, vsync: this);
+    _currentIndex = widget.initialTab ?? 0;
+    _controller = TabController(
+      length: 4,
+      vsync: this,
+      initialIndex: _currentIndex,
+    );
     _controller.addListener(_handleTabChange);
-    _currentIndex = _controller.index;
     _loadProfileImage();
   }
 
@@ -113,21 +119,6 @@ class _MyHomeScreenState extends State<MyHomeScreen>
                             _loadProfileImage();
                           },
                         ),
-                        // GestureDetector(
-                        //   onTap: () async {
-                        //     await context.push(MyRouteNames.myProfile);
-                        //     if (!mounted) return;
-                        //     _loadProfileImage();
-                        //   },
-                        //   child: CustomCircularImage(
-                        //     radius: 55,
-                        //     height: 40,
-                        //     width: 40,
-                        //     isProfile: true,
-                        //     isBorder: false,
-                        //     path: _pUrl,
-                        //   ),
-                        // ),
                         SpaceW10(),
                         GestureDetector(
                           onTap: () {
@@ -175,6 +166,7 @@ class _MyHomeScreenState extends State<MyHomeScreen>
           ),
         ),
         bottomNavigationBar: _MyBottomNavigation(
+          initialIndex: _currentIndex,
           onChanged: (i) => _controller.animateTo(i),
         ),
       ),

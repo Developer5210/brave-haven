@@ -71,7 +71,7 @@ class _SecurityQuestionsSetupScreenState
     return BlocListener<SecurityCubit, SecurityState>(
       listener: (context, state) {
         if (state is SecurityQuestionsSaved) {
-          context.goNamed(MyRouteNames.protected);
+          context.goNamed(MyRouteNames.home);
         } else if (state is SecurityError) {
           _showSnackBar(state.message);
         }

@@ -3,7 +3,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/analytics_summary_entity.dart';
-import '../../domain/usecases/get_analytics_summary_usecase.dart';
+import '../../domain/usecases/ai_module_firebase_usecases.dart';
 import 'analytics_state.dart';
 
 class AiAnalyticsCubit extends Cubit<AnalyticsState> {

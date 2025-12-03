@@ -16,21 +16,9 @@ class SettingsPage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       children: [
         SettingsTile(
-          title: 'Wake Words Manager',
-          subtitle: 'Manage your wake words',
-          onTap: () => context.push(MyRouteNames.wakeWordManager),
-        ),
-        const SizedBox(height: 12),
-        SettingsTile(
-          title: 'Wake Words Service',
-          subtitle: 'Start background service for wake words',
-          onTap: () => context.push(MyRouteNames.wakeWordService),
-        ),
-        const SizedBox(height: 12),
-        SettingsTile(
-          title: 'Evidence & SOS',
-          subtitle: 'View all recorded evidence and SOS',
-          onTap: () => context.push(MyRouteNames.evidenceAndSos),
+          title: 'Safety Service Setting',
+          subtitle: 'Permanently delete your account and all data',
+          onTap: () => context.push(MyRouteNames.safetyServiceSettingsScreen),
         ),
         const SizedBox(height: 12),
         SettingsTile(
@@ -53,24 +41,6 @@ class SettingsPage extends StatelessWidget {
           subtitle: 'Permanently delete your account and all data',
           onTap: () => context.push(MyRouteNames.deleteAccount),
           isDestructive: true,
-        ),
-        const SizedBox(height: 12),
-        SettingsTile(
-          title: 'Setting',
-          subtitle: 'Permanently delete your account and all data',
-          onTap: () => context.push(MyRouteNames.safetyServiceSettingsScreen),
-        ),
-        const SizedBox(height: 12),
-        SettingsTile(
-          title: 'History',
-          subtitle: 'Permanently delete your account and all data',
-          onTap: () => context.push(MyRouteNames.evidenceHistoryScreen),
-        ),
-        const SizedBox(height: 12),
-        SettingsTile(
-          title: 'Control',
-          subtitle: 'Permanently delete your account and all data',
-          onTap: () => context.push(MyRouteNames.serviceControlScreen),
         ),
       ],
     );

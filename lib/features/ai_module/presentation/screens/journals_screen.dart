@@ -4,10 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
 import '../../../../shared/widgets/sheet_card.dart';
-import '../bloc/interest_profiles_cubit.dart';
-import '../widgets/empty_profiles_state.dart';
-import '../widgets/error_profiles_state.dart';
-import '../widgets/profile_list.dart';
+import '../bloc/journals_cubit.dart';
+import '../bloc/journals_state.dart';
+import '../widgets/journals_screen/empty_profiles_state.dart';
+import '../widgets/journals_screen/error_profiles_state.dart';
+import '../widgets/journals_screen/profile_list.dart';
 
 class MyDailyJournalProfilesScreen extends StatelessWidget {
   const MyDailyJournalProfilesScreen({super.key});
@@ -15,47 +16,44 @@ class MyDailyJournalProfilesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => InterestProfilesCubit()..loadProfiles(),
+      create: (_) => journalsCubit()..loadProfiles(),
       child: Scaffold(
         appBar: AppBarWidget(title: Strings.dailyJournal),
         body: SheetCard(
-          child: BlocConsumer<InterestProfilesCubit, InterestProfilesState>(
+          child: BlocConsumer<journalsCubit, JournalsState>(
             listener: (context, state) {
-              if (state is InterestProfilesError) {
+              if (state is JournalsError) {
                 _showSnackBar(context, state.message, isError: true);
               }
             },
             builder: (context, state) {
-              if (state is InterestProfilesLoading) {
+              if (state is JournalsLoading) {
                 return const Center(child: CircularProgressIndicator());
               }
 
-              if (state is InterestProfilesError) {
+              if (state is JournalsError) {
                 return ErrorProfilesState(
                   message: state.message,
-                  onRetry: () =>
-                      context.read<InterestProfilesCubit>().loadProfiles(),
+                  onRetry: () => context.read<journalsCubit>().loadProfiles(),
                 );
               }
 
-              if (state is InterestProfilesLoaded) {
+              if (state is JournalsLoaded) {
                 if (state.profiles.isEmpty) {
                   return EmptyProfilesState(
                     onRefresh: () =>
-                        context.read<InterestProfilesCubit>().loadProfiles(),
+                        context.read<journalsCubit>().loadProfiles(),
                   );
                 }
 
                 return ProfileList(
                   profiles: state.profiles,
-                  onRefresh: () =>
-                      context.read<InterestProfilesCubit>().loadProfiles(),
+                  onRefresh: () => context.read<journalsCubit>().loadProfiles(),
                 );
               }
 
               return EmptyProfilesState(
-                onRefresh: () =>
-                    context.read<InterestProfilesCubit>().loadProfiles(),
+                onRefresh: () => context.read<journalsCubit>().loadProfiles(),
               );
             },
           ),

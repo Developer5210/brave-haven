@@ -1,5 +1,4 @@
-// lib/features/safety_module/domain/usecases/validate_service_requirements_usecase.dart
-
+//
 import 'package:app/core/usecases/usecase.dart';
 import 'package:dartz/dartz.dart';
 
@@ -8,7 +7,7 @@ import '../../../../core/native_permission_service.dart';
 import '../../../interest_profiles/domain/usecases/interest_profile_usecases.dart';
 import '../../../profile/domain/usecases/profile_local_usecases.dart';
 import '../../../trusted_contacts/domain/usecases/trusted_contacts_usecases.dart';
-import '../../../wake_words/domain/usecases/wake_word_local_usecases.dart';
+import 'safety_words_and_services_usecases.dart';
 
 // ========== Service Requirements Result ==========
 class ServiceRequirementsResult {
@@ -20,7 +19,7 @@ class ServiceRequirementsResult {
   final bool hasMicrophonePermission;
   final bool hasLocationPermission;
   final bool hasBackgroundLocationPermission;
-  final bool hasWakeWords;
+  final bool hasSafetyWords;
   final bool hasShareableContacts;
   final bool hasInterestProfiles;
 
@@ -31,7 +30,7 @@ class ServiceRequirementsResult {
     required this.hasMicrophonePermission,
     required this.hasLocationPermission,
     required this.hasBackgroundLocationPermission,
-    required this.hasWakeWords,
+    required this.hasSafetyWords,
     required this.hasShareableContacts,
     required this.hasInterestProfiles,
   });
@@ -41,13 +40,13 @@ class ServiceRequirementsResult {
 class ValidateServiceRequirementsUseCase
     implements MyUseCase<Either<Failure, ServiceRequirementsResult>, NoParams> {
   final MyGetUserUC getUser;
-  final GetAllWakeWordsUseCase getAllWakeWords;
+  final GetAllSafetyWordsUseCase getAllSafetyWords;
   final GetAllTrustedContactsUseCase getAllTrustedContacts;
   final GetAllInterestProfilesUseCase getAllInterestProfiles;
 
   ValidateServiceRequirementsUseCase({
     required this.getUser,
-    required this.getAllWakeWords,
+    required this.getAllSafetyWords,
     required this.getAllTrustedContacts,
     required this.getAllInterestProfiles,
   });
@@ -87,16 +86,16 @@ class ValidateServiceRequirementsUseCase
         missingItems.add('Background location permission is recommended');
       }
 
-      // 3. Check Wake Words
-      bool hasWakeWords = false;
-      int wakeWordsCount = 0;
-      final wakeWordsResult = await getAllWakeWords(param: null);
-      wakeWordsResult.fold((failure) => hasWakeWords = false, (words) {
-        wakeWordsCount = words.length;
-        hasWakeWords = words.isNotEmpty;
+      // 3. Check Safety Words
+      bool hasSafetyWords = false;
+      int safetyWordsCount = 0;
+      final safetyWordsResult = await getAllSafetyWords(param: null);
+      safetyWordsResult.fold((failure) => hasSafetyWords = false, (words) {
+        safetyWordsCount = words.length;
+        hasSafetyWords = words.isNotEmpty;
       });
-      if (!hasWakeWords) {
-        missingItems.add('At least one wake word is required');
+      if (!hasSafetyWords) {
+        missingItems.add('At least one safety word is required');
       }
 
       // 4. Check Shareable Contacts
@@ -135,7 +134,7 @@ class ValidateServiceRequirementsUseCase
           hasMicrophonePermission: hasMic,
           hasLocationPermission: hasLoc,
           hasBackgroundLocationPermission: hasBackLoc,
-          hasWakeWords: hasWakeWords,
+          hasSafetyWords: hasSafetyWords,
           hasShareableContacts: hasShareableContacts,
           hasInterestProfiles: hasProfiles,
         ),

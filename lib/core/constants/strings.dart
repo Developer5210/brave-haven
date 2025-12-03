@@ -1,11 +1,11 @@
 class Strings {
   //button
-  static const String addProfile = 'Add Interest Profile';
+  static const String addPartnerProfile = 'Add Partner Profile';
+  static const String editPartnerProfile = 'Edit Partner Profile';
   static const String cancel = 'Cancel';
   static const String save = 'Save';
   static const String yes = 'Yes';
   static const String create = 'Create';
-  static const String addInterestProfile = 'Add Interest Profile';
 
   //auth
   static const String logIn = 'Log In';
@@ -20,7 +20,7 @@ class Strings {
   static const String dashboard = 'Dashboard';
   static const String noProfileTitle = 'No profile(s) analyzed yet.';
   static const String noProfileTag =
-      'Start by adding someone to your Interested Profiles list.';
+      'Start by adding someone to your Partners Profile list.';
   static const String dailyJournal = 'Daily Journal';
   static const String analysisReport = 'Analysis Report';
   static const String flagTag = 'Green and Red Flags';
@@ -36,9 +36,9 @@ class Strings {
   static const String whatsApp = 'WhatsApp';
   static const String allowSharingTag = 'Allow to sharing your information';
 
-  //Interest Profile
-  static const String interestProfile = 'Interest Profile';
-  static const String profileDetails = 'Interest Profile Details';
+  //Partners Profile
+  static const String partnersProfile = 'Partners Profile';
+  static const String partnerProfileDetails = 'Partner Profile Details';
 
   //Settings
   static const String settings = 'Settings';

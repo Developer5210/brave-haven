@@ -43,7 +43,7 @@ class _EnterPinScreenState extends State<EnterPinScreen> {
     return BlocListener<SecurityCubit, SecurityState>(
       listener: (context, state) {
         if (state is PinVerifiedOriginal) {
-          context.goNamed(MyRouteNames.protected);
+          context.goNamed(MyRouteNames.home);
         } else if (state is PinVerifiedStealth) {
           context.goNamed(MyRouteNames.secretNotes);
         } else if (state is PinVerificationFailed) {

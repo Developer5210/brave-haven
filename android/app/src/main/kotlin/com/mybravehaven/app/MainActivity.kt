@@ -14,6 +14,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
 
     companion object {
+        private const val TRANSCRIPTION_CHANNEL = "com.wakeword.detector/transcription"
         private const val AUDIO_CHANNEL = "com.wakeword.detector/audio"
         private const val PERMISSION_CHANNEL = "com.wakeword.detector/permissions"
         private const val TAG = "MainActivity"
@@ -26,7 +27,6 @@ class MainActivity : FlutterActivity() {
         private const val K_STARTED_AT = "startedAt"
         private const val K_ENDS_AT = "endsAt"
 
-        // 🆕 User data keys
         private const val K_USER_ID = "userId"
         private const val K_USER_NAME = "userName"
         private const val K_USER_EMAIL = "userEmail"
@@ -45,9 +45,11 @@ class MainActivity : FlutterActivity() {
     }
 
     private lateinit var voskHelper: VoskHelper
+    private lateinit var fileTranscriptionHandler: FileTranscriptionHandler
     private lateinit var audioRecorder: AudioRecorder
     private lateinit var permissionManager: PermissionManager
 
+    private var transcriptionMethodChannel: MethodChannel? = null
     private var audioMethodChannel: MethodChannel? = null
     private var permissionMethodChannel: MethodChannel? = null
 
@@ -56,10 +58,32 @@ class MainActivity : FlutterActivity() {
 
         // Initialize helpers
         voskHelper = VoskHelper(this, filesDir)
+        fileTranscriptionHandler = FileTranscriptionHandler(this, voskHelper)
         audioRecorder = AudioRecorder(this, filesDir, voskHelper)
         permissionManager = PermissionManager(this, this)
 
-        // Setup audio method channel
+        // Setup transcription method channel (only transcribeFile)
+        transcriptionMethodChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            TRANSCRIPTION_CHANNEL
+        )
+
+        transcriptionMethodChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "transcribeFile" -> {
+                    val audioPath = call.argument<String>("audioPath")
+                    if (audioPath == null) {
+                        result.error("INVALID_PATH", "Audio path is required", null)
+                    } else {
+                        fileTranscriptionHandler.transcribeFile(audioPath, result)
+                    }
+                }
+
+                else -> result.notImplemented()
+            }
+        }
+
+        // Setup audio method channel (for wake word detection)
         audioMethodChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             AUDIO_CHANNEL
@@ -79,7 +103,7 @@ class MainActivity : FlutterActivity() {
             handlePermissionMethodCall(call, result)
         }
 
-        // Initialize Vosk model
+        // Initialize Vosk model for wake word detection
         voskHelper.initModel { ready ->
             audioMethodChannel?.invokeMethod(
                 if (ready) "onModelReady" else "onModelError",
@@ -100,7 +124,6 @@ class MainActivity : FlutterActivity() {
             "startListeningService" -> {
                 val ttlMinutes = call.argument<Int>("ttlMinutes") ?: 15
                 val profileId = call.argument<String>("profileId") ?: ""
-                // 🆕 Extract user data
                 val userId = call.argument<String>("userId") ?: ""
                 val userName = call.argument<String>("userName") ?: ""
                 val userEmail = call.argument<String>("userEmail") ?: ""
@@ -288,7 +311,6 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    // 🆕 Updated to receive user data
     private fun startListeningService(
         ttlMinutes: Int,
         profileId: String,

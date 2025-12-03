@@ -1,5 +1,4 @@
-// lib/features/safety_module/presentation/cubits/service_control/service_control_cubit.dart
-
+//
 import 'dart:async';
 
 import 'package:app/core/usecases/usecase.dart';
@@ -7,9 +6,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../interest_profiles/domain/usecases/interest_profile_usecases.dart';
 import '../../../profile/domain/usecases/profile_local_usecases.dart';
-import '../../../wake_words/data/models/service_config_model.dart';
-import '../../../wake_words/domain/usecases/wake_word_native_usecases.dart';
 import '../../constants/safety_constants.dart';
+import '../../data/models/service_config_model.dart';
+import '../../domain/usecases/safety_words_and_services_usecases.dart';
 import '../../domain/usecases/validate_service_requirements_usecase.dart';
 import 'service_control_state.dart';
 

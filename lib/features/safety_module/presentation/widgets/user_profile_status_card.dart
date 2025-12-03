@@ -35,8 +35,8 @@ class UserProfileStatusCard extends StatelessWidget {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: isComplete
-                      ? MyAppColors.green.withOpacity(0.1)
-                      : MyAppColors.red.withOpacity(0.1),
+                      ? MyAppColors.green.withValues(alpha: 0.1)
+                      : MyAppColors.red.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(

@@ -1,9 +1,10 @@
 part of '../screens/home_screen.dart';
 
 class _MyBottomNavigation extends StatefulWidget {
-  const _MyBottomNavigation({required this.onChanged});
+  const _MyBottomNavigation({required this.onChanged, this.initialIndex = 0});
 
   final ValueChanged<int> onChanged;
+  final int initialIndex;
 
   @override
   State<_MyBottomNavigation> createState() => _MyBottomNavigationState();
@@ -11,13 +12,14 @@ class _MyBottomNavigation extends StatefulWidget {
 
 class _MyBottomNavigationState extends State<_MyBottomNavigation>
     with SingleTickerProviderStateMixin {
-  int _selectedIndex = 0;
+  late int _selectedIndex;
   late AnimationController _animationController;
   late Animation<double> _animation;
 
   @override
   void initState() {
     super.initState();
+    _selectedIndex = widget.initialIndex;
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 250),
       vsync: this,
@@ -64,7 +66,7 @@ class _MyBottomNavigationState extends State<_MyBottomNavigation>
         children: [
           _buildNavItem(icon: MyAssets.home, label: 'Home', index: 0),
           _buildNavItem(icon: MyAssets.contact, label: 'Contacts', index: 1),
-          _buildNavItem(icon: MyAssets.profile, label: 'Profile', index: 2),
+          _buildNavItem(icon: MyAssets.profile, label: 'Partners', index: 2),
           _buildNavItem(icon: MyAssets.settings, label: 'Settings', index: 3),
         ],
       ),

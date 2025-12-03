@@ -6,11 +6,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/analytics_summary_entity.dart';
 import '../bloc/analytics_cubit.dart';
 import '../bloc/analytics_state.dart';
-import '../widgets/analytics_flags_card.dart';
-import '../widgets/analytics_overview_card.dart';
-import '../widgets/analytics_patterns_card.dart';
-import '../widgets/analytics_reflection_card.dart';
-import '../widgets/time_filter_selector.dart';
+import '../widgets/analytics_screen/analytics_flags_card.dart';
+import '../widgets/analytics_screen/analytics_overview_card.dart';
+import '../widgets/analytics_screen/analytics_patterns_card.dart';
+import '../widgets/analytics_screen/analytics_reflection_card.dart';
+import '../widgets/analytics_screen/time_filter_selector.dart';
 
 class AiAnalyticsScreen extends StatefulWidget {
   final String interestProfileId;

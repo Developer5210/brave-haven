@@ -5,11 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/models/ai_message_model.dart';
 import '../../domain/entities/ai_message_entity.dart';
-import '../../domain/usecases/delete_message_usecase.dart';
-import '../../domain/usecases/get_messages_usecase.dart';
-import '../../domain/usecases/retry_message_usecase.dart';
-import '../../domain/usecases/send_text_message_usecase.dart';
-import '../../domain/usecases/send_voice_message_usecase.dart';
+import '../../domain/usecases/ai_module_firebase_usecases.dart';
+import '../../domain/usecases/ai_module_local_usecases.dart';
 import 'ai_chat_state.dart';
 
 class AiChatCubit extends Cubit<AiChatState> {

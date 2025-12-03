@@ -171,7 +171,7 @@ class InterestProfileEditorScreenState
 
     return Scaffold(
       appBar: AppBarWidget(
-        title: '${isEdit ? 'Edit' : 'Add'} Interest Profile',
+        title: isEdit ? Strings.editPartnerProfile : Strings.addPartnerProfile,
       ),
       body: SafeArea(
         top: false,

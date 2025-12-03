@@ -9,12 +9,12 @@ import 'package:sqflite/sqflite.dart';
 import '../../../../core/database_helper.dart';
 import '../../../../core/errors/error.dart';
 import '../../../../core/service_locator.dart';
+import '../../../ai_module/data/models/evidence_model.dart';
+import '../../../ai_module/data/models/sos_model.dart';
 import '../../../interest_profiles/data/models/interest_profile_model.dart';
 import '../../../notes/data/models/notes_model.dart';
+import '../../../safety_module/data/models/safety_word_model.dart';
 import '../../../trusted_contacts/data/models/trusted_contact_model.dart';
-import '../../../wake_words/data/models/evidence_model.dart';
-import '../../../wake_words/data/models/sos_model.dart';
-import '../../../wake_words/data/models/wake_word_model.dart';
 import '../../domain/repositories/sync_repository.dart';
 import '../datasources/file_upload_datasource.dart';
 import '../datasources/sync_local_datasource.dart';
@@ -259,12 +259,12 @@ class SyncRepositoryImpl implements SyncRepository {
           errorMessage: error.message,
         );
       },
-      (records) => _syncCollection<WakeWordModel>(
+      (records) => _syncCollection<SafetyWordModel>(
         collectionName: 'wake_words',
         tableName: 'wake_words',
         idColumn: 'wake_word_id',
         records: records,
-        fromJson: WakeWordModel.fromJson,
+        fromJson: SafetyWordModel.fromJson,
         toFirestore: (model) async {
           String? audioUrl;
           final localPath = model.audioPath;
@@ -273,7 +273,7 @@ class SyncRepositoryImpl implements SyncRepository {
             final upload = await _fileSource.uploadFile(
               localPath: localPath,
               storagePath:
-                  'users/${model.userId}/wake_words/${model.wakeWordId}.$ext',
+                  'users/${model.userId}/wake_words/${model.safetyWordId}.$ext',
             );
             upload.fold(
               (e) => null, // do not store local path
@@ -840,13 +840,13 @@ class SyncRepositoryImpl implements SyncRepository {
       int downloaded = 0;
 
       for (final doc in docs) {
-        final model = WakeWordModel.fromJson(doc);
+        final model = SafetyWordModel.fromJson(doc);
 
         final db = await DatabaseHelper.instance.database;
         await db.insert(
           'wake_words',
           model
-              .copyWith(wakeWordId: doc['id'] as String, isSynced: true)
+              .copyWith(safetyWordId: doc['id'] as String, isSynced: true)
               .toJson(),
           conflictAlgorithm: ConflictAlgorithm.replace,
         );

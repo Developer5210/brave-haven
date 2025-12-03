@@ -5,9 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/service_locator.dart';
 import '../../features/ai_module/presentation/bloc/ai_chat_cubit.dart';
 import '../../features/ai_module/presentation/bloc/analytics_cubit.dart';
-import '../../features/ai_module/presentation/screens/ai_chat_screen.dart';
 import '../../features/ai_module/presentation/screens/analytics_screen.dart';
 import '../../features/ai_module/presentation/screens/journals_screen.dart';
+import '../../features/ai_module/presentation/screens/partner_detail/partner_detail_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/interest_profiles/domain/entities/interest_profile_entity.dart';
 import '../../features/interest_profiles/presentation/screens/interest_profile_editor_screen.dart';
@@ -19,12 +19,12 @@ import '../../features/notes/presentation/screens/notes_screen.dart';
 import '../../features/profile/presentation/bloc/profile_bloc.dart';
 import '../../features/profile/presentation/screens/auth_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
-import '../../features/safety_module/presentation/bloc/evidence_history_cubit.dart';
 import '../../features/safety_module/presentation/bloc/safety_service_settings_cubit.dart';
-import '../../features/safety_module/presentation/bloc/service_control_cubit.dart';
-import '../../features/safety_module/presentation/screens/evidence_history_screen.dart';
+import '../../features/safety_module/presentation/bloc/safety_word_recorder_cubit.dart';
+import '../../features/safety_module/presentation/bloc/safety_words_cubit.dart';
 import '../../features/safety_module/presentation/screens/safety_service_settings_screen.dart';
-import '../../features/safety_module/presentation/screens/service_control_screen.dart';
+import '../../features/safety_module/presentation/screens/safety_word_recorder_screen.dart';
+import '../../features/safety_module/presentation/screens/safety_words_screen.dart';
 import '../../features/security/presentation/bloc/security_cubit.dart';
 import '../../features/security/presentation/screens/confirm_pin_screen.dart';
 import '../../features/security/presentation/screens/create_pin_screen.dart';
@@ -40,14 +40,6 @@ import '../../features/splash/bloc/splash_cubit.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/trusted_contacts/domain/entities/trusted_contact_entity.dart';
 import '../../features/trusted_contacts/presentation/screens/trusted_contact_editor_screen.dart';
-import '../../features/wake_words/presentation/cubits/evidence_and_sos/evidence_and_sos_cubit.dart';
-import '../../features/wake_words/presentation/cubits/wake_word_manager/wake_word_manager_cubit.dart';
-import '../../features/wake_words/presentation/cubits/wake_word_recorder/wake_word_recorder_cubit.dart';
-import '../../features/wake_words/presentation/cubits/wake_word_service/wake_word_service_cubit.dart';
-import '../../features/wake_words/presentation/screens/evidence_and_sos_screen.dart';
-import '../../features/wake_words/presentation/screens/wake_word_manager_screen.dart';
-import '../../features/wake_words/presentation/screens/wake_word_recorder_screen.dart';
-import '../../features/wake_words/presentation/screens/wake_word_service_screen.dart';
 import 'route_names.dart';
 
 abstract class AppRouter {
@@ -243,6 +235,25 @@ abstract class AppRouter {
       ),
 
       // ============================================================
+      // Home ROUTES
+      // ============================================================
+      GoRoute(
+        name: MyRouteNames.home,
+        path: MyRouteNames.home,
+        builder: (context, state) => const MyHomeScreen(),
+      ),
+      GoRoute(
+        name: MyRouteNames.homeTrustedContacts,
+        path: MyRouteNames.homeTrustedContacts,
+        builder: (context, state) => MyHomeScreen(initialTab: 1),
+      ),
+      GoRoute(
+        name: MyRouteNames.homeInterestProfiles,
+        path: MyRouteNames.homeInterestProfiles,
+        builder: (context, state) => MyHomeScreen(initialTab: 2),
+      ),
+
+      // ============================================================
       // TRUSTED CONTACTS ROUTES
       // ============================================================
       GoRoute(
@@ -325,7 +336,7 @@ abstract class AppRouter {
           final greenFlags = extra['greenFlags'] as List<String>;
           return BlocProvider<AiChatCubit>(
             create: (context) => sl<AiChatCubit>(),
-            child: AiChatScreen(
+            child: ProfileHubScreen(
               interestProfileId: ipID,
               profileName: profileName,
               greenFlags: redFlags,
@@ -359,72 +370,32 @@ abstract class AppRouter {
       // ============================================================
       // WAKE WORDS ROUTES (NEW - ADD THESE)
       // ============================================================
+      GoRoute(
+        name: MyRouteNames.safetyServiceSettingsScreen,
+        path: MyRouteNames.safetyServiceSettingsScreen,
+        builder: (context, state) => BlocProvider(
+          create: (context) => sl<SafetyServiceSettingsCubit>()..initialize(),
+          child: const SafetyServiceSettingsScreen(),
+        ),
+      ),
 
       /// Wake Words Manager - Main list screen with CRUD operations
       GoRoute(
-        name: MyRouteNames.wakeWordManager,
-        path: MyRouteNames.wakeWordManager,
+        name: MyRouteNames.safetyWordManager,
+        path: MyRouteNames.safetyWordManager,
         builder: (context, state) => BlocProvider(
-          create: (_) => sl<WakeWordManagerCubit>()..loadWakeWords(),
-          child: const WakeWordManagerScreen(),
+          create: (_) => sl<SafetyWordsCubit>()..loadSafetyWords(),
+          child: const SafetyWordsScreen(),
         ),
       ),
 
       /// Wake Words Recorder - Record new wake words
       GoRoute(
-        name: MyRouteNames.wakeWordRecorder,
-        path: MyRouteNames.wakeWordRecorder,
+        name: MyRouteNames.safetyWordsRecorder,
+        path: MyRouteNames.safetyWordsRecorder,
         builder: (context, state) => BlocProvider(
-          create: (_) => sl<WakeWordRecorderCubit>(),
-          child: const WakeWordRecorderScreen(),
-        ),
-      ),
-
-      /// Wake Words Service - Control background service
-      GoRoute(
-        name: MyRouteNames.wakeWordService,
-        path: MyRouteNames.wakeWordService,
-        builder: (context, state) => BlocProvider(
-          lazy: false,
-          create: (_) => sl<WakeWordServiceCubit>()..initialize(),
-          child: const WakeWordServiceScreen(),
-        ),
-      ),
-
-      /// Evidence & SOS Timeline - View all detections
-      GoRoute(
-        name: MyRouteNames.evidenceAndSos,
-        path: MyRouteNames.evidenceAndSos,
-        builder: (context, state) => BlocProvider.value(
-          value: sl<EvidenceAndSosCubit>(),
-          child: const EvidenceAndSosScreen(),
-        ),
-      ),
-
-      GoRoute(
-        name: MyRouteNames.safetyServiceSettingsScreen,
-        path: MyRouteNames.safetyServiceSettingsScreen,
-        builder: (context, state) => BlocProvider.value(
-          value: sl<SafetyServiceSettingsCubit>(),
-          child: const SafetyServiceSettingsScreen(),
-        ),
-      ),
-
-      GoRoute(
-        name: MyRouteNames.evidenceHistoryScreen,
-        path: MyRouteNames.evidenceHistoryScreen,
-        builder: (context, state) => BlocProvider.value(
-          value: sl<EvidenceHistoryCubit>(),
-          child: const EvidenceHistoryScreen(),
-        ),
-      ),
-
-      GoRoute(
-        name: MyRouteNames.serviceControlScreen,
-        path: MyRouteNames.serviceControlScreen,
-        builder: (context, state) => BlocProvider.value(
-          value: sl<ServiceControlCubit>(),
-          child: const ServiceControlScreen(),
+          create: (_) => sl<SafetyWordRecorderCubit>(),
+          child: const SafetyWordRecorderScreen(),
         ),
       ),
 
@@ -435,12 +406,6 @@ abstract class AppRouter {
         name: MyRouteNames.journals,
         path: MyRouteNames.journals,
         builder: (context, state) => MyDailyJournalProfilesScreen(),
-      ),
-
-      GoRoute(
-        name: MyRouteNames.protected,
-        path: MyRouteNames.protected,
-        builder: (context, state) => const MyHomeScreen(),
       ),
     ],
   );
