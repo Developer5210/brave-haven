@@ -1,6 +1,8 @@
-// lib/features/ai_module/presentation/widgets/analytics_flags_card.dart
-
 import 'package:flutter/material.dart';
+
+import '../../../../../app/themes/ai_module_colors.dart';
+import '../../../../../app/themes/ai_module_spacings.dart';
+import '../../../../../app/themes/ai_module_text_styles.dart';
 
 class AnalyticsFlagsCard extends StatelessWidget {
   final String concerningMoments;
@@ -23,121 +25,110 @@ class AnalyticsFlagsCard extends StatelessWidget {
 
     return Column(
       children: [
-        // Concerning moments
-        if (hasConcerning)
-          Card(
-            elevation: 2,
-            color: Colors.red[50],
-            shape: RoundedRectangleBorder(
+        // Positive moments
+        if (hasPositive)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AiModuleColors.positiveMomentsCardBg,
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: Colors.red[200]!, width: 1.5),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.red[100],
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.flag,
-                          color: Colors.red,
-                          size: 24,
-                        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AiModuleColors.positiveMomentsIconBg,
+                        shape: BoxShape.circle,
                       ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Text(
-                          'Concerning Moments',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.red,
-                          ),
-                        ),
+                      child: Icon(
+                        Icons.check_circle_outline,
+                        color: Colors.white,
+                        size: 24,
                       ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  Text(
-                    concerningMoments,
-                    style: TextStyle(
-                      fontSize: 15,
-                      height: 1.6,
-                      color: Colors.red[900],
                     ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Positive Moments',
+                        style: AiModuleTextStyles.h3.copyWith(
+                          color: AiModuleColors.cardText,
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                Text(
+                  positiveMoments,
+                  style: AiModuleTextStyles.bodyMedium.copyWith(
+                    color: AiModuleColors.cardText,
+                    height: 1.6,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
 
-        if (hasConcerning && hasPositive) const SizedBox(height: 16),
+        if (hasConcerning && hasPositive)
+          const SizedBox(height: AiModuleSpacings.lg),
 
-        // Positive moments
-        if (hasPositive)
-          Card(
-            elevation: 2,
-            color: Colors.green[50],
-            shape: RoundedRectangleBorder(
+        // Concerning moments
+        if (hasConcerning)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AiModuleColors.errorLight,
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: Colors.green[200]!, width: 1.5),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.green[100],
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.verified,
-                          color: Colors.green,
-                          size: 24,
-                        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AiModuleColors.error,
+                        shape: BoxShape.circle,
                       ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Text(
-                          'Positive Moments',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green,
-                          ),
-                        ),
+                      child: Icon(
+                        Icons.flag_rounded,
+                        color: Colors.white,
+                        size: 24,
                       ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  Text(
-                    positiveMoments,
-                    style: TextStyle(
-                      fontSize: 15,
-                      height: 1.6,
-                      color: Colors.green[900],
                     ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Concerning Moments',
+                        style: AiModuleTextStyles.h3.copyWith(
+                          color: AiModuleColors.error,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                Text(
+                  concerningMoments,
+                  style: AiModuleTextStyles.bodyMedium.copyWith(
+                    color: AiModuleColors.error,
+                    height: 1.6,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
       ],

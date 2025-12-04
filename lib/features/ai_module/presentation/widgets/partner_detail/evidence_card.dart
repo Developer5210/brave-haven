@@ -1,4 +1,4 @@
-// lib/features/wake_words/presentation/widgets/evidence_card.dart
+// lib/features/ai_module/presentation/widgets/partner_detail/evidence_card.dart
 
 import 'dart:io';
 
@@ -9,10 +9,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../../app/themes/app_styles.dart';
 import '../../../../../app/themes/colors.dart';
 import '../../../../../core/constants/assets.dart';
-import '../../../../../shared/widgets/button.dart';
-import '../../../../../shared/widgets/card_widget.dart';
-import '../../../../../shared/widgets/date_icon.dart';
-import '../../../../../shared/widgets/spaces.dart';
 import '../../../domain/entities/evidence_entity.dart';
 
 class EvidenceCard extends StatelessWidget {
@@ -89,11 +85,6 @@ class EvidenceCard extends StatelessWidget {
                   imageUrl: evidence.profileImageUrl,
                   imageAsset: MyAssets.interestProfileCircle,
                 ),
-                // child: Avatar(
-                //   initial: evidence.profileName?.isNotEmpty == true
-                //       ? evidence.profileName!.substring(0, 1).toUpperCase()
-                //       : '?',
-                // ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -146,7 +137,6 @@ class EvidenceCard extends StatelessWidget {
     try {
       final localPath = evidence.recordingPath ?? '';
 
-      // Check if file exists locally
       if (localPath.isEmpty || !File(localPath).existsSync()) {
         _showSnackBar(
           context,
@@ -156,12 +146,10 @@ class EvidenceCard extends StatelessWidget {
         return;
       }
 
-      // Format the date
       final dt = evidence.lastModifiedAt;
       final formattedDate =
           '${dt.day}/${dt.month}/${dt.year} at ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
 
-      // Build formatted message
       final buffer = StringBuffer();
       buffer.writeln('🎙️ EVIDENCE RECORDING');
       buffer.writeln('━━━━━━━━━━━━━━━━━━━━');
@@ -198,7 +186,6 @@ class EvidenceCard extends StatelessWidget {
       buffer.writeln('━━━━━━━━━━━━━━━━━━━━');
       buffer.writeln('Shared via BraveHaven App');
 
-      // Share the audio file with text
       final xFile = XFile(localPath);
       await Share.shareXFiles(
         [xFile],
@@ -211,253 +198,315 @@ class EvidenceCard extends StatelessWidget {
     }
   }
 
+  String _formatDateTime(DateTime dt) {
+    final months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
+    final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
+    final period = dt.hour >= 12 ? 'PM' : 'AM';
+
+    return '${months[dt.month - 1]} ${dt.day.toString().padLeft(2, '0')}, ${dt.year}';
+  }
+
+  String _formatTime(DateTime dt) {
+    final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
+    final period = dt.hour >= 12 ? 'PM' : 'AM';
+
+    return '${hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} $period';
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = evidence.profileName ?? '';
-    final whenIso = evidence.lastModifiedAt.toIso8601String();
+    final dt = evidence.lastModifiedAt;
 
-    return CardWidget(
-      padding: 10,
-      margin: EdgeInsets.only(bottom: 12),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Column(
         children: [
-          ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 8,
-            ),
-            leading: GestureDetector(
-              onTap: () => _showProfileDetails(context),
-              child: MyShowImage(
-                imagePath: evidence.profileImageLocalPath,
-                imageUrl: evidence.profileImageUrl,
-                imageAsset: MyAssets.interestProfileCircle,
-              ),
-              // child: Avatar(
-              //   initial: name.isNotEmpty
-              //       ? name.substring(0, 1).toUpperCase()
-              //       : '?',
-              // ),
-            ),
-            title: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name.isNotEmpty
-                            ? name
-                            : 'Profile: ${evidence.profileId}',
-                        overflow: TextOverflow.ellipsis,
-                        style: AppStyles.body(),
-                        maxLines: 1,
+          // Header with avatar, name, and date/time
+          Row(
+            children: [
+              GestureDetector(
+                onTap: () => _showProfileDetails(context),
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFFB8A5E3),
+                  ),
+                  child: Center(
+                    child: Text(
+                      name.isNotEmpty
+                          ? name.substring(0, 1).toUpperCase()
+                          : '?',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
                       ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.shade50,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'Evidence',
-                          style: AppStyles.body3(color: Colors.blue),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-                Column(
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    DateIcon(isDate: true, date: whenIso, isString: true),
-                    SpaceH4(),
-                    DateIcon(isDate: false, date: whenIso, isString: true),
+                    Text(
+                      name.isNotEmpty ? name : 'Profile: ${evidence.profileId}',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD4F4E7),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        'Evidence',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF00A86B),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-              ],
-            ),
-          ),
-
-          // Audio player with download indicator
-          CardWidget(
-            padding: 10,
-            color: MyAppColors.lightBlue2,
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    // Play/Download button
-                    if (isDownloading)
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SizedBox(
-                            width: 36,
-                            height: 36,
-                            child: CircularProgressIndicator(
-                              value: downloadProgress,
-                              strokeWidth: 3,
-                              color: MyAppColors.primary,
-                            ),
-                          ),
-                          Text(
-                            '${(downloadProgress * 100).toInt()}%',
-                            style: const TextStyle(fontSize: 8),
-                          ),
-                        ],
-                      )
-                    else
-                      IconButton(
-                        tooltip: evidence.isLocallyAvailable
-                            ? (isPlaying ? 'Pause' : 'Play')
-                            : 'Download & Play',
-                        icon: Icon(
-                          !evidence.isLocallyAvailable
-                              ? Icons.cloud_download
-                              : (isPlaying
-                                    ? Icons.pause_circle
-                                    : Icons.play_circle),
-                          color: MyAppColors.primary,
-                          size: 36,
-                        ),
-                        onPressed: onPlayPause,
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.access_time,
+                        size: 14,
+                        color: Colors.grey.shade400,
                       ),
-
-                    // Seekbar
-                    Expanded(
-                      child: SizedBox(
-                        height: 24,
-                        child: LayoutBuilder(
-                          builder: (seekContext, constraints) {
-                            final radius = 6.0;
-                            final trackW = constraints.maxWidth - (radius * 2);
-                            final max = totalDuration;
-                            final cur = currentPosition;
-                            final prog = max > 0
-                                ? (cur / max).clamp(0.0, 1.0)
-                                : 0.0;
-                            final thumbX = radius + (trackW * prog);
-
-                            return GestureDetector(
-                              onTapDown: evidence.isLocallyAvailable
-                                  ? (details) => onSeek(
-                                      details.localPosition.dx,
-                                      seekContext,
-                                    )
-                                  : null,
-                              onHorizontalDragUpdate:
-                                  evidence.isLocallyAvailable
-                                  ? (details) => onSeek(
-                                      details.localPosition.dx,
-                                      seekContext,
-                                    )
-                                  : null,
-                              child: Stack(
-                                alignment: Alignment.centerLeft,
-                                children: [
-                                  Positioned(
-                                    left: radius,
-                                    right: radius,
-                                    child: Container(
-                                      height: 4,
-                                      decoration: BoxDecoration(
-                                        color: Colors.black12,
-                                        borderRadius: BorderRadius.circular(2),
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    left: radius,
-                                    child: Container(
-                                      width: trackW * prog,
-                                      height: 4,
-                                      decoration: BoxDecoration(
-                                        color: MyAppColors.primary,
-                                        borderRadius: BorderRadius.circular(2),
-                                      ),
-                                    ),
-                                  ),
-                                  if (max > 0)
-                                    Positioned(
-                                      left: thumbX - radius,
-                                      child: Container(
-                                        width: radius * 2,
-                                        height: radius * 2,
-                                        decoration: BoxDecoration(
-                                          color: MyAppColors.primary,
-                                          shape: BoxShape.circle,
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.black.withOpacity(
-                                                0.2,
-                                              ),
-                                              blurRadius: 4,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      _formatDuration(currentPosition),
-                      style: AppStyles.body3(color: MyAppColors.themeText),
-                    ),
-                    if (totalDuration > 0) ...[
-                      const Text(
-                        ' / ',
-                        style: TextStyle(color: Colors.black26, fontSize: 12),
-                      ),
+                      const SizedBox(width: 4),
                       Text(
-                        _formatDuration(totalDuration),
-                        style: AppStyles.body3(),
+                        _formatDateTime(dt),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
                       ),
                     ],
-                  ],
-                ),
-
-                // Download status indicator
-                if (!evidence.isLocallyAvailable &&
-                    evidence.recordingUrl != null &&
-                    evidence.recordingUrl!.isNotEmpty &&
-                    !isDownloading)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.cloud_outlined,
-                          size: 14,
-                          color: Colors.orange,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Tap play to download',
-                          style: AppStyles.body3(color: Colors.orange),
-                        ),
-                      ],
-                    ),
                   ),
-              ],
-            ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _formatTime(dt),
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
+            ],
           ),
 
+          const SizedBox(height: 16),
+
+          // Audio Player Row
+          Row(
+            children: [
+              // Play/Pause Button
+              if (isDownloading)
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: CircularProgressIndicator(
+                        value: downloadProgress,
+                        strokeWidth: 3,
+                        color: const Color(0xFF8B7FD4),
+                      ),
+                    ),
+                    Text(
+                      '${(downloadProgress * 100).toInt()}%',
+                      style: const TextStyle(fontSize: 9),
+                    ),
+                  ],
+                )
+              else
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF8B7FD4),
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      !evidence.isLocallyAvailable
+                          ? Icons.cloud_download_outlined
+                          : (isPlaying ? Icons.pause : Icons.play_arrow),
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                    onPressed: onPlayPause,
+                  ),
+                ),
+
+              const SizedBox(width: 12),
+
+              // Seekbar
+              Expanded(
+                child: SizedBox(
+                  height: 24,
+                  child: LayoutBuilder(
+                    builder: (seekContext, constraints) {
+                      final radius = 6.0;
+                      final trackW = constraints.maxWidth - (radius * 2);
+                      final max = totalDuration;
+                      final cur = currentPosition;
+                      final prog = max > 0 ? (cur / max).clamp(0.0, 1.0) : 0.0;
+                      final thumbX = radius + (trackW * prog);
+
+                      return GestureDetector(
+                        onTapDown: evidence.isLocallyAvailable
+                            ? (details) =>
+                                  onSeek(details.localPosition.dx, seekContext)
+                            : null,
+                        onHorizontalDragUpdate: evidence.isLocallyAvailable
+                            ? (details) =>
+                                  onSeek(details.localPosition.dx, seekContext)
+                            : null,
+                        child: Stack(
+                          alignment: Alignment.centerLeft,
+                          children: [
+                            Positioned(
+                              left: radius,
+                              right: radius,
+                              child: Container(
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE8E4F5),
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              left: radius,
+                              child: Container(
+                                width: trackW * prog,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF8B7FD4),
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                            ),
+                            if (max > 0)
+                              Positioned(
+                                left: thumbX - radius,
+                                child: Container(
+                                  width: radius * 2,
+                                  height: radius * 2,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF8B7FD4),
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.15),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              // Time display
+              Text(
+                totalDuration > 0
+                    ? _formatDuration(totalDuration)
+                    : _formatDuration(currentPosition),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey.shade600,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+
+          // Download indicator
+          if (!evidence.isLocallyAvailable &&
+              evidence.recordingUrl != null &&
+              evidence.recordingUrl!.isNotEmpty &&
+              !isDownloading)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  const SizedBox(width: 60), // Align with seekbar
+                  const Icon(
+                    Icons.cloud_outlined,
+                    size: 14,
+                    color: Colors.orange,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Tap play to download',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.orange.shade700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          const SizedBox(height: 16),
+
           // Wake Word and Share Button Row
-          SpaceH10(),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -465,11 +514,19 @@ class EvidenceCard extends StatelessWidget {
               if (evidence.wakeWord.isNotEmpty)
                 Row(
                   children: [
-                    const Icon(Icons.mic, size: 14, color: MyAppColors.green),
-                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.check_circle,
+                      size: 16,
+                      color: const Color(0xFF00A86B),
+                    ),
+                    const SizedBox(width: 6),
                     Text(
                       evidence.wakeWord,
-                      style: AppStyles.body3(color: Colors.green),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF00A86B),
+                      ),
                     ),
                   ],
                 )
@@ -477,11 +534,7 @@ class EvidenceCard extends StatelessWidget {
                 const SizedBox.shrink(),
 
               // Share Button
-              MyButtons.outlineSmall(
-                height: 36,
-                textSize: 11,
-                width: 100,
-                title: 'Share',
+              OutlinedButton(
                 onPressed:
                     evidence.isLocallyAvailable &&
                         evidence.recordingPath != null &&
@@ -494,6 +547,24 @@ class EvidenceCard extends StatelessWidget {
                           error: true,
                         );
                       },
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
+                  side: BorderSide(color: Colors.grey.shade300),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+                child: Text(
+                  'Share',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey.shade700,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
             ],
           ),

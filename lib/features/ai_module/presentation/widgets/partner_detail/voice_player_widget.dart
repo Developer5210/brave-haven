@@ -1,7 +1,9 @@
-// lib/features/ai_module/presentation/widgets/voice_player_widget.dart
-
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+
+import '../../../../../app/themes/ai_module_colors.dart';
+import '../../../../../app/themes/ai_module_spacings.dart';
+import '../../../../../app/themes/ai_module_text_styles.dart';
 
 class VoicePlayerWidget extends StatefulWidget {
   final String audioPath;
@@ -85,26 +87,41 @@ class _VoicePlayerWidgetState extends State<VoicePlayerWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.all(AiModuleSpacings.md),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.5),
+        color: Colors.white.withOpacity(0.6),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
           // Play/Pause button
-          IconButton(
-            onPressed: _isLoading ? null : _togglePlayPause,
-            icon: Icon(
-              _isLoading
-                  ? Icons.hourglass_empty
-                  : _isPlaying
-                  ? Icons.pause_circle_filled
-                  : Icons.play_circle_filled,
+          Container(
+            decoration: BoxDecoration(
+              color: AiModuleColors.primary,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AiModuleColors.primary.withOpacity(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            color: Colors.purple,
-            iconSize: 40,
+            child: IconButton(
+              onPressed: _isLoading ? null : _togglePlayPause,
+              icon: Icon(
+                _isLoading
+                    ? Icons.hourglass_empty_rounded
+                    : _isPlaying
+                    ? Icons.pause_rounded
+                    : Icons.play_arrow_rounded,
+              ),
+              color: Colors.white,
+              iconSize: AiModuleSpacings.iconLarge,
+            ),
           ),
+
+          const SizedBox(width: AiModuleSpacings.md),
 
           // Slider and duration
           Expanded(
@@ -113,10 +130,10 @@ class _VoicePlayerWidgetState extends State<VoicePlayerWidget> {
               children: [
                 SliderTheme(
                   data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: Colors.purple,
-                    inactiveTrackColor: Colors.grey[300],
-                    thumbColor: Colors.purple,
-                    overlayColor: Colors.purple.withOpacity(0.2),
+                    activeTrackColor: AiModuleColors.primary,
+                    inactiveTrackColor: AiModuleColors.borderLight,
+                    thumbColor: AiModuleColors.primary,
+                    overlayColor: AiModuleColors.primary.withOpacity(0.2),
                     trackHeight: 3.0,
                     thumbShape: const RoundSliderThumbShape(
                       enabledThumbRadius: 6.0,
@@ -131,23 +148,22 @@ class _VoicePlayerWidgetState extends State<VoicePlayerWidget> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AiModuleSpacings.sm,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         _formatDuration(_position),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.black87,
+                        style: AiModuleTextStyles.caption.copyWith(
+                          color: AiModuleColors.primary,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         _formatDuration(_duration),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.black87,
-                        ),
+                        style: AiModuleTextStyles.caption,
                       ),
                     ],
                   ),

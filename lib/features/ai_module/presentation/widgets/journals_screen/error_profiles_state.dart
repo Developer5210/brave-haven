@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../app/themes/ai_module_colors.dart';
+import '../../../../../app/themes/ai_module_spacings.dart';
+import '../../../../../app/themes/ai_module_text_styles.dart';
+
 class ErrorProfilesState extends StatelessWidget {
   final String message;
   final Future<void> Function() onRetry;
@@ -14,6 +18,7 @@ class ErrorProfilesState extends StatelessWidget {
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRetry,
+      color: AiModuleColors.primary,
       child: LayoutBuilder(
         builder: (context, constraints) {
           return SingleChildScrollView(
@@ -22,26 +27,55 @@ class ErrorProfilesState extends StatelessWidget {
               constraints: BoxConstraints(minHeight: constraints.maxHeight),
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.all(AiModuleSpacings.xxxl),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
-                        Icons.error_outline,
-                        size: 64,
-                        color: Colors.redAccent,
+                      Container(
+                        padding: const EdgeInsets.all(AiModuleSpacings.xl),
+                        decoration: BoxDecoration(
+                          color: AiModuleColors.errorLight,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.error_outline_rounded,
+                          size: 64,
+                          color: AiModuleColors.error,
+                        ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AiModuleSpacings.xl),
+                      Text(
+                        'Unable to Load Profiles',
+                        style: AiModuleTextStyles.h3,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: AiModuleSpacings.sm),
                       Text(
                         message,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.black87),
+                        style: AiModuleTextStyles.bodyMedium.copyWith(
+                          color: AiModuleColors.textSecondary,
+                        ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AiModuleSpacings.xxl),
                       OutlinedButton.icon(
                         onPressed: () => onRetry(),
                         icon: const Icon(Icons.refresh_rounded),
                         label: const Text('Retry'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AiModuleColors.primary,
+                          side: BorderSide(
+                            color: AiModuleColors.primary,
+                            width: 2,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AiModuleSpacings.xl,
+                            vertical: AiModuleSpacings.md,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                       ),
                     ],
                   ),

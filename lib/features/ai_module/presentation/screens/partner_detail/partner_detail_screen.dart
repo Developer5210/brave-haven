@@ -1,13 +1,14 @@
-// lib/features/ai_module/presentation/screens/profile_hub_screen.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../app/routes/route_names.dart';
+import '../../../../../app/themes/ai_module_colors.dart';
 import '../../../../../core/service_locator.dart';
+import '../../../../../shared/widgets/ai_module/app_bar.dart';
+import '../../../../../shared/widgets/ai_module/floating_action_button.dart';
+import '../../../../../shared/widgets/ai_module/tab_bar.dart';
 import '../../bloc/ai_chat_cubit.dart';
-import '../../bloc/ai_chat_state.dart';
 import '../../bloc/safety_record_cubit.dart';
 import 'ai_chat_tab.dart';
 import 'safety_record_tab.dart';
@@ -30,116 +31,90 @@ class ProfileHubScreen extends StatefulWidget {
   State<ProfileHubScreen> createState() => _ProfileHubScreenState();
 }
 
-class _ProfileHubScreenState extends State<ProfileHubScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+class _ProfileHubScreenState extends State<ProfileHubScreen> {
+  final _tabValues = ['Chat', 'Safety History'];
+  int _selectedTab = 0;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-
-    // Load AI messages
     context.read<AiChatCubit>().loadMessages(widget.interestProfileId);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.profileName,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 2),
-            BlocBuilder<AiChatCubit, AiChatState>(
-              builder: (context, state) {
-                if (state is AiChatLoaded && state.messages.isNotEmpty) {
-                  return Text(
-                    '${state.messages.length} journal ${state.messages.length == 1 ? 'entry' : 'entries'}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w300,
-                    ),
-                  );
-                }
-                return const Text(
-                  'Start your journey',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w300),
+      backgroundColor: AiModuleColors.background,
+      appBar: MyAppBars.simple(
+        context,
+        title: widget.profileName,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: AiFloatingButton(
+              icon: Icons.analytics_outlined,
+              onPressed: () {
+                context.pushNamed(
+                  MyRouteNames.aiAnalytics,
+                  extra: {
+                    'interestProfileId': widget.interestProfileId,
+                    'profileName': widget.profileName,
+                    'redFlags': widget.redFlags,
+                    'greenFlags': widget.greenFlags,
+                  },
                 );
               },
+              isSecondary: true,
             ),
-          ],
-        ),
-        actions: [
-          // Show analytics button only on AI Journal tab
-          ListenableBuilder(
-            listenable: _tabController,
-            builder: (context, _) {
-              if (_tabController.index == 0) {
-                return IconButton(
-                  icon: const Icon(Icons.analytics_outlined),
-                  onPressed: () {
-                    context.pushNamed(
-                      MyRouteNames.aiAnalytics,
-                      extra: {
-                        'interestProfileId': widget.interestProfileId,
-                        'profileName': widget.profileName,
-                        'redFlags': widget.redFlags,
-                        'greenFlags': widget.greenFlags,
-                      },
-                    );
-                  },
-                  tooltip: 'View Analytics',
-                );
-              }
-              return const SizedBox.shrink();
-            },
           ),
         ],
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.chat_bubble_outline, size: 20),
-              text: 'AI Journal',
-            ),
-            Tab(icon: Icon(Icons.security, size: 20), text: 'Safety Records'),
-          ],
-        ),
       ),
-      body: BlocProvider(
-        create: (context) =>
-            sl<EvidenceAndSosHistoryCubit>()
-              ..initializeForProfile(widget.interestProfileId),
-        child: TabBarView(
-          controller: _tabController,
-          physics: const NeverScrollableScrollPhysics(),
-          children: [
-            // Tab 1: AI Journal
-            AiJournalTab(
-              interestProfileId: widget.interestProfileId,
-              profileName: widget.profileName,
-              redFlags: widget.redFlags,
-              greenFlags: widget.greenFlags,
-            ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CustomSegmentedControl(
+            selectedValue: _tabValues[_selectedTab],
+            values: _tabValues,
+            onChanged: (v) =>
+                setState(() => _selectedTab = _tabValues.indexOf(v)),
+          ),
 
-            // Tab 2: Safety Records
-            SafetyRecordsTab(
-              interestProfileId: widget.interestProfileId,
-              profileName: widget.profileName,
+          const SizedBox(height: 12),
+
+          // White container with content
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.only(top: 2.0),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(32),
+                  topRight: Radius.circular(32),
+                ),
+              ),
+              child: BlocProvider(
+                create: (context) =>
+                    sl<EvidenceAndSosHistoryCubit>()
+                      ..initializeForProfile(widget.interestProfileId),
+                child: IndexedStack(
+                  index: _selectedTab,
+                  children: [
+                    AiJournalTab(
+                      interestProfileId: widget.interestProfileId,
+                      profileName: widget.profileName,
+                      redFlags: widget.redFlags,
+                      greenFlags: widget.greenFlags,
+                    ),
+                    SafetyRecordsTab(
+                      interestProfileId: widget.interestProfileId,
+                      profileName: widget.profileName,
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

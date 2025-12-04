@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/themes/ai_module_colors.dart';
+import '../../../../app/themes/ai_module_text_styles.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
 import '../../../../shared/widgets/sheet_card.dart';
@@ -18,6 +20,7 @@ class MyDailyJournalProfilesScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) => journalsCubit()..loadProfiles(),
       child: Scaffold(
+        backgroundColor: AiModuleColors.background,
         appBar: AppBarWidget(title: Strings.dailyJournal),
         body: SheetCard(
           child: BlocConsumer<journalsCubit, JournalsState>(
@@ -28,7 +31,11 @@ class MyDailyJournalProfilesScreen extends StatelessWidget {
             },
             builder: (context, state) {
               if (state is JournalsLoading) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(
+                  child: CircularProgressIndicator(
+                    color: AiModuleColors.primary,
+                  ),
+                );
               }
 
               if (state is JournalsError) {
@@ -69,9 +76,13 @@ class MyDailyJournalProfilesScreen extends StatelessWidget {
   }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(
+          message,
+          style: AiModuleTextStyles.bodySmall.copyWith(color: Colors.white),
+        ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError ? Colors.red : Colors.black87,
+        backgroundColor: isError ? AiModuleColors.error : Colors.black87,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }

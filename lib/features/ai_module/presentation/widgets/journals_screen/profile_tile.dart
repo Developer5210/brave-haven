@@ -1,7 +1,11 @@
-import 'package:app/shared/widgets/show_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../app/themes/ai_module_colors.dart';
+import '../../../../../app/themes/ai_module_decorations.dart';
+import '../../../../../app/themes/ai_module_spacings.dart';
+import '../../../../../app/themes/ai_module_text_styles.dart';
 import '../../../../../core/constants/assets.dart';
+import '../../../../../shared/widgets/show_image.dart';
 import '../../../../interest_profiles/domain/entities/interest_profile_entity.dart';
 
 class ProfileTile extends StatelessWidget {
@@ -12,55 +16,62 @@ class ProfileTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            MyShowImage(
-              imagePath: profile.imageLocalPath,
-              imageUrl: profile.imageUrl,
-              imageAsset: MyAssets.interestProfileCircle,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    profile.name,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AiModuleSpacings.md),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AiModuleDecorations.radiusLarge,
+          child: Container(
+            padding: const EdgeInsets.all(AiModuleSpacings.lg),
+            decoration: AiModuleDecorations.card,
+            child: Row(
+              children: [
+                // Avatar
+                MyShowImage(
+                  imagePath: profile.imageLocalPath,
+                  imageUrl: profile.imageUrl,
+                  imageAsset: MyAssets.interestProfileCircle,
+                ),
+                const SizedBox(width: AiModuleSpacings.md),
+
+                // Profile info
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(profile.name, style: AiModuleTextStyles.h4),
+                      if (profile.gender.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: AiModuleSpacings.xs,
+                          ),
+                          child: Text(
+                            profile.gender,
+                            style: AiModuleTextStyles.caption,
+                          ),
+                        ),
+                    ],
                   ),
-                  if (profile.gender.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        profile.gender,
-                        style: const TextStyle(color: Colors.black54),
-                      ),
-                    ),
-                ],
-              ),
+                ),
+
+                // Arrow icon
+                Container(
+                  padding: const EdgeInsets.all(AiModuleSpacings.xs),
+                  decoration: BoxDecoration(
+                    color: AiModuleColors.primary.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: AiModuleSpacings.iconSmall,
+                    color: AiModuleColors.primary,
+                  ),
+                ),
+              ],
             ),
-            const Icon(Icons.chevron_right_rounded, color: Colors.black38),
-          ],
+          ),
         ),
       ),
     );

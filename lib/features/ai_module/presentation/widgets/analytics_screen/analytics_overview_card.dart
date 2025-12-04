@@ -1,6 +1,7 @@
-// lib/features/ai_module/presentation/widgets/analytics_overview_card.dart
-
 import 'package:flutter/material.dart';
+
+import '../../../../../app/themes/ai_module_colors.dart';
+import '../../../../../app/themes/ai_module_text_styles.dart';
 
 class AnalyticsOverviewCard extends StatelessWidget {
   final String overview;
@@ -14,91 +15,96 @@ class AnalyticsOverviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.blue[100],
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.auto_stories,
-                    color: Colors.blue,
-                    size: 24,
-                  ),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AiModuleColors.journeyCardBg,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AiModuleColors.journeyIconBg,
+                  shape: BoxShape.circle,
                 ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    'Your Journey',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
+                child: Icon(
+                  Icons.auto_stories_rounded,
+                  color: Colors.white,
+                  size: 24,
                 ),
-              ],
-            ),
-
-            const SizedBox(height: 20),
-
-            // Overview text
-            Text(
-              overview,
-              style: const TextStyle(
-                fontSize: 16,
-                height: 1.6,
-                color: Colors.black87,
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Your Journey',
+                  style: AiModuleTextStyles.h3.copyWith(
+                    color: AiModuleColors.cardText,
+                    fontWeight: FontWeight.normal,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+
+          // Overview text
+          Text(
+            overview,
+            style: AiModuleTextStyles.bodyMedium.copyWith(
+              color: AiModuleColors.cardText,
+              height: 1.6,
             ),
+          ),
 
-            if (emotionalArc.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              const Divider(),
-              const SizedBox(height: 12),
+          if (emotionalArc.isNotEmpty) ...[
+            const SizedBox(height: 16),
 
-              // Emotional arc section
-              Row(
+            // Emotional Journey Sub-card
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AiModuleColors.journeySubCardBg.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.show_chart, size: 20, color: Colors.blue[700]),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Emotional Journey',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.blue[700],
-                          ),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.show_chart_rounded,
+                        size: 18,
+                        color: AiModuleColors.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Emotional Journey',
+                        style: AiModuleTextStyles.labelBold.copyWith(
+                          color: AiModuleColors.primary,
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          emotionalArc,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            height: 1.5,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    emotionalArc,
+                    style: AiModuleTextStyles.bodySmall.copyWith(
+                      color: AiModuleColors.cardText,
+                      height: 1.5,
                     ),
                   ),
                 ],
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

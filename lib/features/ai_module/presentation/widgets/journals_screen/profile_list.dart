@@ -1,7 +1,8 @@
-import 'package:app/app/routes/route_names.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/routes/route_names.dart';
+import '../../../../../app/themes/ai_module_spacings.dart';
 import '../../../../interest_profiles/domain/entities/interest_profile_entity.dart';
 import 'profile_tile.dart';
 
@@ -20,7 +21,7 @@ class ProfileList extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.all(AiModuleSpacings.lg),
         itemCount: profiles.length,
         itemBuilder: (context, index) {
           final profile = profiles[index];

@@ -1,7 +1,8 @@
-// lib/features/ai_module/presentation/widgets/user_message_bubble.dart
-
 import 'package:flutter/material.dart';
 
+import '../../../../../app/themes/ai_module_colors.dart';
+import '../../../../../app/themes/ai_module_spacings.dart';
+import '../../../../../app/themes/ai_module_text_styles.dart';
 import '../../../../../core/utils/time_formatter.dart';
 import '../../../domain/entities/ai_message_entity.dart';
 import 'voice_player_widget.dart';
@@ -28,12 +29,27 @@ class UserMessageBubble extends StatelessWidget {
           constraints: BoxConstraints(
             maxWidth: MediaQuery.of(context).size.width * 0.75,
           ),
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AiModuleSpacings.lg),
           decoration: BoxDecoration(
             color: message.status == MessageStatus.failed
-                ? Colors.red[100]
-                : Colors.blue[100],
-            borderRadius: BorderRadius.circular(16),
+                ? AiModuleColors.errorLight
+                : AiModuleColors.userMessageBg,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(4),
+              bottomLeft: Radius.circular(20),
+              bottomRight: Radius.circular(20),
+            ),
+            border: message.status == MessageStatus.failed
+                ? Border.all(color: AiModuleColors.errorBorder, width: 1.5)
+                : null,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -45,36 +61,59 @@ class UserMessageBubble extends StatelessWidget {
               if (!message.isVoiceMessage)
                 Text(
                   message.textContent,
-                  style: const TextStyle(fontSize: 16, color: Colors.black87),
+                  style: AiModuleTextStyles.bodyMedium.copyWith(
+                    color: message.status == MessageStatus.failed
+                        ? AiModuleColors.error
+                        : AiModuleColors.textPrimary,
+                  ),
                 ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: AiModuleSpacings.sm),
 
               // Status and timestamp
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildStatusIcon(),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AiModuleSpacings.xs),
                   Text(
                     TimeFormatter.formatMessageTime(message.timestamp),
-                    style: TextStyle(fontSize: 11, color: Colors.grey[700]),
+                    style: AiModuleTextStyles.timestamp.copyWith(
+                      color: message.status == MessageStatus.failed
+                          ? AiModuleColors.error
+                          : AiModuleColors.textTertiary,
+                    ),
                   ),
                 ],
               ),
 
               // Retry button for failed messages
               if (message.status == MessageStatus.failed) ...[
-                const SizedBox(height: 8),
-                TextButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh, size: 16),
-                  label: const Text('Retry'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.red[900],
+                const SizedBox(height: AiModuleSpacings.sm),
+                InkWell(
+                  onTap: onRetry,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                      horizontal: AiModuleSpacings.sm,
+                      vertical: AiModuleSpacings.xs,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.refresh_rounded,
+                          size: AiModuleSpacings.iconSmall,
+                          color: AiModuleColors.error,
+                        ),
+                        const SizedBox(width: AiModuleSpacings.xs),
+                        Text(
+                          'Retry',
+                          style: AiModuleTextStyles.buttonSmall.copyWith(
+                            color: AiModuleColors.error,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -89,42 +128,87 @@ class UserMessageBubble extends StatelessWidget {
   Widget _buildStatusIcon() {
     switch (message.status) {
       case MessageStatus.sending:
-        return const SizedBox(
+        return SizedBox(
           width: 14,
           height: 14,
-          child: CircularProgressIndicator(strokeWidth: 2),
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: AiModuleColors.primary,
+          ),
         );
       case MessageStatus.sent:
-        return const Icon(Icons.done_all, size: 16, color: Colors.green);
+        return Icon(
+          Icons.done_all_rounded,
+          size: 16,
+          color: AiModuleColors.success,
+        );
       case MessageStatus.failed:
-        return const Icon(Icons.error, size: 16, color: Colors.red);
+        return Icon(Icons.error_rounded, size: 16, color: AiModuleColors.error);
     }
   }
 
   void _showOptions(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Handle bar
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: AiModuleSpacings.md),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AiModuleColors.borderLight,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+
             if (message.status == MessageStatus.failed)
               ListTile(
-                leading: const Icon(Icons.refresh, color: Colors.blue),
-                title: const Text('Retry'),
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AiModuleColors.infoLight,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.refresh_rounded,
+                    color: AiModuleColors.info,
+                    size: AiModuleSpacings.iconMedium,
+                  ),
+                ),
+                title: Text('Retry', style: AiModuleTextStyles.bodyMedium),
                 onTap: () {
                   Navigator.pop(context);
                   onRetry();
                 },
               ),
             ListTile(
-              leading: const Icon(Icons.delete, color: Colors.red),
-              title: const Text('Delete'),
+              leading: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AiModuleColors.errorLight,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.delete_outline_rounded,
+                  color: AiModuleColors.error,
+                  size: AiModuleSpacings.iconMedium,
+                ),
+              ),
+              title: Text('Delete', style: AiModuleTextStyles.bodyMedium),
               onTap: () {
                 Navigator.pop(context);
                 onDelete();
               },
             ),
+            const SizedBox(height: AiModuleSpacings.sm),
           ],
         ),
       ),

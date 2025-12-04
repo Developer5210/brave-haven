@@ -1,8 +1,9 @@
-// lib/features/ai_module/presentation/screens/tabs/ai_journal_tab.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../app/themes/ai_module_colors.dart';
+import '../../../../../app/themes/ai_module_spacings.dart';
+import '../../../../../app/themes/ai_module_text_styles.dart';
 import '../../bloc/ai_chat_cubit.dart';
 import '../../bloc/ai_chat_state.dart';
 import '../../widgets/partner_detail/chat_input_bar.dart';
@@ -52,8 +53,17 @@ class _AiJournalTabState extends State<AiJournalTab>
         if (state is AiChatLoaded && state.errorMessage != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.errorMessage!),
-              backgroundColor: Colors.red,
+              content: Text(
+                state.errorMessage!,
+                style: AiModuleTextStyles.bodySmall.copyWith(
+                  color: Colors.white,
+                ),
+              ),
+              backgroundColor: AiModuleColors.error,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               action: SnackBarAction(
                 label: 'DISMISS',
                 textColor: Colors.white,
@@ -64,32 +74,93 @@ class _AiJournalTabState extends State<AiJournalTab>
         }
         if (state is AiChatError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+            SnackBar(
+              content: Text(
+                state.message,
+                style: AiModuleTextStyles.bodySmall.copyWith(
+                  color: Colors.white,
+                ),
+              ),
+              backgroundColor: AiModuleColors.error,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
           );
         }
       },
       builder: (context, state) {
         if (state is AiChatLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        if (state is AiChatError) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, size: 64, color: Colors.red),
-                const SizedBox(height: 16),
-                Text(state.message, textAlign: TextAlign.center),
-                const SizedBox(height: 24),
-                ElevatedButton.icon(
-                  onPressed: () => context.read<AiChatCubit>().loadMessages(
-                    widget.interestProfileId,
+                CircularProgressIndicator(color: AiModuleColors.primary),
+                const SizedBox(height: AiModuleSpacings.lg),
+                Text(
+                  'Loading your journal...',
+                  style: AiModuleTextStyles.bodyMedium.copyWith(
+                    color: AiModuleColors.textSecondary,
                   ),
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
                 ),
               ],
+            ),
+          );
+        }
+
+        if (state is AiChatError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AiModuleSpacings.xxxl),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AiModuleSpacings.xl),
+                    decoration: BoxDecoration(
+                      color: AiModuleColors.errorLight,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.error_outline,
+                      size: 48,
+                      color: AiModuleColors.error,
+                    ),
+                  ),
+                  const SizedBox(height: AiModuleSpacings.xl),
+                  Text(
+                    'Oops! Something went wrong',
+                    style: AiModuleTextStyles.h3,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AiModuleSpacings.sm),
+                  Text(
+                    state.message,
+                    style: AiModuleTextStyles.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AiModuleSpacings.xxl),
+                  ElevatedButton.icon(
+                    onPressed: () => context.read<AiChatCubit>().loadMessages(
+                      widget.interestProfileId,
+                    ),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Retry'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AiModuleColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AiModuleSpacings.xl,
+                        vertical: AiModuleSpacings.md,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         }
@@ -156,35 +227,66 @@ class _AiJournalTabState extends State<AiJournalTab>
 
   Widget _buildEmptyState() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32.0),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AiModuleSpacings.xxxl),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.chat_bubble_outline, size: 80, color: Colors.grey[400]),
-            const SizedBox(height: 24),
-            Text(
-              'Start Your Journey',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey[700],
+            Container(
+              padding: const EdgeInsets.all(AiModuleSpacings.xxl),
+              decoration: BoxDecoration(
+                color: AiModuleColors.primary.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.chat_bubble_outline,
+                size: 64,
+                color: AiModuleColors.primary,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AiModuleSpacings.xxl),
+            Text(
+              'Start Your Journey',
+              style: AiModuleTextStyles.h2.copyWith(
+                color: AiModuleColors.textPrimary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AiModuleSpacings.md),
             Text(
               'Share your thoughts and feelings about ${widget.profileName}. '
               'I\'m here to listen and help you understand your emotions.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+              style: AiModuleTextStyles.bodyMedium.copyWith(
+                color: AiModuleColors.textSecondary,
+              ),
             ),
-            const SizedBox(height: 32),
-            Text(
-              '💭 Type a message below or tap the mic to speak',
-              style: TextStyle(
-                fontSize: 14,
-                fontStyle: FontStyle.italic,
-                color: Colors.grey[500],
+            const SizedBox(height: AiModuleSpacings.xxxl),
+            Container(
+              padding: const EdgeInsets.all(AiModuleSpacings.lg),
+              decoration: BoxDecoration(
+                color: AiModuleColors.infoLight,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.mic,
+                    size: AiModuleSpacings.iconMedium,
+                    color: AiModuleColors.info,
+                  ),
+                  const SizedBox(width: AiModuleSpacings.sm),
+                  Flexible(
+                    child: Text(
+                      'Type a message or tap the mic to speak',
+                      style: AiModuleTextStyles.bodySmall.copyWith(
+                        color: AiModuleColors.info,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -197,22 +299,34 @@ class _AiJournalTabState extends State<AiJournalTab>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Message'),
-        content: const Text(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Delete Message', style: AiModuleTextStyles.h4),
+        content: Text(
           'Are you sure you want to delete this message? This action cannot be undone.',
+          style: AiModuleTextStyles.bodyMedium,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL'),
+            child: Text(
+              'CANCEL',
+              style: AiModuleTextStyles.button.copyWith(
+                color: AiModuleColors.textSecondary,
+              ),
+            ),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               context.read<AiChatCubit>().deleteMessage(messageId);
             },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('DELETE'),
+            style: TextButton.styleFrom(foregroundColor: AiModuleColors.error),
+            child: Text(
+              'DELETE',
+              style: AiModuleTextStyles.button.copyWith(
+                color: AiModuleColors.error,
+              ),
+            ),
           ),
         ],
       ),

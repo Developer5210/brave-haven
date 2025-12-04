@@ -1,6 +1,9 @@
-// lib/features/ai_module/presentation/widgets/chat_input_bar.dart
-
 import 'package:flutter/material.dart';
+
+import '../../../../../app/themes/ai_module_colors.dart';
+import '../../../../../app/themes/ai_module_decorations.dart';
+import '../../../../../app/themes/ai_module_spacings.dart';
+import '../../../../../app/themes/ai_module_text_styles.dart';
 
 class ChatInputBar extends StatelessWidget {
   final TextEditingController controller;
@@ -19,29 +22,41 @@ class ChatInputBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AiModuleSpacings.lg,
+        vertical: AiModuleSpacings.md,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
+            color: Colors.black.withValues(alpha: 0.06),
+            offset: const Offset(0, -4),
+            blurRadius: 12,
           ),
         ],
       ),
       child: SafeArea(
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             // Voice button
-            IconButton(
-              onPressed: isLoading ? null : onVoicePressed,
-              icon: const Icon(Icons.mic),
-              color: Colors.purple,
-              tooltip: 'Voice message',
+            Container(
+              margin: const EdgeInsets.only(bottom: 4),
+              decoration: BoxDecoration(
+                color: AiModuleColors.primaryLight.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                onPressed: isLoading ? null : onVoicePressed,
+                icon: const Icon(Icons.mic),
+                color: AiModuleColors.primary,
+                iconSize: AiModuleSpacings.iconLarge,
+                tooltip: 'Voice message',
+              ),
             ),
 
-            const SizedBox(width: 8),
+            const SizedBox(width: AiModuleSpacings.md),
 
             // Text field
             Expanded(
@@ -50,26 +65,9 @@ class ChatInputBar extends StatelessWidget {
                 enabled: !isLoading,
                 maxLines: null,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  hintText: 'Share your thoughts...',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide(color: Colors.grey[300]!),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide(color: Colors.grey[300]!),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Colors.purple),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  filled: true,
-                  fillColor: Colors.grey[50],
+                style: AiModuleTextStyles.bodyMedium,
+                decoration: AiModuleDecorations.inputDecoration(
+                  hintText: 'Write your message',
                 ),
                 onSubmitted: isLoading
                     ? null
@@ -81,27 +79,48 @@ class ChatInputBar extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(width: 8),
+            const SizedBox(width: AiModuleSpacings.md),
 
             // Send button
-            IconButton(
-              onPressed: isLoading
-                  ? null
-                  : () {
-                      final text = controller.text.trim();
-                      if (text.isNotEmpty) {
-                        onSend(text);
-                      }
-                    },
-              icon: isLoading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.send),
-              color: Colors.purple,
-              tooltip: 'Send message',
+            Container(
+              margin: const EdgeInsets.only(bottom: 4),
+              decoration: BoxDecoration(
+                gradient: isLoading ? null : AiModuleColors.primaryGradient,
+                color: isLoading ? AiModuleColors.borderLight : null,
+                shape: BoxShape.circle,
+                boxShadow: isLoading
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: AiModuleColors.primary.withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+              ),
+              child: IconButton(
+                onPressed: isLoading
+                    ? null
+                    : () {
+                        final text = controller.text.trim();
+                        if (text.isNotEmpty) {
+                          onSend(text);
+                        }
+                      },
+                icon: isLoading
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AiModuleColors.textTertiary,
+                        ),
+                      )
+                    : const Icon(Icons.send_rounded),
+                color: Colors.white,
+                iconSize: AiModuleSpacings.iconMedium,
+                tooltip: 'Send message',
+              ),
             ),
           ],
         ),

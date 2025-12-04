@@ -1,10 +1,9 @@
-// lib/features/ai_module/presentation/screens/tabs/safety_records_tab.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../../app/themes/app_styles.dart';
-import '../../../../../app/themes/colors.dart';
+import '../../../../../app/themes/ai_module_colors.dart';
+import '../../../../../app/themes/ai_module_spacings.dart';
+import '../../../../../app/themes/ai_module_text_styles.dart';
 import '../../../../../shared/widgets/confirm_dialog.dart';
 import '../../bloc/safety_record_cubit.dart';
 import '../../bloc/safety_record_state.dart';
@@ -39,36 +38,91 @@ class _SafetyRecordsTabState extends State<SafetyRecordsTab>
         if (state is EvidenceHistoryError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.message),
-              backgroundColor: Colors.red,
+              content: Text(
+                state.message,
+                style: AiModuleTextStyles.bodySmall.copyWith(
+                  color: Colors.white,
+                ),
+              ),
+              backgroundColor: AiModuleColors.error,
               behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           );
         }
       },
       builder: (context, state) {
         if (state is EvidenceHistoryLoading) {
-          return const Center(
-            child: CircularProgressIndicator(color: MyAppColors.primary),
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CircularProgressIndicator(color: AiModuleColors.primary),
+                const SizedBox(height: AiModuleSpacings.lg),
+                Text(
+                  'Loading safety records...',
+                  style: AiModuleTextStyles.bodyMedium.copyWith(
+                    color: AiModuleColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
           );
         }
 
         if (state is EvidenceHistoryError) {
           return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.error_outline, size: 64, color: Colors.red),
-                const SizedBox(height: 16),
-                Text(state.message, style: AppStyles.body2()),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () => context
-                      .read<EvidenceAndSosHistoryCubit>()
-                      .refreshForProfile(widget.interestProfileId),
-                  child: const Text('Retry'),
-                ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.all(AiModuleSpacings.xxxl),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AiModuleSpacings.xl),
+                    decoration: BoxDecoration(
+                      color: AiModuleColors.errorLight,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.error_outline,
+                      size: 48,
+                      color: AiModuleColors.error,
+                    ),
+                  ),
+                  const SizedBox(height: AiModuleSpacings.xl),
+                  Text(
+                    'Unable to Load Records',
+                    style: AiModuleTextStyles.h3,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AiModuleSpacings.sm),
+                  Text(
+                    state.message,
+                    style: AiModuleTextStyles.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AiModuleSpacings.xxl),
+                  ElevatedButton(
+                    onPressed: () => context
+                        .read<EvidenceAndSosHistoryCubit>()
+                        .refreshForProfile(widget.interestProfileId),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AiModuleColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AiModuleSpacings.xl,
+                        vertical: AiModuleSpacings.md,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
             ),
           );
         }
@@ -77,7 +131,6 @@ class _SafetyRecordsTabState extends State<SafetyRecordsTab>
           return const SizedBox.shrink();
         }
 
-        // Filter timeline for this profile
         final profileTimeline = state.timeline
             .where(
               (item) =>
@@ -90,17 +143,20 @@ class _SafetyRecordsTabState extends State<SafetyRecordsTab>
           onRefresh: () => context
               .read<EvidenceAndSosHistoryCubit>()
               .refreshForProfile(widget.interestProfileId),
+          color: AiModuleColors.primary,
           child: profileTimeline.isEmpty
               ? _buildEmptyState()
               : ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AiModuleSpacings.lg),
                   itemCount: profileTimeline.length,
                   itemBuilder: (context, index) {
                     final item = profileTimeline[index];
 
                     if (item.type == TimelineType.evidence) {
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.only(
+                          bottom: AiModuleSpacings.lg,
+                        ),
                         child: EvidenceCard(
                           evidence: item.evidenceData!,
                           isPlaying:
@@ -154,7 +210,9 @@ class _SafetyRecordsTabState extends State<SafetyRecordsTab>
                       );
                     } else {
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.only(
+                          bottom: AiModuleSpacings.lg,
+                        ),
                         child: SosCard(
                           sos: item.sosData!,
                           onDelete: () =>
@@ -172,53 +230,70 @@ class _SafetyRecordsTabState extends State<SafetyRecordsTab>
   Widget _buildEmptyState() {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32.0),
+        padding: const EdgeInsets.all(AiModuleSpacings.xxxl),
+        physics: const AlwaysScrollableScrollPhysics(),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.security, size: 80, color: Colors.grey[400]),
-            const SizedBox(height: 24),
-            Text(
-              'No Safety Records Yet',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey[700],
+            Container(
+              padding: const EdgeInsets.all(AiModuleSpacings.xxl),
+              decoration: BoxDecoration(
+                color: AiModuleColors.primary.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.security,
+                size: 64,
+                color: AiModuleColors.primary,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AiModuleSpacings.xxl),
+            Text(
+              'No Safety Records Yet',
+              style: AiModuleTextStyles.h2.copyWith(
+                color: AiModuleColors.textPrimary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AiModuleSpacings.md),
             Text(
               'Evidence recordings and SOS alerts for ${widget.profileName} will appear here.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+              style: AiModuleTextStyles.bodyMedium.copyWith(
+                color: AiModuleColors.textSecondary,
+              ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AiModuleSpacings.xxxl),
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AiModuleSpacings.xl),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                color: AiModuleColors.infoLight,
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
                 children: [
-                  Icon(Icons.info_outline, color: Colors.blue[700], size: 32),
-                  const SizedBox(height: 12),
+                  Icon(
+                    Icons.info_outline,
+                    color: AiModuleColors.info,
+                    size: AiModuleSpacings.iconXLarge,
+                  ),
+                  const SizedBox(height: AiModuleSpacings.md),
                   Text(
                     'Safety records are automatically created when you:',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.blue[700],
+                    style: AiModuleTextStyles.labelBold.copyWith(
+                      color: AiModuleColors.info,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AiModuleSpacings.sm),
                   Text(
                     '• Record evidence during interactions\n'
                     '• Trigger SOS alerts in emergency situations',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                    style: AiModuleTextStyles.bodySmall.copyWith(
+                      color: AiModuleColors.info,
+                      height: 1.6,
+                    ),
                   ),
                 ],
               ),
@@ -236,7 +311,7 @@ class _SafetyRecordsTabState extends State<SafetyRecordsTab>
         title: 'Delete ${type == 'evidence' ? 'Evidence' : 'SOS'}?',
         message: 'This action cannot be undone.',
         confirmText: 'Delete',
-        confirmColor: MyAppColors.red,
+        confirmColor: AiModuleColors.error,
         onConfirm: () {
           if (type == 'evidence') {
             context.read<EvidenceAndSosHistoryCubit>().deleteEvidenceById(id);

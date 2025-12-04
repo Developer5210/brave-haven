@@ -1,7 +1,8 @@
-// lib/features/ai_module/presentation/widgets/ai_response_card.dart
-
 import 'package:flutter/material.dart';
 
+import '../../../../../app/themes/ai_module_colors.dart';
+import '../../../../../app/themes/ai_module_spacings.dart';
+import '../../../../../app/themes/ai_module_text_styles.dart';
 import '../../../domain/entities/gpt_analysis_entity.dart';
 
 class AiResponseCard extends StatelessWidget {
@@ -17,38 +18,50 @@ class AiResponseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AiModuleSpacings.lg),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _getConcernColor().withValues(alpha: 0.3)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with AI icon
+          // Header with AI icon and concern badge
           Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.purple[100],
+                  gradient: LinearGradient(
+                    colors: [
+                      AiModuleColors.primary.withValues(alpha: 0.6),
+                      AiModuleColors.primary,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.psychology,
-                  size: 20,
-                  color: Colors.purple,
+                child: Icon(
+                  Icons.shield_outlined,
+                  color: Colors.white,
+                  size: 24,
                 ),
               ),
-              const SizedBox(width: 12),
-              const Expanded(
+              const SizedBox(width: AiModuleSpacings.sm),
+              Expanded(
                 child: Text(
-                  'Brave Haven AI',
-                  style: TextStyle(
+                  'Brave Haven',
+                  style: AiModuleTextStyles.label.copyWith(
+                    color: AiModuleColors.primary,
                     fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.purple,
                   ),
                 ),
               ),
@@ -56,75 +69,112 @@ class AiResponseCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: AiModuleSpacings.lg),
 
           // Immediate response
           if (analysis.immediateResponse.isNotEmpty) ...[
             Text(
               analysis.immediateResponse,
-              style: const TextStyle(
-                fontSize: 15,
-                height: 1.5,
-                color: Colors.black87,
+              style: AiModuleTextStyles.bodySmall.copyWith(
+                color: AiModuleColors.textPrimary,
+                height: 1.6,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AiModuleSpacings.lg),
           ],
 
-          // Emotional insight
+          // Emotional insight section
           if (analysis.emotionalInsight.isNotEmpty) ...[
-            _buildSection(
-              iconColor: Colors.pink,
-              title: 'What I\'m Sensing',
-              content: analysis.emotionalInsight,
+            Text(
+              'What I\'m Sensing',
+              style: AiModuleTextStyles.label.copyWith(
+                color: Colors.pink,
+                fontSize: 15,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AiModuleSpacings.sm),
+            Text(
+              analysis.emotionalInsight,
+              style: AiModuleTextStyles.bodySmall.copyWith(
+                color: AiModuleColors.textSecondary,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: AiModuleSpacings.md),
           ],
 
-          // Pattern observation
+          // Green flags (positive flags)
+          if (analysis.flagsDetected.green.isNotEmpty) ...[
+            Wrap(
+              spacing: AiModuleSpacings.sm,
+              runSpacing: AiModuleSpacings.sm,
+              children: analysis.flagsDetected.green
+                  .map(
+                    (flag) => _buildFlagChip(
+                      flag,
+                      AiModuleColors.successLight,
+                      AiModuleColors.success,
+                    ),
+                  )
+                  .toList(),
+            ),
+            const SizedBox(height: AiModuleSpacings.md),
+          ],
+
+          // Red flags (if any)
+          if (analysis.flagsDetected.red.isNotEmpty) ...[
+            Wrap(
+              spacing: AiModuleSpacings.sm,
+              runSpacing: AiModuleSpacings.sm,
+              children: analysis.flagsDetected.red
+                  .map(
+                    (flag) => _buildFlagChip(
+                      flag,
+                      AiModuleColors.errorLight,
+                      AiModuleColors.error,
+                    ),
+                  )
+                  .toList(),
+            ),
+            const SizedBox(height: AiModuleSpacings.lg),
+          ],
+
+          // Pattern observation (if needed)
           if (analysis.patternObservation.isNotEmpty) ...[
+            const SizedBox(height: AiModuleSpacings.md),
             _buildSection(
-              icon: Icons.sync,
+              icon: Icons.sync_rounded,
               iconColor: Colors.orange,
               title: 'Pattern I Notice',
               content: analysis.patternObservation,
             ),
-            const SizedBox(height: 12),
-          ],
-
-          // Flags
-          if (analysis.flagsDetected.red.isNotEmpty ||
-              analysis.flagsDetected.green.isNotEmpty) ...[
-            _buildFlagsSection(),
-            const SizedBox(height: 12),
+            const SizedBox(height: AiModuleSpacings.md),
           ],
 
           // Gentle guidance
           if (analysis.gentleGuidance.isNotEmpty) ...[
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AiModuleSpacings.md),
               decoration: BoxDecoration(
-                color: Colors.blue[50],
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue[200]!),
+                color: AiModuleColors.infoLight,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    Icons.lightbulb_outline,
-                    size: 20,
-                    color: Colors.blue[700],
+                    size: 18,
+                    Icons.lightbulb_outline_rounded,
+                    color: AiModuleColors.info,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AiModuleSpacings.sm),
                   Expanded(
                     child: Text(
                       analysis.gentleGuidance,
-                      style: TextStyle(
-                        fontSize: 14,
+                      style: AiModuleTextStyles.bodySmall.copyWith(
                         fontStyle: FontStyle.italic,
-                        color: Colors.blue[900],
-                        height: 1.4,
+                        color: AiModuleColors.info,
+                        height: 1.6,
                       ),
                     ),
                   ),
@@ -138,7 +188,7 @@ class AiResponseCard extends StatelessWidget {
   }
 
   Widget _buildSection({
-    IconData? icon,
+    required IconData icon,
     required Color iconColor,
     required String title,
     required String content,
@@ -148,127 +198,71 @@ class AiResponseCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            if (icon != null) ...[
-              Icon(icon, size: 16, color: iconColor),
-              const SizedBox(width: 6),
-            ],
+            Icon(icon, size: 18, color: iconColor),
+            const SizedBox(width: AiModuleSpacings.xs),
             Text(
               title,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+              style: AiModuleTextStyles.label.copyWith(
                 color: iconColor,
+                fontSize: 15,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AiModuleSpacings.sm),
         Text(
           content,
-          style: const TextStyle(
-            fontSize: 14,
-            height: 1.4,
-            color: Colors.black87,
+          style: AiModuleTextStyles.bodySmall.copyWith(
+            color: AiModuleColors.textSecondary,
+            height: 1.5,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildFlagsSection() {
+  Widget _buildFlagChip(String flag, Color light, Color dark) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[300]!),
+        color: light.withValues(alpha: 0.50),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: dark.withValues(alpha: 0.75), width: 0.5),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (analysis.flagsDetected.red.isNotEmpty) ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.flag, size: 16, color: Colors.red),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: analysis.flagsDetected.red
-                        .map((flag) => _buildFlagChip(flag, Colors.red))
-                        .toList(),
-                  ),
-                ),
-              ],
+          Icon(
+            Icons.check_circle_outline,
+            size: 14,
+            color: dark.withValues(alpha: 0.90),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            flag,
+            style: AiModuleTextStyles.caption.copyWith(
+              color: dark.withValues(alpha: 0.90),
+              fontSize: 12,
             ),
-            if (analysis.flagsDetected.green.isNotEmpty)
-              const SizedBox(height: 8),
-          ],
-
-          if (analysis.flagsDetected.green.isNotEmpty)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.verified, size: 16, color: Colors.green),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: analysis.flagsDetected.green
-                        .map((flag) => _buildFlagChip(flag, Colors.green))
-                        .toList(),
-                  ),
-                ),
-              ],
-            ),
+          ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildFlagChip(String flag, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        flag,
-        style: TextStyle(
-          fontSize: 12,
-          color: color,
-          fontWeight: FontWeight.w500,
-        ),
       ),
     );
   }
 
   Widget _buildConcernBadge() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: _getConcernColor().withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(12),
+        color: _getConcernColor(),
+        borderRadius: BorderRadius.circular(24),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(_getConcernIcon(), size: 14, color: _getConcernColor()),
-          const SizedBox(width: 4),
-          Text(
-            concernLevel.toDisplayString(),
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: _getConcernColor(),
-            ),
-          ),
-        ],
+      child: Text(
+        concernLevel.toDisplayString(),
+        style: AiModuleTextStyles.caption.copyWith(
+          color: _getConcernTextColor(),
+          fontSize: 12,
+        ),
       ),
     );
   }
@@ -276,22 +270,33 @@ class AiResponseCard extends StatelessWidget {
   Color _getConcernColor() {
     switch (concernLevel) {
       case ConcernLevel.low:
-        return Colors.green;
+        return AiModuleColors.successLight;
       case ConcernLevel.medium:
-        return Colors.orange;
+        return AiModuleColors.warningLight;
       case ConcernLevel.high:
-        return Colors.red;
+        return AiModuleColors.errorLight;
+    }
+  }
+
+  Color _getConcernTextColor() {
+    switch (concernLevel) {
+      case ConcernLevel.low:
+        return AiModuleColors.success;
+      case ConcernLevel.medium:
+        return AiModuleColors.warning;
+      case ConcernLevel.high:
+        return AiModuleColors.error;
     }
   }
 
   IconData _getConcernIcon() {
     switch (concernLevel) {
       case ConcernLevel.low:
-        return Icons.check_circle;
+        return Icons.check_circle_rounded;
       case ConcernLevel.medium:
-        return Icons.warning;
+        return Icons.warning_rounded;
       case ConcernLevel.high:
-        return Icons.error;
+        return Icons.error_rounded;
     }
   }
 }
