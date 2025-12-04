@@ -17,6 +17,7 @@ class MainActivity : FlutterActivity() {
         private const val TRANSCRIPTION_CHANNEL = "com.wakeword.detector/transcription"
         private const val AUDIO_CHANNEL = "com.wakeword.detector/audio"
         private const val PERMISSION_CHANNEL = "com.wakeword.detector/permissions"
+        private const val MANUAL_SOS_CHANNEL = "com.mybravehaven.app/manual_sos"
         private const val TAG = "MainActivity"
         private const val PREFS = "wakeword_service"
 
@@ -52,6 +53,7 @@ class MainActivity : FlutterActivity() {
     private var transcriptionMethodChannel: MethodChannel? = null
     private var audioMethodChannel: MethodChannel? = null
     private var permissionMethodChannel: MethodChannel? = null
+    private var manualSosMethodChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -103,12 +105,57 @@ class MainActivity : FlutterActivity() {
             handlePermissionMethodCall(call, result)
         }
 
+        manualSosMethodChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            MANUAL_SOS_CHANNEL
+        )
+
+        manualSosMethodChannel?.setMethodCallHandler { call, result ->
+            handleManualSosMethodCall(call, result)
+        }
+
         // Initialize Vosk model for wake word detection
         voskHelper.initModel { ready ->
             audioMethodChannel?.invokeMethod(
                 if (ready) "onModelReady" else "onModelError",
                 ready
             )
+        }
+    }
+
+    private fun handleManualSosMethodCall(
+        call: io.flutter.plugin.common.MethodCall,
+        result: MethodChannel.Result
+    ) {
+        when (call.method) {
+            "triggerManualSos" -> {
+                try {
+                    val sosHandler = SosHandler(
+                        context = this,
+                        userId = call.argument<String>("userId") ?: "",
+                        userName = call.argument<String>("userName") ?: "",
+                        userEmail = call.argument<String>("userEmail") ?: "",
+                        userPhone = call.argument<String>("userPhone") ?: ""
+                    )
+                    sosHandler.handleSos(
+                        wakeWord = "MANUAL_SOS",
+                        profileId = "manual-sos"
+                    )
+                    result.success(
+                        hashMapOf(
+                            "success" to true,
+                            "message" to "SOS triggered successfully"
+                        )
+                    )
+
+                    Log.d(TAG, "✅ Manual SOS handler invoked successfully")
+                } catch (e: Exception) {
+                    Log.e(TAG, "❌ Manual SOS error", e)
+                    result.error("SOS_ERROR", e.message, null)
+                }
+            }
+
+            else -> result.notImplemented()
         }
     }
 
@@ -122,20 +169,13 @@ class MainActivity : FlutterActivity() {
             "recordAndRecognize" -> audioRecorder.recordAndRecognize(result)
 
             "startListeningService" -> {
-                val ttlMinutes = call.argument<Int>("ttlMinutes") ?: 15
-                val profileId = call.argument<String>("profileId") ?: ""
-                val userId = call.argument<String>("userId") ?: ""
-                val userName = call.argument<String>("userName") ?: ""
-                val userEmail = call.argument<String>("userEmail") ?: ""
-                val userPhone = call.argument<String>("userPhone") ?: ""
-
                 startListeningService(
-                    ttlMinutes,
-                    profileId,
-                    userId,
-                    userName,
-                    userEmail,
-                    userPhone,
+                    call.argument<Int>("ttlMinutes") ?: 15,
+                    call.argument<String>("profileId") ?: "",
+                    call.argument<String>("userId") ?: "",
+                    call.argument<String>("userName") ?: "",
+                    call.argument<String>("userEmail") ?: "",
+                    call.argument<String>("userPhone") ?: "",
                     result
                 )
             }

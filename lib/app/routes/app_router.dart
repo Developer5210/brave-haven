@@ -34,8 +34,9 @@ import '../../features/security/presentation/screens/pin_flow_screen.dart';
 import '../../features/security/presentation/screens/pin_reset_screen.dart';
 import '../../features/security/presentation/screens/pin_reset_selection_screen.dart';
 import '../../features/security/presentation/screens/security_questions_setup_screen.dart';
-import '../../features/settings/pages/change_password_screen.dart';
-import '../../features/settings/pages/delete_account_screen.dart';
+import '../../features/settings/screens/change_password_screen.dart';
+import '../../features/settings/screens/delete_account_screen.dart';
+import '../../features/settings/screens/manual_sos_history.dart';
 import '../../features/splash/bloc/splash_cubit.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/trusted_contacts/domain/entities/trusted_contact_entity.dart';
@@ -398,6 +399,12 @@ abstract class AppRouter {
           create: (_) => sl<SafetyWordRecorderCubit>(),
           child: const SafetyWordRecorderScreen(),
         ),
+      ),
+
+      GoRoute(
+        name: MyRouteNames.manualSosScreen,
+        path: MyRouteNames.manualSosScreen,
+        builder: (context, state) => const ManualSosListScreen(),
       ),
 
       // ============================================================

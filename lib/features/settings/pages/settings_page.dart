@@ -22,6 +22,12 @@ class SettingsPage extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         SettingsTile(
+          title: 'Manual SOS History',
+          subtitle: 'Reset your Original or Stealth PINs',
+          onTap: () => context.pushNamed(MyRouteNames.manualSosScreen),
+        ),
+        const SizedBox(height: 12),
+        SettingsTile(
           title: 'Change Pins',
           subtitle: 'Reset your Original or Stealth PINs',
           onTap: () => context.pushNamed(

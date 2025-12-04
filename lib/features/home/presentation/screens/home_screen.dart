@@ -1,3 +1,6 @@
+// Update your home_screen.dart
+
+import 'package:app/features/home/presentation/widgets/sos_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,7 +18,7 @@ import '../../../profile/domain/entities/profile_entity.dart';
 import '../../../profile/domain/usecases/profile_local_usecases.dart';
 import '../../../settings/pages/settings_page.dart';
 import '../../../trusted_contacts/presentation/screens/trusted_contacts_list_page.dart';
-import '../widgets/slider_widget.dart';
+import '../widgets/service_cards.dart';
 
 part '../widgets/bottom_navigation.dart';
 part 'home_page.dart';
@@ -61,13 +64,17 @@ class _MyHomeScreenState extends State<MyHomeScreen>
   }
 
   void _handleTabChange() {
-    // update only on index change (avoid rebuilds on animation)
     if (!_controller.indexIsChanging && mounted) {
       final newIndex = _controller.index;
       if (newIndex != _currentIndex) {
         setState(() => _currentIndex = newIndex);
       }
     }
+  }
+
+  // Check if SOS button should be visible
+  bool get _shouldShowSosButton {
+    return _currentIndex == 0 || _currentIndex == 3;
   }
 
   @override
@@ -140,7 +147,6 @@ class _MyHomeScreenState extends State<MyHomeScreen>
                 ),
               ),
               SpaceH10(),
-              // Content
               Expanded(
                 child: Container(
                   decoration: const BoxDecoration(
@@ -165,9 +171,66 @@ class _MyHomeScreenState extends State<MyHomeScreen>
             ],
           ),
         ),
+        floatingActionButton: AnimatedSosButton(
+          user: _user,
+          isVisible: _shouldShowSosButton,
+        ),
         bottomNavigationBar: _MyBottomNavigation(
           initialIndex: _currentIndex,
           onChanged: (i) => _controller.animateTo(i),
+        ),
+      ),
+    );
+  }
+}
+
+// New Animated SOS Button Widget
+class AnimatedSosButton extends StatelessWidget {
+  final MyUserEntity? user;
+  final bool isVisible;
+
+  const AnimatedSosButton({
+    super.key,
+    required this.user,
+    required this.isVisible,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: isVisible ? 1.0 : 0.0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+      child: AnimatedOpacity(
+        opacity: isVisible ? 1.0 : 0.0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+        child: AnimatedSlide(
+          offset: isVisible ? Offset.zero : const Offset(0, 2),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          child: isVisible
+              ? FloatingActionButton.extended(
+                  onPressed: () => ManualSosHandler.showSosDialog(
+                    context: context,
+                    user: user,
+                  ),
+                  backgroundColor: Colors.red,
+                  icon: const Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                  label: const Text(
+                    'SOS',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
         ),
       ),
     );

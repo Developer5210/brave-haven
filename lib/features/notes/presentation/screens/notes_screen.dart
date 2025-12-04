@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes/route_names.dart';
 import '../bloc/notes_cubit.dart';
 import '../bloc/notes_state.dart';
+import '../widgets/custom_floating_button.dart';
 import '../widgets/empty_notes_widget.dart';
 import '../widgets/note_card_widget.dart';
 import '../widgets/security_setup_showcase.dart';
@@ -190,10 +191,8 @@ class _NotesScreenState extends State<NotesScreen> {
           return const SizedBox.shrink();
         },
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: CustomFabWithSos(
         onPressed: () => _navigateToNoteDetails(context: context),
-        backgroundColor: const Color(0xFF6A4C9C),
-        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }

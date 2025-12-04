@@ -42,6 +42,7 @@ abstract class MyRouteNames {
   static const safetyServiceSettingsScreen = '/safety-services-settings-screen';
   static const safetyWordManager = '/safety-word-manager';
   static const safetyWordsRecorder = '/safety-word-recorder';
+  static const manualSosScreen = '/manual-sos-screen';
 
   /// others to be set
   static const journals = '/journals';

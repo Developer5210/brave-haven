@@ -8,8 +8,8 @@ import '../../../../../app/themes/colors.dart';
 import '../../../../../shared/widgets/confirm_dialog.dart';
 import '../../bloc/safety_record_cubit.dart';
 import '../../bloc/safety_record_state.dart';
-import '../../widgets/evidence_and_sos_history_screen/evidence_card.dart';
-import '../../widgets/evidence_and_sos_history_screen/sos_card.dart';
+import '../../widgets/partner_detail/evidence_card.dart';
+import '../../widgets/partner_detail/sos_card.dart';
 
 class SafetyRecordsTab extends StatefulWidget {
   final String interestProfileId;

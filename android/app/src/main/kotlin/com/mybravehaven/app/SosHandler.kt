@@ -14,7 +14,6 @@ import kotlin.concurrent.thread
 
 class SosHandler(
     private val context: Context,
-    // 🆕 ONLY THESE 4 NEW PARAMETERS
     private val userId: String,
     private val userName: String,
     private val userEmail: String?,
@@ -25,7 +24,6 @@ class SosHandler(
         private const val TAG = "SosHandler"
     }
 
-    // Data class to hold both message and recipient info
     data class RecipientMessage(
         val contact: BraveHavenDbHelper.TrustedContactRow,
         val messageBody: String
@@ -36,7 +34,7 @@ class SosHandler(
         Log.d(TAG, "🚨 handleSos() CALLED")
         Log.d(TAG, "   wakeWord: '$wakeWord'")
         Log.d(TAG, "   profileId: '$profileId'")
-        Log.d(TAG, "   userName: '$userName'") // 🆕 Log user info
+        Log.d(TAG, "   userName: '$userName'")
         Log.d(TAG, "════════════════════════════════════════════════════════")
 
         thread {
@@ -73,8 +71,15 @@ class SosHandler(
                 val address = if (location != null) getAddressFromLocation(lat, lng) else null
                 Log.d(TAG, "   Address: '$address'")
 
-                val profileDetails = profileId?.let { db.getInterestProfileById(it) }
-                Log.d(TAG, "   Profile details loaded: ${profileDetails != null}")
+                // 🆕 CHECK: Skip profile lookup if manual SOS
+                val profileDetails = if (profileId == "manual-sos") {
+                    Log.d(TAG, "   ⚠️ Manual SOS detected - skipping profile lookup (no DB record)")
+                    null
+                } else {
+                    profileId?.let { db.getInterestProfileById(it) }
+                }.also {
+                    Log.d(TAG, "   Profile details loaded: ${it != null}")
+                }
 
                 Log.d(
                     TAG,
@@ -152,7 +157,6 @@ class SosHandler(
         }
     }
 
-    // 🆕 ONLY CHANGE: Add user info to message header
     private fun buildSosMessage(
         sosMessage: String,
         wakeWord: String,
@@ -167,13 +171,11 @@ class SosHandler(
         val sb = StringBuilder()
         sb.append("🚨 EMERGENCY ALERT 🚨\n\n")
 
-        // 🆕 ADD USER NAME HERE
         sb.append(userName).append(" needs help!\n\n")
 
         sb.append(sosMessage)
         sb.append("\n\nTriggered by: \"").append(wakeWord).append('"')
 
-        // 🆕 ADD USER CONTACT INFO
         val hasContactInfo = !userEmail.isNullOrBlank() || !userPhone.isNullOrBlank()
         if (hasContactInfo) {
             sb.append("\n\n👤 Contact:\n")
@@ -196,6 +198,8 @@ class SosHandler(
             }
         }
 
+        // 🆕 IMPORTANT: Profile will be null for "manual-sos" profileId
+        // This prevents trying to add non-existent profile data
         if (includeProfile && profileDetails != null) {
             Log.d(TAG, "            Adding profile details to message")
             sb.append("\n\n👤 PROFILE DETAILS:\n")
@@ -228,12 +232,16 @@ class SosHandler(
                 sb.append("Image: ").append(it).append('\n')
             }
             if (sb.lastOrNull() == '\n') {
-                sb.setLength(sb.length - 1)
+                sb.deleteCharAt(sb.length - 1)
             }
+        } else if (includeProfile && profileDetails == null) {
+            // Profile was requested but not found (e.g., manual-sos)
+            Log.d(
+                TAG,
+                "            Profile details requested but not available (likely manual SOS)"
+            )
         }
 
-        sb.append("\n\n⚠️ This is an automated emergency alert.")
-        Log.d(TAG, "         → buildSosMessage() completed. Length: ${sb.length}")
         return sb.toString()
     }
 

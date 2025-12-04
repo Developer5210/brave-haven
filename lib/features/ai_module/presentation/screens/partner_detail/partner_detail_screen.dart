@@ -10,7 +10,7 @@ import '../../bloc/ai_chat_cubit.dart';
 import '../../bloc/ai_chat_state.dart';
 import '../../bloc/safety_record_cubit.dart';
 import 'ai_chat_tab.dart';
-import 'safety_record_rab.dart';
+import 'safety_record_tab.dart';
 
 class ProfileHubScreen extends StatefulWidget {
   final String interestProfileId;

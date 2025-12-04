@@ -10,10 +10,7 @@ class _MyHome extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Summary Section
-          Text(Strings.summary, style: AppStyles.subHeading()),
-          const SizedBox(height: 16),
-          const CombinedSliderWidget(),
+          const ServiceHomeCardsWidget(),
           SpaceH20(),
           _buildMenuItem(
             icon: MyAssets.chat,
@@ -34,7 +31,6 @@ class _MyHome extends StatelessWidget {
     child: Row(
       children: [
         Image.asset(icon),
-
         const SizedBox(width: 12),
         Text(title, style: AppStyles.body()),
       ],

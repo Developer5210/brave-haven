@@ -5,9 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../bloc/ai_chat_cubit.dart';
 import '../../bloc/ai_chat_state.dart';
-import '../../widgets/ai_chat_screen/chat_input_bar.dart';
-import '../../widgets/ai_chat_screen/message_list_widget.dart';
-import '../../widgets/ai_chat_screen/voice_recorder_widget.dart';
+import '../../widgets/partner_detail/chat_input_bar.dart';
+import '../../widgets/partner_detail/message_list_widget.dart';
+import '../../widgets/partner_detail/voice_recorder_widget.dart';
 
 class AiJournalTab extends StatefulWidget {
   final String interestProfileId;
