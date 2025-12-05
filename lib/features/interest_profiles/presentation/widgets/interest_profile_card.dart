@@ -1,4 +1,4 @@
-import 'package:app/app/themes/app_styles.dart';
+import 'package:app/app/themes/text_styles.dart';
 import 'package:app/app/themes/colors.dart';
 import 'package:app/shared/widgets/card_widget.dart';
 import 'package:app/shared/widgets/edit_delete_bn.dart';

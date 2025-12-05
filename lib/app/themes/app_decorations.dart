@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'ai_module_colors.dart';
-import 'ai_module_text_styles.dart';
+import 'app_colors.dart';
+import 'app_text_styles.dart';
 
-class AiModuleDecorations {
+class AppDecorations {
   // Card Shadows
   static List<BoxShadow> get cardShadow => [
     BoxShadow(
@@ -23,7 +23,7 @@ class AiModuleDecorations {
 
   static List<BoxShadow> get floatingButtonShadow => [
     BoxShadow(
-      color: AiModuleColors.primary.withOpacity(0.3),
+      color: AppColors.primary.withOpacity(0.3),
       blurRadius: 12,
       offset: const Offset(0, 4),
     ),
@@ -42,7 +42,7 @@ class AiModuleDecorations {
 
   // Standard Card Decoration
   static BoxDecoration get card => BoxDecoration(
-    color: AiModuleColors.cardBackground,
+    color: AppColors.cardBackground,
     borderRadius: radiusLarge,
     boxShadow: cardShadow,
   );
@@ -63,26 +63,26 @@ class AiModuleDecorations {
     required String hintText,
     Widget? prefixIcon,
     Widget? suffixIcon,
+    Color fillColor = AppColors.white,
+    BorderRadius? borderRadius,
   }) => InputDecoration(
     hintText: hintText,
-    hintStyle: AiModuleTextStyles.bodyMedium.copyWith(
-      color: AiModuleColors.textTertiary,
-    ),
+    hintStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.textTertiary),
     prefixIcon: prefixIcon,
     suffixIcon: suffixIcon,
     filled: true,
-    fillColor: AiModuleColors.overlayBackground,
+    fillColor: fillColor,
     border: OutlineInputBorder(
-      borderRadius: radiusFull,
+      borderRadius: borderRadius ?? radiusFull,
       borderSide: BorderSide.none,
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: radiusFull,
-      borderSide: BorderSide(color: AiModuleColors.borderLight),
+      borderRadius: borderRadius ?? radiusFull,
+      borderSide: BorderSide(color: AppColors.borderLight),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: radiusFull,
-      borderSide: BorderSide(color: AiModuleColors.primary, width: 2),
+      borderRadius: borderRadius ?? radiusFull,
+      borderSide: BorderSide(color: AppColors.primary, width: 2),
     ),
     contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
   );

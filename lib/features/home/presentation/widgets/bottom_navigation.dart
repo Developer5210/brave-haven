@@ -92,7 +92,7 @@ class _MyBottomNavigationState extends State<_MyBottomNavigation>
         decoration: BoxDecoration(
           color: isActive ? MyAppColors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
-          border: isActive ? Border.all(color: MyAppColors.primary) : null,
+          border: isActive ? Border.all(color: AppColors.primary) : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -103,7 +103,7 @@ class _MyBottomNavigationState extends State<_MyBottomNavigation>
               padding: EdgeInsets.symmetric(horizontal: isActive ? 0 : 25),
               child: Image.asset(
                 icon,
-                color: isActive ? MyAppColors.primary : MyAppColors.grey,
+                color: isActive ? AppColors.primary : MyAppColors.grey,
               ),
             ),
             AnimatedSize(
@@ -118,9 +118,7 @@ class _MyBottomNavigationState extends State<_MyBottomNavigation>
                           opacity: _animation,
                           child: Text(
                             label,
-                            style: AppStyles.body3(
-                              color: MyAppColors.textPrimary,
-                            ),
+                            style: AppStyles.body3(color: AppColors.primary),
                           ),
                         ),
                       ],

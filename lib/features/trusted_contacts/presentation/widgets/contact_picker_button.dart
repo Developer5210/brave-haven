@@ -3,11 +3,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 
-import '../../../../app/themes/app_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/assets.dart';
 import '../../../../core/native_permission_service.dart';
-import '../../../../shared/widgets/spaces.dart';
 import 'contact_picker_sheet.dart';
 import 'phone_confirmation_dialog.dart';
 
@@ -29,7 +28,6 @@ class _ContactPickerButtonState extends State<ContactPickerButton> {
       onTap: _isLoading ? null : _handlePickContact,
       child: Column(
         children: [
-          SpaceH10(),
           Container(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
             decoration: BoxDecoration(
@@ -51,7 +49,6 @@ class _ContactPickerButtonState extends State<ContactPickerButton> {
       ),
     );
   }
-
 
   Future<void> _handlePickContact() async {
     setState(() => _isLoading = true);

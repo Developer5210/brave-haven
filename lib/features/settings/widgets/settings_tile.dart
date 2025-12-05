@@ -1,7 +1,7 @@
 // lib/features/settings/presentation/widgets/settings_tile.dart
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/app_styles.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/assets.dart';
 import '../../../../shared/widgets/card_widget.dart';
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_spacings.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../../../../app/themes/app_colors.dart';
+import '../../../../../app/themes/app_spacings.dart';
+import '../../../../../app/themes/app_text_styles.dart';
 
 class ErrorProfilesState extends StatelessWidget {
   final String message;
@@ -18,7 +18,7 @@ class ErrorProfilesState extends StatelessWidget {
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRetry,
-      color: AiModuleColors.primary,
+      color: AppColors.primary,
       child: LayoutBuilder(
         builder: (context, constraints) {
           return SingleChildScrollView(
@@ -27,50 +27,47 @@ class ErrorProfilesState extends StatelessWidget {
               constraints: BoxConstraints(minHeight: constraints.maxHeight),
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(AiModuleSpacings.xxxl),
+                  padding: const EdgeInsets.all(AppSpacings.xxxl),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(AiModuleSpacings.xl),
+                        padding: const EdgeInsets.all(AppSpacings.xl),
                         decoration: BoxDecoration(
-                          color: AiModuleColors.errorLight,
+                          color: AppColors.errorLight,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.error_outline_rounded,
                           size: 64,
-                          color: AiModuleColors.error,
+                          color: AppColors.error,
                         ),
                       ),
-                      const SizedBox(height: AiModuleSpacings.xl),
+                      const SizedBox(height: AppSpacings.xl),
                       Text(
                         'Unable to Load Profiles',
-                        style: AiModuleTextStyles.h3,
+                        style: AppTextStyles.h3,
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: AiModuleSpacings.sm),
+                      const SizedBox(height: AppSpacings.sm),
                       Text(
                         message,
                         textAlign: TextAlign.center,
-                        style: AiModuleTextStyles.bodyMedium.copyWith(
-                          color: AiModuleColors.textSecondary,
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: AiModuleSpacings.xxl),
+                      const SizedBox(height: AppSpacings.xxl),
                       OutlinedButton.icon(
                         onPressed: () => onRetry(),
                         icon: const Icon(Icons.refresh_rounded),
                         label: const Text('Retry'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AiModuleColors.primary,
-                          side: BorderSide(
-                            color: AiModuleColors.primary,
-                            width: 2,
-                          ),
+                          foregroundColor: AppColors.primary,
+                          side: BorderSide(color: AppColors.primary, width: 2),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: AiModuleSpacings.xl,
-                            vertical: AiModuleSpacings.md,
+                            horizontal: AppSpacings.xl,
+                            vertical: AppSpacings.md,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),

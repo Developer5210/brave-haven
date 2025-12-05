@@ -1,7 +1,7 @@
-import 'package:app/app/themes/app_styles.dart';
+import 'package:app/app/themes/text_styles.dart';
 import 'package:app/app/themes/colors.dart';
 import 'package:app/core/constants/strings.dart';
-import 'package:app/shared/widgets/app_bar.dart';
+import 'package:app/shared/widgets/app_bar_old.dart';
 import 'package:app/shared/widgets/sheet_card.dart';
 import 'package:app/shared/widgets/spaces.dart';
 import 'package:flutter/material.dart';

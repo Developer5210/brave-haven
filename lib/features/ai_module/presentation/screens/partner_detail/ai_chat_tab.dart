@@ -1,9 +1,14 @@
+// lib/features/ai_module/presentation/screens/partner_detail/ai_chat_tab.dart
+// OPTIMIZED VERSION
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_spacings.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../../../../app/themes/app_colors.dart';
+import '../../../../../app/themes/app_text_styles.dart';
+import '../../../../../shared/widgets/app_empty_state.dart';
+import '../../../../../shared/widgets/app_error_state.dart';
+import '../../../../../shared/widgets/app_loading.dart';
 import '../../bloc/ai_chat_cubit.dart';
 import '../../bloc/ai_chat_state.dart';
 import '../../widgets/partner_detail/chat_input_bar.dart';
@@ -49,118 +54,17 @@ class _AiJournalTabState extends State<AiJournalTab>
     super.build(context);
 
     return BlocConsumer<AiChatCubit, AiChatState>(
-      listener: (context, state) {
-        if (state is AiChatLoaded && state.errorMessage != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                state.errorMessage!,
-                style: AiModuleTextStyles.bodySmall.copyWith(
-                  color: Colors.white,
-                ),
-              ),
-              backgroundColor: AiModuleColors.error,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              action: SnackBarAction(
-                label: 'DISMISS',
-                textColor: Colors.white,
-                onPressed: () => context.read<AiChatCubit>().clearError(),
-              ),
-            ),
-          );
-        }
-        if (state is AiChatError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                state.message,
-                style: AiModuleTextStyles.bodySmall.copyWith(
-                  color: Colors.white,
-                ),
-              ),
-              backgroundColor: AiModuleColors.error,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          );
-        }
-      },
+      listener: _handleStateChanges,
       builder: (context, state) {
         if (state is AiChatLoading) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircularProgressIndicator(color: AiModuleColors.primary),
-                const SizedBox(height: AiModuleSpacings.lg),
-                Text(
-                  'Loading your journal...',
-                  style: AiModuleTextStyles.bodyMedium.copyWith(
-                    color: AiModuleColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          );
+          return const AppLoadingState(message: 'Loading your journal...');
         }
 
         if (state is AiChatError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AiModuleSpacings.xxxl),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(AiModuleSpacings.xl),
-                    decoration: BoxDecoration(
-                      color: AiModuleColors.errorLight,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.error_outline,
-                      size: 48,
-                      color: AiModuleColors.error,
-                    ),
-                  ),
-                  const SizedBox(height: AiModuleSpacings.xl),
-                  Text(
-                    'Oops! Something went wrong',
-                    style: AiModuleTextStyles.h3,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AiModuleSpacings.sm),
-                  Text(
-                    state.message,
-                    style: AiModuleTextStyles.bodyMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AiModuleSpacings.xxl),
-                  ElevatedButton.icon(
-                    onPressed: () => context.read<AiChatCubit>().loadMessages(
-                      widget.interestProfileId,
-                    ),
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AiModuleColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AiModuleSpacings.xl,
-                        vertical: AiModuleSpacings.md,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+          return AppErrorState(
+            message: state.message,
+            onRetry: () => context.read<AiChatCubit>().loadMessages(
+              widget.interestProfileId,
             ),
           );
         }
@@ -185,33 +89,19 @@ class _AiJournalTabState extends State<AiJournalTab>
                         onDelete: (messageId) => _showDeleteDialog(messageId),
                       ),
               ),
+
+              // Input bar or voice recorder
               if (!_isRecording)
                 ChatInputBar(
                   controller: _textController,
-                  onSend: (text) {
-                    context.read<AiChatCubit>().sendTextMessage(
-                      text: text,
-                      interestProfileId: widget.interestProfileId,
-                      profileName: widget.profileName,
-                      redFlags: widget.redFlags,
-                      greenFlags: widget.greenFlags,
-                    );
-                    _textController.clear();
-                  },
+                  onSend: _handleSendText,
                   onVoicePressed: () => setState(() => _isRecording = true),
                   isLoading: state.isSendingMessage,
-                ),
-              if (_isRecording)
+                )
+              else
                 VoiceRecorderWidget(
                   onRecordingComplete: (audioPath, waveForms) {
-                    context.read<AiChatCubit>().sendVoiceMessage(
-                      audioPath: audioPath,
-                      interestProfileId: widget.interestProfileId,
-                      profileName: widget.profileName,
-                      redFlags: widget.redFlags,
-                      greenFlags: widget.greenFlags,
-                      waveForms: waveForms,
-                    );
+                    _handleSendVoice(audioPath, waveForms);
                     setState(() => _isRecording = false);
                   },
                   onCancel: () => setState(() => _isRecording = false),
@@ -225,74 +115,103 @@ class _AiJournalTabState extends State<AiJournalTab>
     );
   }
 
-  Widget _buildEmptyState() {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AiModuleSpacings.xxxl),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AiModuleSpacings.xxl),
-              decoration: BoxDecoration(
-                color: AiModuleColors.primary.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.chat_bubble_outline,
-                size: 64,
-                color: AiModuleColors.primary,
-              ),
-            ),
-            const SizedBox(height: AiModuleSpacings.xxl),
-            Text(
-              'Start Your Journey',
-              style: AiModuleTextStyles.h2.copyWith(
-                color: AiModuleColors.textPrimary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AiModuleSpacings.md),
-            Text(
-              'Share your thoughts and feelings about ${widget.profileName}. '
-              'I\'m here to listen and help you understand your emotions.',
-              textAlign: TextAlign.center,
-              style: AiModuleTextStyles.bodyMedium.copyWith(
-                color: AiModuleColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: AiModuleSpacings.xxxl),
-            Container(
-              padding: const EdgeInsets.all(AiModuleSpacings.lg),
-              decoration: BoxDecoration(
-                color: AiModuleColors.infoLight,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.mic,
-                    size: AiModuleSpacings.iconMedium,
-                    color: AiModuleColors.info,
-                  ),
-                  const SizedBox(width: AiModuleSpacings.sm),
-                  Flexible(
-                    child: Text(
-                      'Type a message or tap the mic to speak',
-                      style: AiModuleTextStyles.bodySmall.copyWith(
-                        color: AiModuleColors.info,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+  void _handleStateChanges(BuildContext context, AiChatState state) {
+    // Show error snackbar
+    if (state is AiChatLoaded && state.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            state.errorMessage!,
+            style: AppTextStyles.bodySmall.copyWith(color: Colors.white),
+          ),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.all(16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          action: SnackBarAction(
+            label: 'DISMISS',
+            textColor: Colors.white,
+            onPressed: () => context.read<AiChatCubit>().clearError(),
+          ),
         ),
+      );
+    }
+
+    if (state is AiChatError) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            state.message,
+            style: AppTextStyles.bodySmall.copyWith(color: Colors.white),
+          ),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.all(16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+    }
+  }
+
+  Widget _buildEmptyState() {
+    return AppEmptyState(
+      icon: Icons.chat_bubble_outline,
+      title: 'Start Your Journey',
+      message:
+          'Share your thoughts and feelings about ${widget.profileName}. '
+          'I\'m here to listen and help you understand your emotions.',
+      infoBox: AppInfoBox(
+        icon: Icons.mic,
+        title: 'How to begin',
+        message: 'Type a message or tap the mic to speak',
+        backgroundColor: AppColors.infoLight,
+        iconColor: AppColors.info,
       ),
     );
+  }
+
+  void _handleSendText(String text) {
+    context.read<AiChatCubit>().sendTextMessage(
+      text: text,
+      interestProfileId: widget.interestProfileId,
+      profileName: widget.profileName,
+      redFlags: widget.redFlags,
+      greenFlags: widget.greenFlags,
+    );
+    _textController.clear();
+
+    // Auto-scroll to bottom
+    _autoScroll();
+  }
+
+  void _handleSendVoice(String audioPath, List<double>? waveForms) {
+    context.read<AiChatCubit>().sendVoiceMessage(
+      audioPath: audioPath,
+      interestProfileId: widget.interestProfileId,
+      profileName: widget.profileName,
+      redFlags: widget.redFlags,
+      greenFlags: widget.greenFlags,
+      waveForms: waveForms,
+    );
+
+    // Auto-scroll to bottom
+    _autoScroll();
+  }
+
+  void _autoScroll() {
+    Future.delayed(const Duration(milliseconds: 100), () {
+      if (_scrollController.hasClients && mounted) {
+        _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
   }
 
   void _showDeleteDialog(String messageId) {
@@ -300,18 +219,18 @@ class _AiJournalTabState extends State<AiJournalTab>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Delete Message', style: AiModuleTextStyles.h4),
+        title: Text('Delete Message', style: AppTextStyles.h4),
         content: Text(
           'Are you sure you want to delete this message? This action cannot be undone.',
-          style: AiModuleTextStyles.bodyMedium,
+          style: AppTextStyles.bodyMedium,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               'CANCEL',
-              style: AiModuleTextStyles.button.copyWith(
-                color: AiModuleColors.textSecondary,
+              style: AppTextStyles.button.copyWith(
+                color: AppColors.textSecondary,
               ),
             ),
           ),
@@ -320,12 +239,10 @@ class _AiJournalTabState extends State<AiJournalTab>
               Navigator.pop(ctx);
               context.read<AiChatCubit>().deleteMessage(messageId);
             },
-            style: TextButton.styleFrom(foregroundColor: AiModuleColors.error),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: Text(
               'DELETE',
-              style: AiModuleTextStyles.button.copyWith(
-                color: AiModuleColors.error,
-              ),
+              style: AppTextStyles.button.copyWith(color: AppColors.error),
             ),
           ),
         ],

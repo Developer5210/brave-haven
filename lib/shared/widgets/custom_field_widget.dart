@@ -1,4 +1,4 @@
-import 'package:app/app/themes/app_styles.dart';
+import 'package:app/app/themes/text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

@@ -1,12 +1,13 @@
 // Update your home_screen.dart
 
+import 'package:app/app/themes/app_colors.dart';
 import 'package:app/features/home/presentation/widgets/sos_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
-import '../../../../app/themes/app_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/assets.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/service_locator.dart';
@@ -87,15 +88,15 @@ class _MyHomeScreenState extends State<MyHomeScreen>
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF764BA2), Color(0xFF667EEA)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
+      // decoration: const BoxDecoration(
+      //   gradient: LinearGradient(
+      //     colors: [Color(0xFF764BA2), Color(0xFF667EEA)],
+      //     begin: Alignment.topLeft,
+      //     end: Alignment.bottomRight,
+      //   ),
+      // ),
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.primary,
         extendBodyBehindAppBar: true,
         body: SafeArea(
           child: Column(

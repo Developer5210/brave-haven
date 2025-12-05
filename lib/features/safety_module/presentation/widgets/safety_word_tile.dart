@@ -5,11 +5,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../app/themes/app_styles.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
 import '../../../../core/constants/assets.dart';
+import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../../../shared/widgets/card_widget.dart';
-import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../../shared/widgets/date_icon.dart';
 import '../../../../shared/widgets/gradient_icon.dart';
 import '../../../../shared/widgets/spaces.dart';
@@ -130,6 +130,7 @@ class SafetyWordTile extends StatelessWidget {
         message: 'Delete "${safetyWord.text}"?',
         confirmText: 'Yes',
         confirmColor: MyAppColors.red,
+        onConfirm: () {},
       ),
     );
 

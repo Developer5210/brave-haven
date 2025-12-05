@@ -4,9 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
-import '../../../../app/themes/app_styles.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
-import '../../../../shared/widgets/app_bar.dart';
+import '../../../../shared/widgets/app_bar_old.dart';
 import '../bloc/safety_service_settings_cubit.dart';
 import '../bloc/safety_service_settings_state.dart';
 import '../widgets/interest_profiles_status_card.dart';

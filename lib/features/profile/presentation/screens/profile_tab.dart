@@ -6,12 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../app/app_lifecycle_manager.dart';
-import '../../../../app/themes/app_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
+import '../../../../shared/widgets/app_text_fields.dart';
 import '../../../../shared/widgets/button.dart';
 import '../../../../shared/widgets/custom_field_widget.dart';
 import '../../../../shared/widgets/spaces.dart';
-import '../../../trusted_contacts/presentation/screens/trusted_contact_editor_screen.dart';
 import '../../data/models/profile_model.dart';
 import '../bloc/profile_bloc.dart';
 import '../bloc/profile_event.dart';

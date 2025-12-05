@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../../../../app/themes/app_colors.dart';
+import '../../../../../app/themes/app_text_styles.dart';
 
 class AnalyticsReflectionCard extends StatelessWidget {
   final String reflection;
@@ -14,7 +14,7 @@ class AnalyticsReflectionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AiModuleColors.reflectionCardBg,
+        color: AppColors.purpleCardBg,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -26,7 +26,7 @@ class AnalyticsReflectionCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AiModuleColors.reflectionIconBg,
+                  color: AppColors.purpleIconBg,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -39,8 +39,8 @@ class AnalyticsReflectionCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'A Gentle Thought',
-                  style: AiModuleTextStyles.h3.copyWith(
-                    color: AiModuleColors.cardText,
+                  style: AppTextStyles.h3.copyWith(
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.normal,
                   ),
                 ),
@@ -53,9 +53,9 @@ class AnalyticsReflectionCard extends StatelessWidget {
           // Reflection text
           Text(
             reflection,
-            style: AiModuleTextStyles.bodyMedium.copyWith(
+            style: AppTextStyles.bodyMedium.copyWith(
               fontStyle: FontStyle.italic,
-              color: AiModuleColors.cardText,
+              color: AppColors.textPrimary,
               height: 1.6,
             ),
           ),

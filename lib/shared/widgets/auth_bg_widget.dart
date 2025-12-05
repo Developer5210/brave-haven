@@ -1,30 +1,41 @@
 import 'package:app/shared/widgets/spaces.dart';
 import 'package:flutter/material.dart';
 
-import '../../app/themes/app_styles.dart';
+import '../../app/themes/text_styles.dart';
 import '../../app/themes/colors.dart';
 
 import 'card_widget.dart';
 import 'exit_bn.dart';
 
 class AuthBgWidget extends StatelessWidget {
-  final  String bnText1;
-  final  String bnText2;
-  final  dynamic pressed1;
-  final  dynamic pressed2;
-  final  int selectedTab;
+  final String bnText1;
+  final String bnText2;
+  final dynamic pressed1;
+  final dynamic pressed2;
+  final int selectedTab;
   final List<Widget> children;
   final bool? showExit;
   final bool? isProfile;
-  const AuthBgWidget({super.key, required this.bnText1, required this.bnText2, required this.pressed1, required this.pressed2, required this.selectedTab, required this.children, this.showExit = false, this.isProfile = false});
+
+  const AuthBgWidget({
+    super.key,
+    required this.bnText1,
+    required this.bnText2,
+    required this.pressed1,
+    required this.pressed2,
+    required this.selectedTab,
+    required this.children,
+    this.showExit = false,
+    this.isProfile = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       floatingActionButton: Padding(
-        padding:  EdgeInsets.only(bottom: 150.0),
-        child:showExit  == true ? ExitBn() : SizedBox.shrink(),
+        padding: EdgeInsets.only(bottom: 150.0),
+        child: showExit == true ? ExitBn() : SizedBox.shrink(),
       ),
 
       body: Column(
@@ -32,7 +43,7 @@ class AuthBgWidget extends StatelessWidget {
           // === Custom Header with Wave & Tabs ===
           SizedBox(
             height: 200,
-            
+
             child: Stack(
               children: [
                 // Wave Background
@@ -41,7 +52,7 @@ class AuthBgWidget extends StatelessWidget {
                   clipper: WaveClipperWidget(),
                   child: Container(
                     height: 150,
-                    decoration:  BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [MyAppColors.primary, MyAppColors.primaryDark],
                         begin: Alignment.topLeft,
@@ -73,27 +84,30 @@ class AuthBgWidget extends StatelessWidget {
                         children: [
                           // Log In Button
                           Expanded(
-                            child: 
-                            ElevatedButton(
-                              onPressed:pressed1,
+                            child: ElevatedButton(
+                              onPressed: pressed1,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor:
-                                    selectedTab == 0 ? MyAppColors.primary : Colors.transparent,
-                                foregroundColor:
-                                    selectedTab == 0 ? MyAppColors.primary : Colors.transparent,
+                                backgroundColor: selectedTab == 0
+                                    ? MyAppColors.primary
+                                    : Colors.transparent,
+                                foregroundColor: selectedTab == 0
+                                    ? MyAppColors.primary
+                                    : Colors.transparent,
                                 elevation: selectedTab == 0 ? 4 : 0,
-                              
+
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
-                           
                                 ),
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                               ),
                               child: Text(
-                                  bnText1,
-                               style: AppStyles.body2(
-                                
-                                  color: selectedTab == 0 ? MyAppColors.textWhite: MyAppColors.textGrey,
+                                bnText1,
+                                style: AppStyles.body2(
+                                  color: selectedTab == 0
+                                      ? MyAppColors.textWhite
+                                      : MyAppColors.textGrey,
                                 ),
                               ),
                             ),
@@ -102,25 +116,29 @@ class AuthBgWidget extends StatelessWidget {
                           // Sign Up Button
                           Expanded(
                             child: ElevatedButton(
-                              onPressed:pressed2,
-                                style: ElevatedButton.styleFrom(
-                                backgroundColor:
-                                    selectedTab == 1 ? MyAppColors.primary : Colors.transparent,
-                                foregroundColor:
-                                    selectedTab == 1 ? MyAppColors.primary : Colors.transparent,
+                              onPressed: pressed2,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: selectedTab == 1
+                                    ? MyAppColors.primary
+                                    : Colors.transparent,
+                                foregroundColor: selectedTab == 1
+                                    ? MyAppColors.primary
+                                    : Colors.transparent,
                                 elevation: selectedTab == 1 ? 4 : 0,
-                                
+
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
-                                
                                 ),
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                               ),
                               child: Text(
                                 bnText2,
                                 style: AppStyles.body2(
-                                
-                                  color: selectedTab == 1 ? MyAppColors.textWhite: MyAppColors.textGrey,
+                                  color: selectedTab == 1
+                                      ? MyAppColors.textWhite
+                                      : MyAppColors.textGrey,
                                 ),
                               ),
                             ),
@@ -137,12 +155,9 @@ class AuthBgWidget extends StatelessWidget {
           // === Body Content ===
           Expanded(
             child: CardWidget(
-             padding: 5,
-             
-              child: IndexedStack(
-                index: selectedTab,
-                children: children
-              ),
+              padding: 5,
+
+              child: IndexedStack(index: selectedTab, children: children),
             ),
           ),
         ],

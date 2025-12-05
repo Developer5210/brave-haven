@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../../../../app/themes/app_colors.dart';
+import '../../../../../app/themes/app_text_styles.dart';
 
 class AnalyticsPatternsCard extends StatelessWidget {
   final List<String> patterns;
@@ -14,7 +14,7 @@ class AnalyticsPatternsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AiModuleColors.patternsCardBg,
+        color: AppColors.yellowCardBg,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -26,7 +26,7 @@ class AnalyticsPatternsCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AiModuleColors.patternsIconBg,
+                  color: AppColors.yellowIconBg,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.sync_rounded, color: Colors.white, size: 24),
@@ -35,8 +35,8 @@ class AnalyticsPatternsCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Patterns I Notice',
-                  style: AiModuleTextStyles.h3.copyWith(
-                    color: AiModuleColors.cardText,
+                  style: AppTextStyles.h3.copyWith(
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.normal,
                   ),
                 ),
@@ -64,7 +64,7 @@ class AnalyticsPatternsCard extends StatelessWidget {
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
-                        color: AiModuleColors.patternsPoints,
+                        color: AppColors.orangeAccent,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -73,8 +73,8 @@ class AnalyticsPatternsCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       pattern,
-                      style: AiModuleTextStyles.bodyMedium.copyWith(
-                        color: AiModuleColors.cardText,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.textPrimary,
                         height: 1.5,
                       ),
                     ),

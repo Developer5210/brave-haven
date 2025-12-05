@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/app_styles.dart';
+import '../../../../app/themes/text_styles.dart';
 
 class RecordingCountdownWidget extends StatelessWidget {
   final int countdown;

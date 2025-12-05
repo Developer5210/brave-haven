@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/app_styles.dart';
 import '../../../../app/themes/colors.dart';
-import '../screens/trusted_contact_editor_screen.dart';
+import '../../../../app/themes/text_styles.dart';
+import '../../../../shared/widgets/app_text_fields.dart';
 
 class PhoneConfirmationDialog extends StatefulWidget {
   final String name;

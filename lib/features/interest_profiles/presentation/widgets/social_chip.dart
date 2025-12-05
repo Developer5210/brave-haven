@@ -1,4 +1,4 @@
-import 'package:app/app/themes/app_styles.dart';
+import 'package:app/app/themes/text_styles.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/themes/colors.dart' show MyAppColors;
@@ -23,15 +23,11 @@ class SocialChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-
-          Image.asset(_platformIcon(name),scale: 4,),
+          Image.asset(_platformIcon(name), scale: 4),
 
           // Icon(_platformIcon(name), size: 14, color: color),
           const SizedBox(width: 6),
-          Text(
-              name,
-              style: AppStyles.body4(color: color)
-          ),
+          Text(name, style: AppStyles.body4(color: color)),
         ],
       ),
     );

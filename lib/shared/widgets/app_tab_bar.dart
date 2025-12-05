@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_spacings.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../app/themes/app_colors.dart';
+import '../../app/themes/app_spacings.dart';
+import '../../app/themes/app_text_styles.dart';
 
-class CustomSegmentedControl extends StatelessWidget {
+class AppTabBar extends StatelessWidget {
   final String selectedValue;
   final List<String> values;
   final Function(String) onChanged;
 
-  const CustomSegmentedControl({
+  const AppTabBar({
     Key? key,
     required this.selectedValue,
     required this.values,
@@ -19,7 +19,7 @@ class CustomSegmentedControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: AiModuleSpacings.lg),
+      margin: EdgeInsets.symmetric(horizontal: AppSpacings.lg),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -48,17 +48,15 @@ class CustomSegmentedControl extends StatelessWidget {
               curve: Curves.easeInOut,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               decoration: BoxDecoration(
-                color: isSelected ? AiModuleColors.primary : Colors.transparent,
+                color: isSelected ? AppColors.primary : Colors.transparent,
                 borderRadius: BorderRadius.circular(32),
               ),
               child: Center(
                 child: Text(
                   value,
                   overflow: TextOverflow.ellipsis,
-                  style: AiModuleTextStyles.caption.copyWith(
-                    color: isSelected
-                        ? Colors.white
-                        : AiModuleColors.textSecondary,
+                  style: AppTextStyles.caption.copyWith(
+                    color: isSelected ? Colors.white : AppColors.textSecondary,
                     fontWeight: isSelected
                         ? FontWeight.w600
                         : FontWeight.normal,
@@ -77,7 +75,7 @@ class CustomSegmentedControl extends StatelessWidget {
             width: 1,
             height: 20,
             margin: const EdgeInsets.symmetric(vertical: 8),
-            color: AiModuleColors.textSecondary.withOpacity(0.3),
+            color: AppColors.textSecondary.withOpacity(0.3),
           ),
         );
       }

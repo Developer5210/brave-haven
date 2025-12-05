@@ -1,9 +1,11 @@
+// lib/features/ai_module/presentation/widgets/journals_screen/profile_tile.dart
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_decorations.dart';
-import '../../../../../app/themes/ai_module_spacings.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../../../../app/themes/app_colors.dart';
+import '../../../../../app/themes/app_spacings.dart';
+import '../../../../../app/themes/app_text_styles.dart';
 import '../../../../../core/constants/assets.dart';
 import '../../../../../shared/widgets/show_image.dart';
 import '../../../../interest_profiles/domain/entities/interest_profile_entity.dart';
@@ -17,57 +19,50 @@ class ProfileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AiModuleSpacings.md),
+      padding: const EdgeInsets.only(bottom: AppSpacings.md),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AiModuleDecorations.radiusLarge,
+          borderRadius: BorderRadius.circular(100),
           child: Container(
-            padding: const EdgeInsets.all(AiModuleSpacings.lg),
-            decoration: AiModuleDecorations.card,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacings.xxl,
+              vertical: AppSpacings.md,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(100),
+            ),
             child: Row(
               children: [
                 // Avatar
                 MyShowImage(
+                  width: 56.0,
+                  height: 56.0,
                   imagePath: profile.imageLocalPath,
                   imageUrl: profile.imageUrl,
                   imageAsset: MyAssets.interestProfileCircle,
                 ),
-                const SizedBox(width: AiModuleSpacings.md),
+                const SizedBox(width: AppSpacings.lg),
 
-                // Profile info
+                // Profile name
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(profile.name, style: AiModuleTextStyles.h4),
-                      if (profile.gender.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: AiModuleSpacings.xs,
-                          ),
-                          child: Text(
-                            profile.gender,
-                            style: AiModuleTextStyles.caption,
-                          ),
-                        ),
-                    ],
+                  child: Text(
+                    profile.name,
+                    style: AppTextStyles.h4.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
 
                 // Arrow icon
-                Container(
-                  padding: const EdgeInsets.all(AiModuleSpacings.xs),
-                  decoration: BoxDecoration(
-                    color: AiModuleColors.primary.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: AiModuleSpacings.iconSmall,
-                    color: AiModuleColors.primary,
-                  ),
+                Icon(
+                  size: 20,
+                  CupertinoIcons.arrow_right,
+                  color: AppColors.textPrimary,
                 ),
               ],
             ),

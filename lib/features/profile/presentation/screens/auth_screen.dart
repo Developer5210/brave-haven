@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../app/themes/app_styles.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../shared/widgets/auth_bg_widget.dart';

@@ -3,10 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
-import '../../../../app/themes/app_styles.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
 import '../../../../core/native_permission_service.dart';
-import '../../../../shared/widgets/app_bar.dart';
+import '../../../../shared/widgets/app_bar_old.dart';
 import '../../../../shared/widgets/gradient_icon.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../bloc/safety_words_cubit.dart';

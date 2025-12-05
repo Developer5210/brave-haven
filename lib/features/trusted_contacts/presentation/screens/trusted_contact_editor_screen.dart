@@ -1,19 +1,28 @@
 // lib/features/trusted_contacts/presentation/pages/trusted_contact_editor_screen.dart
 
+import 'package:app/shared/widgets/app_buttons.dart';
+import 'package:app/shared/widgets/app_text_fields.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../../app/themes/app_styles.dart';
+import '../../../../app/themes/app_colors.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
-import '../../../../shared/widgets/button.dart';
 import '../../domain/entities/trusted_contact_entity.dart';
 import '../widgets/channel_selector.dart';
 import '../widgets/contact_picker_button.dart';
+import '../widgets/delete_dialog.dart';
 import '../widgets/sharing_toggle_card.dart';
-import '../widgets/text_input_field.dart';
+
+class ContactEditorResult {
+  final TrustedContactEntity? contact;
+  final bool isDeleted;
+
+  ContactEditorResult({this.contact, this.isDeleted = false});
+}
 
 class TrustedContactEditorScreen extends StatefulWidget {
   final TrustedContactEntity? contact;
@@ -66,13 +75,39 @@ class _TrustedContactEditorScreenState
     super.dispose();
   }
 
+  void _handleDelete() async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (context) => ConfirmDeleteDialog(),
+    );
+
+    if (shouldDelete == true && mounted) {
+      Navigator.pop(context, ContactEditorResult(isDeleted: true));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEditMode = widget.contact != null;
 
     return Scaffold(
-      appBar: AppBarWidget(
+      backgroundColor: AppColors.background,
+      appBar: AppBars.simple(
+        context,
+        scrolledUnder: true,
         title: '${isEditMode ? 'Edit' : 'Add'} Trusted Contact',
+        actions: [
+          if (isEditMode)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: AppButtons.icon(
+                isCircle: false,
+                backgroundColor: AppColors.error,
+                icon: CupertinoIcons.delete,
+                onPressed: _handleDelete,
+              ),
+            ),
+        ],
       ),
       body: Column(
         children: [
@@ -84,12 +119,53 @@ class _TrustedContactEditorScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildNameField(),
-                    _buildPhoneField(),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AppTextFields.name(
+                            controller: _nameController,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ContactPickerButton(
+                          onContactPicked: (name, phone) {
+                            setState(() {
+                              _nameController.text = name;
+                              _phoneController.text = phone;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    AppTextFields.phone(controller: _phoneController),
                     const SizedBox(height: 6),
-                    _buildChannelSelector(),
+                    CustomSelectionTiles(
+                      title: 'Alert Channel',
+                      options: [
+                        SelectionTile(
+                          title: 'SMS Only',
+                          subtitle: 'Send alert via text message',
+                          icon: CupertinoIcons.chat_bubble,
+                        ),
+                        SelectionTile(
+                          title: 'Whatsapp Only',
+                          subtitle: 'Send alert via text message',
+                          icon: CupertinoIcons.paperplane,
+                        ),
+                        SelectionTile(
+                          title: 'SMS + Whatsapp',
+                          subtitle: 'Send alert via text message',
+                          icon: CupertinoIcons.chat_bubble_2,
+                        ),
+                      ],
+                      initialSelected: ContactType.values.indexOf(
+                        _selectedChannel,
+                      ),
+                      onChanged: (index) =>
+                          _selectedChannel = ContactType.values[index],
+                    ),
                     const SizedBox(height: 20),
-                    _buildSOSMessageField(),
+                    AppTextFields.sosMessage(controller: _sosMessageController),
                     const SizedBox(height: 20),
                     _buildSharingSection(),
                     const SizedBox(height: 8),
@@ -102,114 +178,6 @@ class _TrustedContactEditorScreenState
           _buildActionButtons(context),
         ],
       ),
-    );
-  }
-
-  // ==================== Form Fields ====================
-
-  Widget _buildNameField() {
-    return Row(
-      children: [
-        Expanded(
-          child: TextInputField(
-            controller: _nameController,
-            label: 'Full Name',
-            icon: Icons.person_rounded,
-            validator: _validateName,
-            maxLength: 50,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'^[a-zA-Z\s]*$')),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        ContactPickerButton(
-          onContactPicked: (name, phone) {
-            setState(() {
-              _nameController.text = name;
-              _phoneController.text = phone;
-            });
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPhoneField() {
-    return TextFormField(
-      controller: _phoneController,
-      keyboardType: TextInputType.phone,
-      validator: _validatePhone,
-      maxLength: 16,
-      inputFormatters: [PhoneNumberFormatter()],
-      decoration: InputDecoration(
-        label: Text('Phone Number'),
-        hintText: '+92xxxxxxxxxx',
-        hintStyle: AppStyles.body2(color: MyAppColors.textLight),
-        prefixIcon: Icon(
-          Icons.phone_rounded,
-          color: MyAppColors.themeGrey,
-          size: 18,
-        ),
-        filled: true,
-        fillColor: const Color(0xFFF9FAFB),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 16,
-          horizontal: 12,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildChannelSelector() {
-    return ChannelSelector(
-      selectedChannel: _selectedChannel,
-      onChannelChanged: (channel) {
-        setState(() => _selectedChannel = channel);
-      },
-    );
-  }
-
-  Widget _buildSOSMessageField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text('SOS Message', style: AppStyles.body()),
-            const SizedBox(width: 4),
-            Text('*', style: AppStyles.body3(color: MyAppColors.red)),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'This message will be sent when you trigger an SOS alert',
-          style: AppStyles.body4(color: MyAppColors.themeGrey),
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: _sosMessageController,
-          validator: _validateSOSMessage,
-          maxLength: 500,
-          maxLines: 4,
-          keyboardType: TextInputType.multiline,
-          decoration: InputDecoration(
-            hintText: 'Enter your emergency message...',
-            hintStyle: AppStyles.body3(color: MyAppColors.textLight),
-            filled: true,
-            fillColor: const Color(0xFFF9FAFB),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
-            ),
-            contentPadding: const EdgeInsets.all(16),
-          ),
-        ),
-      ],
     );
   }
 
@@ -262,84 +230,22 @@ class _TrustedContactEditorScreenState
       child: Row(
         children: [
           Expanded(
-            child: MyButtons.outline(
-              height: 50,
-              title: Strings.cancel,
+            child: AppButtons.custom(
+              text: Strings.cancel,
+              isOutlined: true,
               onPressed: () => Navigator.pop(context),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: MyButtons.basic(
-              height: 50,
-              title: Strings.save,
+            child: AppButtons.custom(
+              text: Strings.save,
               onPressed: _handleSave,
             ),
           ),
         ],
       ),
     );
-  }
-
-  // ==================== Validation ====================
-
-  String? _validateName(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Required';
-    }
-    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value)) {
-      return 'Name must contain only alphabets';
-    }
-    if (value.trim().length < 2) {
-      return 'Name must be at least 2 characters';
-    }
-    return null;
-  }
-
-  String? _validatePhone(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Required';
-    }
-
-    final cleaned = value.replaceAll(' ', '');
-
-    if (!cleaned.startsWith('+')) {
-      return 'Phone must start with +';
-    }
-
-    if (cleaned.split('+').length - 1 > 1) {
-      return 'Phone can have only one +';
-    }
-
-    final digits = cleaned.substring(1);
-    if (!RegExp(r'^\d+$').hasMatch(digits)) {
-      return 'Invalid phone format';
-    }
-
-    if (digits.length < 10) {
-      return 'Phone must be at least 10 digits';
-    }
-    if (digits.length > 15) {
-      return 'Phone must not exceed 15 digits';
-    }
-
-    return null;
-  }
-
-  String? _validateSOSMessage(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'SOS message is required';
-    }
-
-    final trimmed = value.trim();
-    if (trimmed.length < 10) {
-      return 'Message must be at least 10 characters';
-    }
-    if (trimmed.length > 500) {
-      return 'Message must not exceed 500 characters';
-    }
-
-    return null;
   }
 
   // ==================== Actions ====================
@@ -366,7 +272,7 @@ class _TrustedContactEditorScreenState
       lastModifiedAt: DateTime.now(),
     );
 
-    Navigator.pop(context, entity);
+    Navigator.pop(context, ContactEditorResult(contact: entity));
   }
 
   void _showToggleError() {
@@ -393,47 +299,6 @@ class _TrustedContactEditorScreenState
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         duration: const Duration(seconds: 3),
       ),
-    );
-  }
-}
-
-class PhoneNumberFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final text = newValue.text;
-
-    // Allow empty input
-    if (text.isEmpty) return newValue;
-
-    String formattedText = text;
-    int cursorPosition = newValue.selection.end;
-
-    // If text doesn't start with +, add it automatically
-    if (!text.startsWith('+')) {
-      formattedText = '+$text';
-      cursorPosition = cursorPosition + 1; // Adjust cursor for the added +
-    }
-
-    // Validate characters after +
-    if (formattedText.length > 1) {
-      final afterPlus = formattedText.substring(1);
-      // Only allow digits and spaces after +
-      if (!RegExp(r'^[\d\s]*$').hasMatch(afterPlus)) {
-        return oldValue;
-      }
-    }
-
-    // Prevent multiple + signs
-    if (formattedText.split('+').length - 1 > 1) {
-      return oldValue;
-    }
-
-    return TextEditingValue(
-      text: formattedText,
-      selection: TextSelection.collapsed(offset: cursorPosition),
     );
   }
 }

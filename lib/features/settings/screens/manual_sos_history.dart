@@ -1,9 +1,10 @@
 //
 
+import 'package:app/app/themes/app_colors.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/app_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../core/service_locator.dart';
 import '../../ai_module/data/datasources/ai_local_datasource.dart';
 import '../../ai_module/domain/entities/sos_entity.dart';
@@ -68,7 +69,7 @@ class _ManualSosListScreenState extends State<ManualSosListScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Manual SOS Alerts'),
-        backgroundColor: MyAppColors.primary,
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
       body: _buildBody(),

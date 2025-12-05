@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/themes/app_styles.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
-import '../../../../shared/widgets/app_bar.dart';
+import '../../../../shared/widgets/app_bar_old.dart';
 import '../../../../shared/widgets/button.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../bloc/safety_word_recorder_cubit.dart';

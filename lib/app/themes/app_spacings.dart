@@ -1,5 +1,6 @@
-class AiModuleSpacings {
+abstract class AppSpacings {
   // Base spacing unit: 4px
+  static const double xxs = 2.0;
   static const double xs = 4.0;
   static const double sm = 8.0;
   static const double md = 12.0;

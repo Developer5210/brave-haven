@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../../../../app/themes/app_colors.dart';
+import '../../../../../app/themes/app_text_styles.dart';
 
 class AnalyticsOverviewCard extends StatelessWidget {
   final String overview;
@@ -18,7 +18,7 @@ class AnalyticsOverviewCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AiModuleColors.journeyCardBg,
+        color: AppColors.blueCardBg,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -30,7 +30,7 @@ class AnalyticsOverviewCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AiModuleColors.journeyIconBg,
+                  color: AppColors.blueIconBg,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -43,8 +43,8 @@ class AnalyticsOverviewCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Your Journey',
-                  style: AiModuleTextStyles.h3.copyWith(
-                    color: AiModuleColors.cardText,
+                  style: AppTextStyles.h3.copyWith(
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.normal,
                   ),
                 ),
@@ -57,8 +57,8 @@ class AnalyticsOverviewCard extends StatelessWidget {
           // Overview text
           Text(
             overview,
-            style: AiModuleTextStyles.bodyMedium.copyWith(
-              color: AiModuleColors.cardText,
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textPrimary,
               height: 1.6,
             ),
           ),
@@ -70,7 +70,7 @@ class AnalyticsOverviewCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AiModuleColors.journeySubCardBg.withValues(alpha: 0.6),
+                color: AppColors.cardBackground.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -81,13 +81,13 @@ class AnalyticsOverviewCard extends StatelessWidget {
                       Icon(
                         Icons.show_chart_rounded,
                         size: 18,
-                        color: AiModuleColors.primary,
+                        color: AppColors.primary,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         'Emotional Journey',
-                        style: AiModuleTextStyles.labelBold.copyWith(
-                          color: AiModuleColors.primary,
+                        style: AppTextStyles.labelBold.copyWith(
+                          color: AppColors.primary,
                         ),
                       ),
                     ],
@@ -95,8 +95,8 @@ class AnalyticsOverviewCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     emotionalArc,
-                    style: AiModuleTextStyles.bodySmall.copyWith(
-                      color: AiModuleColors.cardText,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textPrimary,
                       height: 1.5,
                     ),
                   ),

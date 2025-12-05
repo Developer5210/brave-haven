@@ -9,14 +9,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../app/app_lifecycle_manager.dart';
-import '../../../../app/themes/app_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/strings.dart';
-import '../../../../shared/widgets/app_bar.dart';
+import '../../../../shared/widgets/app_bar_old.dart';
 import '../../../../shared/widgets/app_drop_down.dart';
+import '../../../../shared/widgets/app_text_fields.dart';
 import '../../../../shared/widgets/pick_image.dart';
 import '../../../../shared/widgets/spaces.dart';
-import '../../../trusted_contacts/presentation/screens/trusted_contact_editor_screen.dart';
 import '../../data/models/interest_profile_model.dart';
 import '../../data/models/social_link_model.dart';
 import '../../domain/entities/interest_profile_entity.dart';

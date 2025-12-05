@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_spacings.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../../../../app/themes/app_colors.dart';
+import '../../../../../app/themes/app_spacings.dart';
+import '../../../../../app/themes/app_text_styles.dart';
 
 class VoicePlayerWidget extends StatefulWidget {
   final String audioPath;
@@ -15,12 +15,17 @@ class VoicePlayerWidget extends StatefulWidget {
   State<VoicePlayerWidget> createState() => _VoicePlayerWidgetState();
 }
 
-class _VoicePlayerWidgetState extends State<VoicePlayerWidget> {
+class _VoicePlayerWidgetState extends State<VoicePlayerWidget>
+    with AutomaticKeepAliveClientMixin {
   final AudioPlayer _player = AudioPlayer();
   bool _isPlaying = false;
   Duration _duration = Duration.zero;
   Duration _position = Duration.zero;
   bool _isLoading = true;
+  bool _hasError = false;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -66,7 +71,10 @@ class _VoicePlayerWidgetState extends State<VoicePlayerWidget> {
     } catch (e) {
       print('Error loading audio: $e');
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          _isLoading = false;
+          _hasError = true;
+        });
       }
     }
   }
@@ -86,8 +94,30 @@ class _VoicePlayerWidgetState extends State<VoicePlayerWidget> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context); // Required for AutomaticKeepAliveClientMixin
+
+    if (_hasError) {
+      return Container(
+        padding: const EdgeInsets.all(AppSpacings.md),
+        decoration: BoxDecoration(
+          color: AppColors.errorLight,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline, color: AppColors.error, size: 20),
+            const SizedBox(width: AppSpacings.sm),
+            Text(
+              'Audio unavailable',
+              style: AppTextStyles.caption.copyWith(color: AppColors.error),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
-      padding: const EdgeInsets.all(AiModuleSpacings.md),
+      padding: const EdgeInsets.all(AppSpacings.md),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.6),
         borderRadius: BorderRadius.circular(12),
@@ -97,11 +127,11 @@ class _VoicePlayerWidgetState extends State<VoicePlayerWidget> {
           // Play/Pause button
           Container(
             decoration: BoxDecoration(
-              color: AiModuleColors.primary,
+              color: AppColors.primary,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AiModuleColors.primary.withOpacity(0.3),
+                  color: AppColors.primary.withOpacity(0.3),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -117,11 +147,11 @@ class _VoicePlayerWidgetState extends State<VoicePlayerWidget> {
                     : Icons.play_arrow_rounded,
               ),
               color: Colors.white,
-              iconSize: AiModuleSpacings.iconLarge,
+              iconSize: AppSpacings.iconLarge,
             ),
           ),
 
-          const SizedBox(width: AiModuleSpacings.md),
+          const SizedBox(width: AppSpacings.md),
 
           // Slider and duration
           Expanded(
@@ -130,10 +160,10 @@ class _VoicePlayerWidgetState extends State<VoicePlayerWidget> {
               children: [
                 SliderTheme(
                   data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: AiModuleColors.primary,
-                    inactiveTrackColor: AiModuleColors.borderLight,
-                    thumbColor: AiModuleColors.primary,
-                    overlayColor: AiModuleColors.primary.withOpacity(0.2),
+                    activeTrackColor: AppColors.primary,
+                    inactiveTrackColor: AppColors.borderLight,
+                    thumbColor: AppColors.primary,
+                    overlayColor: AppColors.primary.withOpacity(0.2),
                     trackHeight: 3.0,
                     thumbShape: const RoundSliderThumbShape(
                       enabledThumbRadius: 6.0,
@@ -149,21 +179,21 @@ class _VoicePlayerWidgetState extends State<VoicePlayerWidget> {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AiModuleSpacings.sm,
+                    horizontal: AppSpacings.sm,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         _formatDuration(_position),
-                        style: AiModuleTextStyles.caption.copyWith(
-                          color: AiModuleColors.primary,
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.primary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         _formatDuration(_duration),
-                        style: AiModuleTextStyles.caption,
+                        style: AppTextStyles.caption,
                       ),
                     ],
                   ),

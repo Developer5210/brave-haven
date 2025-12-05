@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/app_styles.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../shared/widgets/card_widget.dart';
 
 class CategorySelector extends StatelessWidget {

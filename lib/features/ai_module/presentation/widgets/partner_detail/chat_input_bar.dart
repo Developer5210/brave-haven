@@ -1,9 +1,11 @@
+import 'package:app/shared/widgets/app_buttons.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_decorations.dart';
-import '../../../../../app/themes/ai_module_spacings.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../../../../app/themes/app_colors.dart' show AppColors;
+import '../../../../../app/themes/app_decorations.dart';
+import '../../../../../app/themes/app_spacings.dart';
+import '../../../../../app/themes/app_text_styles.dart';
 
 class ChatInputBar extends StatelessWidget {
   final TextEditingController controller;
@@ -23,8 +25,8 @@ class ChatInputBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AiModuleSpacings.lg,
-        vertical: AiModuleSpacings.md,
+        horizontal: AppSpacings.lg,
+        vertical: AppSpacings.md,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -41,22 +43,29 @@ class ChatInputBar extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             // Voice button
-            Container(
-              margin: const EdgeInsets.only(bottom: 4),
-              decoration: BoxDecoration(
-                color: AiModuleColors.primaryLight.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                onPressed: isLoading ? null : onVoicePressed,
-                icon: const Icon(Icons.mic),
-                color: AiModuleColors.primary,
-                iconSize: AiModuleSpacings.iconLarge,
-                tooltip: 'Voice message',
-              ),
+            AppButtons.icon(
+              icon: CupertinoIcons.mic,
+              isLoading: isLoading,
+              onPressed: onVoicePressed,
+              backgroundColor: AppColors.purpleIconBgLight,
+              iconColor: AppColors.primary,
             ),
 
-            const SizedBox(width: AiModuleSpacings.md),
+            // Container(
+            //   margin: const EdgeInsets.only(bottom: 4),
+            //   decoration: BoxDecoration(
+            //     color: AppColors.primaryLight.withValues(alpha: 0.15),
+            //     shape: BoxShape.circle,
+            //   ),
+            //   child: IconButton(
+            //     onPressed: isLoading ? null : ,
+            //     icon: const Icon(Icons.mic),
+            //     color: AppColors.primary,
+            //     iconSize: AppSpacings.iconLarge,
+            //     tooltip: 'Voice message',
+            //   ),
+            // ),
+            const SizedBox(width: AppSpacings.md),
 
             // Text field
             Expanded(
@@ -65,9 +74,10 @@ class ChatInputBar extends StatelessWidget {
                 enabled: !isLoading,
                 maxLines: null,
                 textCapitalization: TextCapitalization.sentences,
-                style: AiModuleTextStyles.bodyMedium,
-                decoration: AiModuleDecorations.inputDecoration(
+                style: AppTextStyles.bodyMedium,
+                decoration: AppDecorations.inputDecoration(
                   hintText: 'Write your message',
+                  fillColor: AppColors.overlay,
                 ),
                 onSubmitted: isLoading
                     ? null
@@ -79,48 +89,18 @@ class ChatInputBar extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(width: AiModuleSpacings.md),
+            const SizedBox(width: AppSpacings.md),
 
             // Send button
-            Container(
-              margin: const EdgeInsets.only(bottom: 4),
-              decoration: BoxDecoration(
-                gradient: isLoading ? null : AiModuleColors.primaryGradient,
-                color: isLoading ? AiModuleColors.borderLight : null,
-                shape: BoxShape.circle,
-                boxShadow: isLoading
-                    ? null
-                    : [
-                        BoxShadow(
-                          color: AiModuleColors.primary.withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-              ),
-              child: IconButton(
-                onPressed: isLoading
-                    ? null
-                    : () {
-                        final text = controller.text.trim();
-                        if (text.isNotEmpty) {
-                          onSend(text);
-                        }
-                      },
-                icon: isLoading
-                    ? SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AiModuleColors.textTertiary,
-                        ),
-                      )
-                    : const Icon(Icons.send_rounded),
-                color: Colors.white,
-                iconSize: AiModuleSpacings.iconMedium,
-                tooltip: 'Send message',
-              ),
+            AppButtons.icon(
+              icon: CupertinoIcons.paperplane,
+              isLoading: isLoading,
+              onPressed: () {
+                final text = controller.text.trim();
+                if (text.isNotEmpty) {
+                  onSend(text);
+                }
+              },
             ),
           ],
         ),

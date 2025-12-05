@@ -1,7 +1,7 @@
 // lib/shared/widgets/app_dropdown_button.dart
 import 'package:flutter/material.dart';
 
-import '../../app/themes/app_styles.dart';
+import '../../app/themes/text_styles.dart';
 import '../../app/themes/colors.dart';
 import 'spaces.dart';
 

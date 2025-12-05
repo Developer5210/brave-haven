@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/themes/ai_module_spacings.dart';
+import '../../../../../app/themes/app_spacings.dart';
 import '../../../domain/entities/ai_message_entity.dart';
 import 'ai_response_card.dart';
 import 'user_message_bubble.dart';
@@ -26,36 +26,83 @@ class MessageListWidget extends StatelessWidget {
     return ListView.builder(
       controller: scrollController,
       reverse: true,
-      padding: const EdgeInsets.all(AiModuleSpacings.lg),
+      padding: const EdgeInsets.all(AppSpacings.lg),
       itemCount: reversedMessages.length,
+      // Performance optimizations
+      cacheExtent: 1000,
+      // Cache more items for smoother scrolling
+      addAutomaticKeepAlives: true,
+      // Keep alive for better performance
+      addRepaintBoundaries: true,
+      // Isolate repaints
       itemBuilder: (context, index) {
         final message = reversedMessages[index];
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (index == 0) const SizedBox(height: AiModuleSpacings.xxl),
-
-            // User's message
-            UserMessageBubble(
-              message: message,
-              onRetry: () => onRetry(message),
-              onDelete: () => onDelete(message.messageId),
-            ),
-
-            const SizedBox(height: AiModuleSpacings.md),
-
-            // AI's response
-            if (message.hasAnalysis && message.status == MessageStatus.sent)
-              AiResponseCard(
-                analysis: message.aiResponse!,
-                concernLevel: message.aiResponse!.concernLevel,
-              ),
-
-            const SizedBox(height: AiModuleSpacings.xxl),
-          ],
+        return _MessageItem(
+          key: ValueKey(message.messageId),
+          message: message,
+          isFirst: index == 0,
+          onRetry: () => onRetry(message),
+          onDelete: () => onDelete(message.messageId),
         );
       },
+    );
+  }
+}
+
+// Separate widget for each message item for better performance
+class _MessageItem extends StatefulWidget {
+  final AiMessageEntity message;
+  final bool isFirst;
+  final VoidCallback onRetry;
+  final VoidCallback onDelete;
+
+  const _MessageItem({
+    Key? key,
+    required this.message,
+    required this.isFirst,
+    required this.onRetry,
+    required this.onDelete,
+  }) : super(key: key);
+
+  @override
+  State<_MessageItem> createState() => _MessageItemState();
+}
+
+class _MessageItemState extends State<_MessageItem>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Add spacing at the top of the first message
+        if (widget.isFirst) const SizedBox(height: AppSpacings.xxl),
+
+        // User's message bubble
+        UserMessageBubble(
+          message: widget.message,
+          onRetry: widget.onRetry,
+          onDelete: widget.onDelete,
+        ),
+
+        const SizedBox(height: AppSpacings.md),
+
+        // AI's response card (if available and sent successfully)
+        if (widget.message.hasAnalysis &&
+            widget.message.status == MessageStatus.sent)
+          AiResponseCard(
+            analysis: widget.message.aiResponse!,
+            concernLevel: widget.message.aiResponse!.concernLevel,
+          ),
+
+        const SizedBox(height: AppSpacings.xxl),
+      ],
     );
   }
 }

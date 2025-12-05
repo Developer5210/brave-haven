@@ -1,8 +1,9 @@
 import 'package:app/features/interest_profiles/domain/entities/interest_profile_entity.dart';
+import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/app_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/assets.dart';
 import '../../../../shared/widgets/show_image.dart';
 import '../../../../shared/widgets/spaces.dart';
@@ -151,28 +152,7 @@ class ServiceReadyContent extends StatelessWidget {
         SpaceH20(),
 
         // Start Service Button
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: onStart,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: MyAppColors.primary,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              elevation: 0,
-            ),
-            child: Text(
-              'Start Service',
-              style: AppStyles.body2(
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
+        AppButtons.custom(text: 'Start Service', onPressed: onStart),
       ],
     );
   }

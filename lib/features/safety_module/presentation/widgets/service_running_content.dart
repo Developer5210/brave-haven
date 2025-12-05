@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/app_styles.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
 
 class ServiceRunningContent extends StatelessWidget {
@@ -139,7 +139,7 @@ class ServiceRunningContent extends StatelessWidget {
             ],
           ),
         ),
-        
+
         const SizedBox(height: 12),
 
         // Stop Button at bottom

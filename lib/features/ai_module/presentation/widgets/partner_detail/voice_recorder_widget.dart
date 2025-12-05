@@ -5,9 +5,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_spacings.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../../../../app/themes/app_colors.dart';
+import '../../../../../app/themes/app_spacings.dart';
+import '../../../../../app/themes/app_text_styles.dart';
 
 class VoiceRecorderWidget extends StatefulWidget {
   final Function(String audioPath, List<double> waveForms) onRecordingComplete;
@@ -79,11 +79,9 @@ class _VoiceRecorderWidgetState extends State<VoiceRecorderWidget>
             SnackBar(
               content: Text(
                 'Microphone permission denied',
-                style: AiModuleTextStyles.bodySmall.copyWith(
-                  color: Colors.white,
-                ),
+                style: AppTextStyles.bodySmall.copyWith(color: Colors.white),
               ),
-              backgroundColor: AiModuleColors.error,
+              backgroundColor: AppColors.error,
             ),
           );
         }
@@ -95,9 +93,9 @@ class _VoiceRecorderWidgetState extends State<VoiceRecorderWidget>
           SnackBar(
             content: Text(
               'Recording failed: $e',
-              style: AiModuleTextStyles.bodySmall.copyWith(color: Colors.white),
+              style: AppTextStyles.bodySmall.copyWith(color: Colors.white),
             ),
-            backgroundColor: AiModuleColors.error,
+            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -119,11 +117,11 @@ class _VoiceRecorderWidgetState extends State<VoiceRecorderWidget>
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AiModuleSpacings.lg,
-        vertical: AiModuleSpacings.lg,
+        horizontal: AppSpacings.lg,
+        vertical: AppSpacings.lg,
       ),
       decoration: BoxDecoration(
-        color: AiModuleColors.recordingBg,
+        color: AppColors.recordingBg,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.08),
@@ -147,12 +145,12 @@ class _VoiceRecorderWidgetState extends State<VoiceRecorderWidget>
                   widget.onCancel();
                 },
                 icon: const Icon(Icons.close_rounded),
-                color: AiModuleColors.error,
-                iconSize: AiModuleSpacings.iconLarge,
+                color: AppColors.error,
+                iconSize: AppSpacings.iconLarge,
               ),
             ),
 
-            const SizedBox(width: AiModuleSpacings.lg),
+            const SizedBox(width: AppSpacings.lg),
 
             // Recording animation
             AnimatedBuilder(
@@ -162,11 +160,11 @@ class _VoiceRecorderWidgetState extends State<VoiceRecorderWidget>
                   width: 12,
                   height: 12,
                   decoration: BoxDecoration(
-                    color: AiModuleColors.recordingDot,
+                    color: AppColors.recordingDot,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AiModuleColors.recordingDot.withOpacity(
+                        color: AppColors.recordingDot.withOpacity(
                           0.5 + (_animationController.value * 0.5),
                         ),
                         blurRadius: 8 + (_animationController.value * 4),
@@ -178,7 +176,7 @@ class _VoiceRecorderWidgetState extends State<VoiceRecorderWidget>
               },
             ),
 
-            const SizedBox(width: AiModuleSpacings.md),
+            const SizedBox(width: AppSpacings.md),
 
             // Duration
             Expanded(
@@ -188,16 +186,14 @@ class _VoiceRecorderWidgetState extends State<VoiceRecorderWidget>
                 children: [
                   Text(
                     'Recording...',
-                    style: AiModuleTextStyles.caption.copyWith(
-                      color: AiModuleColors.error,
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.error,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     _formatDuration(_duration),
-                    style: AiModuleTextStyles.h3.copyWith(
-                      color: AiModuleColors.error,
-                    ),
+                    style: AppTextStyles.h3.copyWith(color: AppColors.error),
                   ),
                 ],
               ),
@@ -206,11 +202,11 @@ class _VoiceRecorderWidgetState extends State<VoiceRecorderWidget>
             // Stop/Send button
             Container(
               decoration: BoxDecoration(
-                gradient: AiModuleColors.primaryGradient,
+                gradient: AppColors.primaryGradient,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: AiModuleColors.primary.withOpacity(0.4),
+                    color: AppColors.primary.withOpacity(0.4),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -220,7 +216,7 @@ class _VoiceRecorderWidgetState extends State<VoiceRecorderWidget>
                 onPressed: _stopRecording,
                 icon: const Icon(Icons.send_rounded),
                 color: Colors.white,
-                iconSize: AiModuleSpacings.iconLarge,
+                iconSize: AppSpacings.iconLarge,
               ),
             ),
           ],

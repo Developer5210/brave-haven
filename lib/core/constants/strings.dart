@@ -37,6 +37,7 @@ class Strings {
   static const String allowSharingTag = 'Allow to sharing your information';
 
   //Partners Profile
+  static const String partners = 'Partners';
   static const String partnersProfile = 'Partners Profile';
   static const String partnerProfileDetails = 'Partner Profile Details';
 

@@ -5,17 +5,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
-import '../../../../app/themes/colors.dart';
-import '../../../../core/constants/strings.dart';
+import '../../../../app/themes/app_colors.dart';
+import '../../../../app/themes/app_spacings.dart';
+import '../../../../app/themes/app_text_styles.dart';
 import '../../../../core/service_locator.dart';
-import '../../../../shared/widgets/button.dart';
+import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../../shared/widgets/app_error_state.dart';
+import '../../../../shared/widgets/app_loading.dart';
+import '../../../../shared/widgets/app_snackbar.dart';
 import '../../domain/entities/trusted_contact_entity.dart';
 import '../cubit/trusted_contacts_cubit.dart';
 import '../cubit/trusted_contacts_state.dart';
-import '../widgets/confirm_delete_dialog.dart';
-import '../widgets/contact_card.dart';
-import '../widgets/empty_contacts_view.dart';
-import '../widgets/error_view.dart';
+import '../widgets/trusted_contact_card.dart';
+import 'trusted_contact_editor_screen.dart';
 
 class TrustedContactsListPage extends StatelessWidget {
   const TrustedContactsListPage({super.key});
@@ -37,60 +39,157 @@ class _TrustedContactsView extends StatelessWidget {
     return Column(
       children: [
         Expanded(
-          child: BlocConsumer<TrustedContactsCubit, TrustedContactsState>(
-            listener: (context, state) {
-              if (state is TrustedContactsError) {
-                _showErrorSnackbar(context, state.message);
-              }
-            },
-            builder: (context, state) {
-              if (state is TrustedContactsLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
-              if (state is TrustedContactsError) {
-                return ErrorView(
-                  message: state.message,
-                  onRetry: () => context.read<TrustedContactsCubit>().refresh(),
-                );
-              }
-
-              if (state is TrustedContactsLoaded) {
-                if (state.contacts.isEmpty) {
-                  return EmptyContactsView(
-                    onAddContact: () => _navigateToEditor(context),
+          child: Container(
+            decoration: BoxDecoration(
+              // color: AppColors.background,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(32),
+                topRight: Radius.circular(32),
+              ),
+            ),
+            child: BlocConsumer<TrustedContactsCubit, TrustedContactsState>(
+              listener: (context, state) {
+                if (state is TrustedContactsError) {
+                  AppSnackbar.error(context, state.message);
+                }
+              },
+              builder: (context, state) {
+                if (state is TrustedContactsLoading) {
+                  return const AppLoadingState(
+                    message: 'Loading trusted contacts...',
                   );
                 }
 
-                return RefreshIndicator(
-                  onRefresh: () =>
-                      context.read<TrustedContactsCubit>().refresh(),
-                  child: ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                    itemCount: state.contacts.length,
-                    itemBuilder: (context, index) {
-                      final contact = state.contacts[index];
-                      return ContactCard(
-                        contact: contact,
-                        onEdit: () =>
-                            _navigateToEditor(context, contact: contact),
-                        onDelete: () =>
-                            _confirmDelete(context, contact.contactId),
-                      );
-                    },
-                  ),
-                );
-              }
+                if (state is TrustedContactsError) {
+                  return AppErrorState(
+                    title: 'Unable to Load Contacts',
+                    message: state.message,
+                    onRetry: () =>
+                        context.read<TrustedContactsCubit>().refresh(),
+                  );
+                }
 
-              return EmptyContactsView(
-                onAddContact: () => _navigateToEditor(context),
-              );
-            },
+                if (state is TrustedContactsLoaded) {
+                  if (state.contacts.isEmpty) {
+                    return _buildEmptyState(context);
+                  }
+
+                  return _buildContactsList(context, state.contacts);
+                }
+
+                return _buildEmptyState(context);
+              },
+            ),
           ),
         ),
-        _AddContactButton(onPressed: () => _navigateToEditor(context)),
+        _buildAddButton(context),
       ],
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return AppEmptyState(
+      icon: Icons.verified_user_outlined,
+      title: 'No Trusted Contacts',
+      message: 'Add someone you trust to receive your emergency alerts.',
+      infoBox: AppInfoBox(
+        icon: Icons.info_outline,
+        title: 'Why add trusted contacts?',
+        message:
+            'They will receive your SOS alerts with your location and profile information in emergencies.',
+        backgroundColor: AppColors.infoLight,
+        iconColor: AppColors.info,
+      ),
+    );
+  }
+
+  Widget _buildContactsList(
+    BuildContext context,
+    List<TrustedContactEntity> contacts,
+  ) {
+    return Column(
+      children: [
+        // Header text
+        Padding(
+          padding: const EdgeInsets.all(AppSpacings.xl),
+          child: Text(
+            'Select up to 3 people who can receive your alerts.',
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textSecondary,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
+
+        // Contacts list
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => context.read<TrustedContactsCubit>().refresh(),
+            color: AppColors.primary,
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacings.xl,
+                vertical: AppSpacings.sm,
+              ),
+              itemCount: contacts.length,
+              itemBuilder: (context, index) {
+                final contact = contacts[index];
+                return TrustedContactCard(
+                  contact: contact,
+                  onTap: () => _navigateToEditor(context, contact: contact),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAddButton(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacings.xl),
+      decoration: BoxDecoration(
+        // color: AppColors.background,
+        // boxShadow: [
+        //   BoxShadow(
+        //     color: Colors.black.withOpacity(0.05),
+        //     blurRadius: 10,
+        //     offset: const Offset(0, -2),
+        //   ),
+        // ],
+      ),
+      child: SafeArea(
+        child: SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: ElevatedButton(
+            onPressed: () => _navigateToEditor(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.add, size: 24),
+                const SizedBox(width: 8),
+                Text(
+                  'Add Contact',
+                  style: AppTextStyles.button.copyWith(
+                    color: Colors.white,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -98,51 +197,23 @@ class _TrustedContactsView extends StatelessWidget {
     BuildContext context, {
     TrustedContactEntity? contact,
   }) async {
-    final result = await context.pushNamed<TrustedContactEntity?>(
+    final result = await context.pushNamed<ContactEditorResult?>(
       MyRouteNames.trustedEditorScreen,
       extra: {'contact': contact},
     );
 
-    // If a contact entity was returned, it means save was successful
     if (result != null && context.mounted) {
-      contact == null
-          ? context.read<TrustedContactsCubit>().saveContact(result)
-          : context.read<TrustedContactsCubit>().updateContact(result);
+      if (result.isDeleted && contact != null) {
+        // Handle deletion
+        context.read<TrustedContactsCubit>().deleteContact(contact.contactId);
+      } else if (result.contact != null) {
+        // Handle save/update
+        contact == null
+            ? context.read<TrustedContactsCubit>().saveContact(result.contact!)
+            : context.read<TrustedContactsCubit>().updateContact(
+                result.contact!,
+              );
+      }
     }
-  }
-
-  Future<void> _confirmDelete(BuildContext context, String contactId) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => const ConfirmDeleteDialog(),
-    );
-
-    if (confirmed == true && context.mounted) {
-      context.read<TrustedContactsCubit>().deleteContact(contactId);
-    }
-  }
-
-  void _showErrorSnackbar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: MyAppColors.red,
-      ),
-    );
-  }
-}
-
-class _AddContactButton extends StatelessWidget {
-  final VoidCallback onPressed;
-
-  const _AddContactButton({required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      child: MyButtons.basic(onPressed: onPressed, title: Strings.addTrusted),
-    );
   }
 }

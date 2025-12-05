@@ -1,109 +1,162 @@
-// lib/features/trusted_contacts/presentation/widgets/channel_selector.dart
-
+import 'package:app/app/themes/app_colors.dart';
+import 'package:app/app/themes/app_spacings.dart';
+import 'package:app/app/themes/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/app_styles.dart';
-import '../../../../app/themes/colors.dart';
-import '../../../../core/constants/assets.dart';
-import '../../../../shared/widgets/card_widget.dart';
-import '../../../../shared/widgets/spaces.dart';
-import '../../domain/entities/trusted_contact_entity.dart';
+class SelectionTile {
+  final String title;
+  final String subtitle;
+  final IconData icon;
 
-class ChannelSelector extends StatelessWidget {
-  final ContactType selectedChannel;
-  final ValueChanged<ContactType> onChannelChanged;
-
-  const ChannelSelector({
-    super.key,
-    required this.selectedChannel,
-    required this.onChannelChanged,
+  SelectionTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
   });
+}
+
+class CustomSelectionTiles extends StatefulWidget {
+  final String title;
+  final List<SelectionTile> options;
+  final ValueChanged<int> onChanged;
+  final int initialSelected;
+
+  const CustomSelectionTiles({
+    Key? key,
+    required this.title,
+    required this.options,
+    required this.onChanged,
+    this.initialSelected = 0,
+  }) : super(key: key);
+
+  @override
+  State<CustomSelectionTiles> createState() => _CustomSelectionTilesState();
+}
+
+class _CustomSelectionTilesState extends State<CustomSelectionTiles> {
+  late int _selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialSelected;
+  }
+
+  void _handleSelection(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+    widget.onChanged(index);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final selectedColor = AppColors.purpleIconBg;
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Channel', style: AppStyles.body()),
-        SpaceH4(),
-        CardWidget(
-          padding: 10,
-          child: Wrap(
-            spacing: 8,
+        Padding(
+          padding: const EdgeInsets.only(left: 5),
+          child: Row(
             children: [
-              _ChannelChip(
-                type: ContactType.sms,
-                label: 'SMS',
-                icon: MyAssets.message,
-                isSelected: selectedChannel == ContactType.sms,
-                onTap: () => onChannelChanged(ContactType.sms),
-              ),
-              _ChannelChip(
-                type: ContactType.whatsapp,
-                label: 'WhatsApp',
-                icon: MyAssets.whatsApp,
-                isSelected: selectedChannel == ContactType.whatsapp,
-                onTap: () => onChannelChanged(ContactType.whatsapp),
-              ),
-              _ChannelChip(
-                type: ContactType.both,
-                label: 'Both',
-                icon: MyAssets.both,
-                isSelected: selectedChannel == ContactType.both,
-                onTap: () => onChannelChanged(ContactType.both),
+              Text(widget.title, style: AppTextStyles.label),
+              SizedBox(width: AppSpacings.xxs),
+              Text(
+                '*',
+                style: AppTextStyles.label.copyWith(color: AppColors.error),
               ),
             ],
           ),
         ),
+        const SizedBox(height: 4),
+        ...List.generate(widget.options.length, (index) {
+          final option = widget.options[index];
+          final isSelected = _selectedIndex == index;
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: InkWell(
+              onTap: () => _handleSelection(index),
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(
+                    color: isSelected ? selectedColor : Colors.grey.shade300,
+                    width: 2,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    // Icon Container
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? selectedColor
+                            : selectedColor.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        option.icon,
+                        color: isSelected ? Colors.white : selectedColor,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    // Text Content
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            option.title,
+                            style: AppTextStyles.h4.copyWith(
+                              fontWeight: FontWeight.normal,
+                            ),
+                          ),
+                          SizedBox(height: AppSpacings.xxs),
+                          Text(option.subtitle, style: AppTextStyles.caption),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Radio Button
+                    Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isSelected
+                              ? selectedColor
+                              : Colors.grey.shade400,
+                          width: 2,
+                        ),
+                      ),
+                      child: isSelected
+                          ? Center(
+                              child: Container(
+                                width: 12,
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: selectedColor,
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
       ],
-    );
-  }
-}
-
-class _ChannelChip extends StatelessWidget {
-  final ContactType type;
-  final String label;
-  final String icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _ChannelChip({
-    required this.type,
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ChoiceChip(
-      selected: isSelected,
-      onSelected: (_) => onTap(),
-      label: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Image.asset(
-            icon,
-            color: isSelected ? MyAppColors.white : MyAppColors.themeBlack,
-          ),
-          SpaceW4(),
-          Text(label),
-          SpaceW4(),
-          Image.asset(MyAssets.check, color: MyAppColors.white),
-        ],
-      ),
-      selectedColor: MyAppColors.green,
-      labelStyle: AppStyles.body3(
-        color: isSelected ? MyAppColors.white : MyAppColors.themeBlack,
-      ),
-      disabledColor: MyAppColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadiusGeometry.circular(10),
-      ),
-      showCheckmark: false,
-      backgroundColor: MyAppColors.white,
-      side: const BorderSide(color: MyAppColors.themeBorder),
     );
   }
 }

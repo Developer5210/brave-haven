@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_spacings.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../../../../app/themes/app_colors.dart';
+import '../../../../../app/themes/app_spacings.dart';
+import '../../../../../app/themes/app_text_styles.dart';
 
 class AnalyticsFlagsCard extends StatelessWidget {
   final String concerningMoments;
@@ -30,7 +30,7 @@ class AnalyticsFlagsCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AiModuleColors.positiveMomentsCardBg,
+              color: AppColors.greenCardBg,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -42,7 +42,7 @@ class AnalyticsFlagsCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AiModuleColors.positiveMomentsIconBg,
+                        color: AppColors.greenIconBg,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -55,8 +55,8 @@ class AnalyticsFlagsCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'Positive Moments',
-                        style: AiModuleTextStyles.h3.copyWith(
-                          color: AiModuleColors.cardText,
+                        style: AppTextStyles.h3.copyWith(
+                          color: AppColors.textPrimary,
                           fontWeight: FontWeight.normal,
                         ),
                       ),
@@ -68,8 +68,8 @@ class AnalyticsFlagsCard extends StatelessWidget {
 
                 Text(
                   positiveMoments,
-                  style: AiModuleTextStyles.bodyMedium.copyWith(
-                    color: AiModuleColors.cardText,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: AppColors.textPrimary,
                     height: 1.6,
                   ),
                 ),
@@ -78,14 +78,14 @@ class AnalyticsFlagsCard extends StatelessWidget {
           ),
 
         if (hasConcerning && hasPositive)
-          const SizedBox(height: AiModuleSpacings.lg),
+          const SizedBox(height: AppSpacings.lg),
 
         // Concerning moments
         if (hasConcerning)
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AiModuleColors.errorLight,
+              color: AppColors.errorLight,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -97,11 +97,11 @@ class AnalyticsFlagsCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AiModuleColors.error,
+                        color: AppColors.error,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        Icons.flag_rounded,
+                        Icons.flag_outlined,
                         color: Colors.white,
                         size: 24,
                       ),
@@ -110,9 +110,9 @@ class AnalyticsFlagsCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'Concerning Moments',
-                        style: AiModuleTextStyles.h3.copyWith(
-                          color: AiModuleColors.error,
-                          fontWeight: FontWeight.bold,
+                        style: AppTextStyles.h3.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.normal,
                         ),
                       ),
                     ),
@@ -123,8 +123,8 @@ class AnalyticsFlagsCard extends StatelessWidget {
 
                 Text(
                   concerningMoments,
-                  style: AiModuleTextStyles.bodyMedium.copyWith(
-                    color: AiModuleColors.error,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: AppColors.textPrimary,
                     height: 1.6,
                   ),
                 ),

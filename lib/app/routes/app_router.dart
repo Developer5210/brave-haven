@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/service_locator.dart';
-import '../../features/ai_module/presentation/bloc/ai_chat_cubit.dart';
 import '../../features/ai_module/presentation/bloc/analytics_cubit.dart';
 import '../../features/ai_module/presentation/screens/analytics_screen.dart';
 import '../../features/ai_module/presentation/screens/journals_screen.dart';
@@ -326,24 +325,32 @@ abstract class AppRouter {
       // ============================================================
       // AI Chat & Analysis
       // ============================================================
+      // SIMPLE ROUTE WITHOUT ANIMATION - Replace your existing route with this
       GoRoute(
         name: MyRouteNames.aiChat,
         path: MyRouteNames.aiChat,
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>? ?? {};
           final ipID = extra['interestProfileId'] as String;
-          print(ipID);
           final profileName = extra['profileName'] as String;
-          final redFlags = extra['redFlags'] as List<String>;
-          final greenFlags = extra['greenFlags'] as List<String>;
-          return BlocProvider<AiChatCubit>(
-            create: (context) => sl<AiChatCubit>(),
-            child: ProfileHubScreen(
-              interestProfileId: ipID,
-              profileName: profileName,
-              greenFlags: redFlags,
-              redFlags: greenFlags,
-            ),
+
+          // Fix type casting for List<String>
+          final redFlags =
+              (extra['redFlags'] as List<dynamic>?)
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              <String>[];
+          final greenFlags =
+              (extra['greenFlags'] as List<dynamic>?)
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              <String>[];
+
+          return ProfileHubScreen(
+            interestProfileId: ipID,
+            profileName: profileName,
+            redFlags: redFlags,
+            greenFlags: greenFlags,
           );
         },
       ),
@@ -355,8 +362,18 @@ abstract class AppRouter {
           final extra = state.extra as Map<String, dynamic>? ?? {};
           final ipID = extra['interestProfileId'] as String;
           final profileName = extra['profileName'] as String;
-          final redFlags = extra['redFlags'] as List<String>;
-          final greenFlags = extra['greenFlags'] as List<String>;
+
+          // Fix type casting for List<String>
+          final redFlags =
+              (extra['redFlags'] as List<dynamic>?)
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              <String>[];
+          final greenFlags =
+              (extra['greenFlags'] as List<dynamic>?)
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              <String>[];
           return BlocProvider<AiAnalyticsCubit>(
             create: (context) => sl<AiAnalyticsCubit>(),
             child: AiAnalyticsScreen(

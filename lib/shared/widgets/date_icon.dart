@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/app_styles.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
 import '../../../../core/utils/date_format_util.dart';
 import '../../../../shared/widgets/spaces.dart';

@@ -5,12 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
-import '../../../../app/themes/app_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/service_locator.dart';
-import '../../../../shared/widgets/button.dart';
-import '../../../../shared/widgets/confirm_dialog.dart';
+import '../../../../shared/widgets/app_buttons.dart';
+import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../../domain/entities/interest_profile_entity.dart';
 import '../bloc/interest_profile_cubit.dart';
@@ -84,10 +84,11 @@ class _InterestProfilesContent extends StatelessWidget {
           ),
         ),
         SpaceH20(),
+
         Padding(
           padding: const EdgeInsets.only(left: 20.0, right: 20, bottom: 20),
-          child: MyButtons.basic(
-            title: Strings.addPartnerProfile,
+          child: AppButtons.custom(
+            text: Strings.addPartnerProfile,
             onPressed: () => _openAddEdit(context),
           ),
         ),
@@ -181,11 +182,12 @@ class _InterestProfilesContent extends StatelessWidget {
   Future<void> _confirmDelete(BuildContext context, String profileId) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => const ConfirmDialog(
+      builder: (_) => ConfirmDialog(
         title: 'Delete Interest Profile',
         message: 'Do you want to delete this Interest Profile?',
         confirmText: 'Delete',
         confirmColor: Colors.red,
+        onConfirm: () {},
       ),
     );
 

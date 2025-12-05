@@ -1,11 +1,13 @@
-import 'package:app/shared/widgets/ai_module/app_bar.dart';
+import 'package:app/shared/widgets/app_bar.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../app/themes/ai_module_colors.dart';
-import '../../../../app/themes/ai_module_spacings.dart';
-import '../../../../app/themes/ai_module_text_styles.dart';
-import '../../../../shared/widgets/ai_module/tab_bar.dart';
+import '../../../../app/themes/app_colors.dart';
+import '../../../../app/themes/app_spacings.dart';
+import '../../../../app/themes/app_text_styles.dart';
+import '../../../../shared/widgets/app_buttons.dart';
+import '../../../../shared/widgets/app_tab_bar.dart';
 import '../../domain/entities/analytics_summary_entity.dart';
 import '../bloc/analytics_cubit.dart';
 import '../bloc/analytics_state.dart';
@@ -48,17 +50,18 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AiModuleColors.background,
-      appBar: MyAppBars.simple(
+      backgroundColor: AppColors.background,
+      appBar: AppBars.simple(
         context,
         title: widget.profileName,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh, color: AiModuleColors.primary),
-            onPressed: () {
-              context.read<AiAnalyticsCubit>().refresh();
-            },
-            tooltip: 'Refresh',
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: AppButtons.icon(
+              isCircle: false,
+              icon: CupertinoIcons.refresh,
+              onPressed: () => context.read<AiAnalyticsCubit>().refresh(),
+            ),
           ),
         ],
       ),
@@ -69,12 +72,12 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(color: AiModuleColors.primary),
-                  const SizedBox(height: AiModuleSpacings.lg),
+                  CircularProgressIndicator(color: AppColors.primary),
+                  const SizedBox(height: AppSpacings.lg),
                   Text(
                     'Generating insights...',
-                    style: AiModuleTextStyles.bodyMedium.copyWith(
-                      color: AiModuleColors.textSecondary,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -85,35 +88,35 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
           if (state is AnalyticsError) {
             return Center(
               child: Padding(
-                padding: const EdgeInsets.all(AiModuleSpacings.xxxl),
+                padding: const EdgeInsets.all(AppSpacings.xxxl),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(AiModuleSpacings.xl),
+                      padding: const EdgeInsets.all(AppSpacings.xl),
                       decoration: BoxDecoration(
-                        color: AiModuleColors.errorLight,
+                        color: AppColors.errorLight,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.error_outline,
                         size: 48,
-                        color: AiModuleColors.error,
+                        color: AppColors.error,
                       ),
                     ),
-                    const SizedBox(height: AiModuleSpacings.xl),
+                    const SizedBox(height: AppSpacings.xl),
                     Text(
                       'Oops! Something went wrong',
-                      style: AiModuleTextStyles.h3,
+                      style: AppTextStyles.h3,
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: AiModuleSpacings.sm),
+                    const SizedBox(height: AppSpacings.sm),
                     Text(
                       state.message,
                       textAlign: TextAlign.center,
-                      style: AiModuleTextStyles.bodyMedium,
+                      style: AppTextStyles.bodyMedium,
                     ),
-                    const SizedBox(height: AiModuleSpacings.xxl),
+                    const SizedBox(height: AppSpacings.xxl),
                     ElevatedButton.icon(
                       onPressed: () {
                         context.read<AiAnalyticsCubit>().loadAnalytics(
@@ -126,11 +129,11 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
                       icon: const Icon(Icons.refresh),
                       label: const Text('Try Again'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AiModuleColors.primary,
+                        backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AiModuleSpacings.xl,
-                          vertical: AiModuleSpacings.md,
+                          horizontal: AppSpacings.xl,
+                          vertical: AppSpacings.md,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -152,7 +155,7 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Time filter selector
-                CustomSegmentedControl(
+                AppTabBar(
                   selectedValue: state.currentFilter.toDisplayString(),
                   values: TimeFilter.values
                       .map((f) => f.toDisplayString())
@@ -169,7 +172,7 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
 
                 Expanded(
                   child: Container(
-                    padding: EdgeInsets.only(top: 2.0),
+                    padding: EdgeInsets.only(top: 1.0),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.only(
@@ -181,7 +184,7 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
                       onRefresh: () async {
                         await context.read<AiAnalyticsCubit>().refresh();
                       },
-                      color: AiModuleColors.primary,
+                      color: AppColors.primary,
                       child: ListView(
                         padding: EdgeInsets.symmetric(
                           vertical: 16.0,
@@ -191,7 +194,7 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
                           // Message count badge
                           _buildMessageBadge(state.summary.messageCount),
 
-                          const SizedBox(height: AiModuleSpacings.lg),
+                          const SizedBox(height: AppSpacings.lg),
 
                           // Overview card
                           AnalyticsOverviewCard(
@@ -199,7 +202,7 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
                             emotionalArc: state.summary.emotionalArc,
                           ),
 
-                          const SizedBox(height: AiModuleSpacings.lg),
+                          const SizedBox(height: AppSpacings.lg),
 
                           // Patterns card
                           if (state.summary.keyPatterns.isNotEmpty)
@@ -208,7 +211,7 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
                             ),
 
                           if (state.summary.keyPatterns.isNotEmpty)
-                            const SizedBox(height: AiModuleSpacings.lg),
+                            const SizedBox(height: AppSpacings.lg),
 
                           // Flags card
                           AnalyticsFlagsCard(
@@ -216,7 +219,7 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
                             positiveMoments: state.summary.positiveMoments,
                           ),
 
-                          const SizedBox(height: AiModuleSpacings.lg),
+                          const SizedBox(height: AppSpacings.lg),
 
                           // Reflection card
                           if (state.summary.gentleReflection.isNotEmpty)
@@ -224,7 +227,7 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
                               reflection: state.summary.gentleReflection,
                             ),
 
-                          const SizedBox(height: AiModuleSpacings.lg),
+                          const SizedBox(height: AppSpacings.lg),
                         ],
                       ),
                     ),
@@ -244,22 +247,18 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: AiModuleColors.messageBadgeBg,
+        color: AppColors.messageBadge,
         borderRadius: BorderRadius.circular(32),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.chat_bubble_outline,
-            size: 18,
-            color: AiModuleColors.messageBadgeText,
-          ),
+          Icon(Icons.chat_bubble_outline, size: 18, color: AppColors.primary),
           const SizedBox(width: 8),
           Text(
             '$count ${count == 1 ? 'message' : 'messages'} analyzed',
-            style: AiModuleTextStyles.caption.copyWith(
-              color: AiModuleColors.messageBadgeText,
+            style: AppTextStyles.caption.copyWith(
+              color: AppColors.primary,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -271,47 +270,47 @@ class _AiAnalyticsScreenState extends State<AiAnalyticsScreen> {
   Widget _buildEmptyState(String message) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AiModuleSpacings.xxxl),
+        padding: const EdgeInsets.all(AppSpacings.xxxl),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(AiModuleSpacings.xxl),
+              padding: const EdgeInsets.all(AppSpacings.xxl),
               decoration: BoxDecoration(
-                color: AiModuleColors.primary.withOpacity(0.1),
+                color: AppColors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.analytics_outlined,
                 size: 64,
-                color: AiModuleColors.primary,
+                color: AppColors.primary,
               ),
             ),
-            const SizedBox(height: AiModuleSpacings.xxl),
+            const SizedBox(height: AppSpacings.xxl),
             Text(
               'No Insights Yet',
-              style: AiModuleTextStyles.h2,
+              style: AppTextStyles.h2,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: AiModuleSpacings.md),
+            const SizedBox(height: AppSpacings.md),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: AiModuleTextStyles.bodyMedium.copyWith(
-                color: AiModuleColors.textSecondary,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: AiModuleSpacings.xxxl),
+            const SizedBox(height: AppSpacings.xxxl),
             ElevatedButton.icon(
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.edit_note),
               label: const Text('Start Journaling'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AiModuleColors.primary,
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AiModuleSpacings.xxl,
-                  vertical: AiModuleSpacings.md,
+                  horizontal: AppSpacings.xxl,
+                  vertical: AppSpacings.md,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

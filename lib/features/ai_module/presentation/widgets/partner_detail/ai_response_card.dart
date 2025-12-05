@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/themes/ai_module_colors.dart';
-import '../../../../../app/themes/ai_module_spacings.dart';
-import '../../../../../app/themes/ai_module_text_styles.dart';
+import '../../../../../app/themes/app_colors.dart';
+import '../../../../../app/themes/app_spacings.dart';
+import '../../../../../app/themes/app_text_styles.dart';
 import '../../../domain/entities/gpt_analysis_entity.dart';
 
 class AiResponseCard extends StatelessWidget {
@@ -18,7 +18,7 @@ class AiResponseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AiModuleSpacings.lg),
+      padding: const EdgeInsets.all(AppSpacings.lg),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -41,8 +41,8 @@ class AiResponseCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      AiModuleColors.primary.withValues(alpha: 0.6),
-                      AiModuleColors.primary,
+                      AppColors.primary.withValues(alpha: 0.6),
+                      AppColors.primary,
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -55,12 +55,12 @@ class AiResponseCard extends StatelessWidget {
                   size: 24,
                 ),
               ),
-              const SizedBox(width: AiModuleSpacings.sm),
+              const SizedBox(width: AppSpacings.sm),
               Expanded(
                 child: Text(
                   'Brave Haven',
-                  style: AiModuleTextStyles.label.copyWith(
-                    color: AiModuleColors.primary,
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.primary,
                     fontSize: 14,
                   ),
                 ),
@@ -69,94 +69,94 @@ class AiResponseCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: AiModuleSpacings.lg),
+          const SizedBox(height: AppSpacings.lg),
 
           // Immediate response
           if (analysis.immediateResponse.isNotEmpty) ...[
             Text(
               analysis.immediateResponse,
-              style: AiModuleTextStyles.bodySmall.copyWith(
-                color: AiModuleColors.textPrimary,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.textPrimary,
                 height: 1.6,
               ),
             ),
-            const SizedBox(height: AiModuleSpacings.lg),
+            const SizedBox(height: AppSpacings.lg),
           ],
 
           // Emotional insight section
           if (analysis.emotionalInsight.isNotEmpty) ...[
             Text(
               'What I\'m Sensing',
-              style: AiModuleTextStyles.label.copyWith(
+              style: AppTextStyles.label.copyWith(
                 color: Colors.pink,
                 fontSize: 15,
               ),
             ),
-            const SizedBox(height: AiModuleSpacings.sm),
+            const SizedBox(height: AppSpacings.sm),
             Text(
               analysis.emotionalInsight,
-              style: AiModuleTextStyles.bodySmall.copyWith(
-                color: AiModuleColors.textSecondary,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.textSecondary,
                 height: 1.5,
               ),
             ),
-            const SizedBox(height: AiModuleSpacings.md),
+            const SizedBox(height: AppSpacings.md),
           ],
 
           // Green flags (positive flags)
           if (analysis.flagsDetected.green.isNotEmpty) ...[
             Wrap(
-              spacing: AiModuleSpacings.sm,
-              runSpacing: AiModuleSpacings.sm,
+              spacing: AppSpacings.sm,
+              runSpacing: AppSpacings.sm,
               children: analysis.flagsDetected.green
                   .map(
                     (flag) => _buildFlagChip(
                       flag,
-                      AiModuleColors.successLight,
-                      AiModuleColors.success,
+                      AppColors.successLight,
+                      AppColors.success,
                     ),
                   )
                   .toList(),
             ),
-            const SizedBox(height: AiModuleSpacings.md),
+            const SizedBox(height: AppSpacings.md),
           ],
 
           // Red flags (if any)
           if (analysis.flagsDetected.red.isNotEmpty) ...[
             Wrap(
-              spacing: AiModuleSpacings.sm,
-              runSpacing: AiModuleSpacings.sm,
+              spacing: AppSpacings.sm,
+              runSpacing: AppSpacings.sm,
               children: analysis.flagsDetected.red
                   .map(
                     (flag) => _buildFlagChip(
                       flag,
-                      AiModuleColors.errorLight,
-                      AiModuleColors.error,
+                      AppColors.errorLight,
+                      AppColors.error,
                     ),
                   )
                   .toList(),
             ),
-            const SizedBox(height: AiModuleSpacings.lg),
+            const SizedBox(height: AppSpacings.lg),
           ],
 
           // Pattern observation (if needed)
           if (analysis.patternObservation.isNotEmpty) ...[
-            const SizedBox(height: AiModuleSpacings.md),
+            const SizedBox(height: AppSpacings.md),
             _buildSection(
               icon: Icons.sync_rounded,
               iconColor: Colors.orange,
               title: 'Pattern I Notice',
               content: analysis.patternObservation,
             ),
-            const SizedBox(height: AiModuleSpacings.md),
+            const SizedBox(height: AppSpacings.md),
           ],
 
           // Gentle guidance
           if (analysis.gentleGuidance.isNotEmpty) ...[
             Container(
-              padding: const EdgeInsets.all(AiModuleSpacings.md),
+              padding: const EdgeInsets.all(AppSpacings.md),
               decoration: BoxDecoration(
-                color: AiModuleColors.infoLight,
+                color: AppColors.infoLight,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -165,15 +165,15 @@ class AiResponseCard extends StatelessWidget {
                   Icon(
                     size: 18,
                     Icons.lightbulb_outline_rounded,
-                    color: AiModuleColors.info,
+                    color: AppColors.info,
                   ),
-                  const SizedBox(width: AiModuleSpacings.sm),
+                  const SizedBox(width: AppSpacings.sm),
                   Expanded(
                     child: Text(
                       analysis.gentleGuidance,
-                      style: AiModuleTextStyles.bodySmall.copyWith(
+                      style: AppTextStyles.bodySmall.copyWith(
                         fontStyle: FontStyle.italic,
-                        color: AiModuleColors.info,
+                        color: AppColors.info,
                         height: 1.6,
                       ),
                     ),
@@ -199,21 +199,21 @@ class AiResponseCard extends StatelessWidget {
         Row(
           children: [
             Icon(icon, size: 18, color: iconColor),
-            const SizedBox(width: AiModuleSpacings.xs),
+            const SizedBox(width: AppSpacings.xs),
             Text(
               title,
-              style: AiModuleTextStyles.label.copyWith(
+              style: AppTextStyles.label.copyWith(
                 color: iconColor,
                 fontSize: 15,
               ),
             ),
           ],
         ),
-        const SizedBox(height: AiModuleSpacings.sm),
+        const SizedBox(height: AppSpacings.sm),
         Text(
           content,
-          style: AiModuleTextStyles.bodySmall.copyWith(
-            color: AiModuleColors.textSecondary,
+          style: AppTextStyles.bodySmall.copyWith(
+            color: AppColors.textSecondary,
             height: 1.5,
           ),
         ),
@@ -240,7 +240,7 @@ class AiResponseCard extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             flag,
-            style: AiModuleTextStyles.caption.copyWith(
+            style: AppTextStyles.caption.copyWith(
               color: dark.withValues(alpha: 0.90),
               fontSize: 12,
             ),
@@ -259,7 +259,7 @@ class AiResponseCard extends StatelessWidget {
       ),
       child: Text(
         concernLevel.toDisplayString(),
-        style: AiModuleTextStyles.caption.copyWith(
+        style: AppTextStyles.caption.copyWith(
           color: _getConcernTextColor(),
           fontSize: 12,
         ),
@@ -270,22 +270,22 @@ class AiResponseCard extends StatelessWidget {
   Color _getConcernColor() {
     switch (concernLevel) {
       case ConcernLevel.low:
-        return AiModuleColors.successLight;
+        return AppColors.successLight;
       case ConcernLevel.medium:
-        return AiModuleColors.warningLight;
+        return AppColors.warningLight;
       case ConcernLevel.high:
-        return AiModuleColors.errorLight;
+        return AppColors.errorLight;
     }
   }
 
   Color _getConcernTextColor() {
     switch (concernLevel) {
       case ConcernLevel.low:
-        return AiModuleColors.success;
+        return AppColors.success;
       case ConcernLevel.medium:
-        return AiModuleColors.warning;
+        return AppColors.warning;
       case ConcernLevel.high:
-        return AiModuleColors.error;
+        return AppColors.error;
     }
   }
 
