@@ -11,6 +11,11 @@ class DatabaseHelper {
   static const _dbName = 'brave_haven.db';
   static const _dbVersion = 1; // Fresh start - version 1
 
+  // ⭐ NEW: Schema signature to detect changes
+  // Change this string whenever you modify the schema to force recreation
+  static const _schemaSignature =
+      'v1_2024_12_06_sos_individualized'; // Update this on schema changes
+
   Database? _db;
   Future<Database>? _opening;
   final Completer<void> _ready = Completer<void>();
@@ -34,12 +39,140 @@ class DatabaseHelper {
   Future<Database> _open() async {
     final dbDir = await getDatabasesPath();
     final path = p.join(dbDir, _dbName);
-    return openDatabase(path, version: _dbVersion, onCreate: _createDB);
+
+    // ⭐ NEW: Check if we need to force recreation
+    final needsRecreation = await _needsSchemaRecreation(path);
+
+    if (needsRecreation) {
+      print('🔄 DatabaseHelper: Schema mismatch detected - forcing recreation');
+      await _forceRecreateDatabase(path);
+    }
+
+    return openDatabase(
+      path,
+      version: _dbVersion,
+      onCreate: _createDB,
+      onUpgrade: _onUpgrade,
+    );
+  }
+
+  // ⭐ NEW: Check if schema needs recreation
+  Future<bool> _needsSchemaRecreation(String dbPath) async {
+    try {
+      // Check if database exists
+      final exists = await databaseFactory.databaseExists(dbPath);
+      if (!exists) {
+        print('📦 DatabaseHelper: Database does not exist - will create fresh');
+        return false; // Will be created by onCreate
+      }
+
+      // Open existing database to check schema signature
+      final db = await openDatabase(dbPath, readOnly: true);
+
+      try {
+        // Try to read our schema signature from a metadata table
+        final result = await db.rawQuery(
+          "SELECT name FROM sqlite_master WHERE type='table' AND name='_schema_metadata'",
+        );
+
+        if (result.isEmpty) {
+          print(
+            '⚠️ DatabaseHelper: No schema metadata found - forcing recreation',
+          );
+          await db.close();
+          return true;
+        }
+
+        // Check stored signature
+        final sigResult = await db.rawQuery(
+          'SELECT signature FROM _schema_metadata LIMIT 1',
+        );
+
+        if (sigResult.isEmpty) {
+          print(
+            '⚠️ DatabaseHelper: Empty schema signature - forcing recreation',
+          );
+          await db.close();
+          return true;
+        }
+
+        final storedSignature = sigResult.first['signature'] as String;
+
+        if (storedSignature != _schemaSignature) {
+          print('⚠️ DatabaseHelper: Schema signature mismatch');
+          print('   Expected: $_schemaSignature');
+          print('   Found: $storedSignature');
+          print('   🔄 Forcing recreation...');
+          await db.close();
+          return true;
+        }
+
+        print(
+          '✅ DatabaseHelper: Schema signature matches - no recreation needed',
+        );
+        await db.close();
+        return false;
+      } catch (e) {
+        print('⚠️ DatabaseHelper: Error checking schema - forcing recreation');
+        print('   Error: $e');
+        await db.close();
+        return true;
+      }
+    } catch (e) {
+      print(
+        '⚠️ DatabaseHelper: Error during schema check - will attempt recreation',
+      );
+      print('   Error: $e');
+      return true;
+    }
+  }
+
+  // ⭐ NEW: Force database recreation
+  Future<void> _forceRecreateDatabase(String dbPath) async {
+    try {
+      print('🗑️ DatabaseHelper: Deleting old database...');
+
+      // Close any open connection
+      if (_db != null) {
+        await _db!.close();
+        _db = null;
+      }
+
+      // Delete the database file
+      await databaseFactory.deleteDatabase(dbPath);
+
+      print('✅ DatabaseHelper: Old database deleted successfully');
+    } catch (e) {
+      print('❌ DatabaseHelper: Error deleting database: $e');
+      rethrow;
+    }
   }
 
   Future<void> _createDB(Database db, int version) async {
+    print('🏗️ DatabaseHelper: Creating fresh database schema...');
+
     await db.transaction((txn) async {
       final b = txn.batch();
+
+      // ========================================================================
+      // SCHEMA METADATA TABLE (for tracking schema changes)
+      // ========================================================================
+      b.execute('''
+        CREATE TABLE _schema_metadata (
+          id              INTEGER PRIMARY KEY CHECK (id = 1),
+          signature       TEXT NOT NULL,
+          created_at      TEXT NOT NULL,
+          db_version      INTEGER NOT NULL
+        )
+      ''');
+
+      // Store current schema signature
+      b.insert('_schema_metadata', {
+        'id': 1,
+        'signature': _schemaSignature,
+        'created_at': DateTime.now().toIso8601String(),
+        'db_version': _dbVersion,
+      });
 
       // ========================================================================
       // USERS TABLE
@@ -78,7 +211,7 @@ class DatabaseHelper {
       ''');
 
       // ========================================================================
-      // Partner ProfileS TABLE
+      // INTEREST PROFILES TABLE
       // ========================================================================
       b.execute('''
         CREATE TABLE interest_profiles (
@@ -245,7 +378,7 @@ class DatabaseHelper {
         'CREATE INDEX idx_notes_user_secret ON notes(user_id, is_secret)',
       );
 
-      // Partner Profiles indexes
+      // Interest Profiles indexes
       b.execute('CREATE INDEX idx_ip_user ON interest_profiles(user_id)');
       b.execute(
         'CREATE INDEX idx_ip_modified ON interest_profiles(last_modified_at)',
@@ -301,15 +434,44 @@ class DatabaseHelper {
 
       await b.commit(noResult: true);
     });
+
+    print('✅ DatabaseHelper: Fresh database schema created successfully');
+  }
+
+  // ⭐ NEW: Handle version upgrades
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    print('🔄 DatabaseHelper: Upgrading from v$oldVersion to v$newVersion');
+
+    // For now, if version changes, we force recreation by checking schema signature
+    // The _needsSchemaRecreation check will handle this
+
+    // In production, you might want more sophisticated migration logic here
+    // For development, the schema signature check is sufficient
+  }
+
+  /// Force recreation of database (for development/testing)
+  /// Call this method when you want to manually reset the database
+  Future<void> forceRecreate() async {
+    print('🔄 DatabaseHelper: Manual force recreation requested');
+
+    final dbDir = await getDatabasesPath();
+    final path = p.join(dbDir, _dbName);
+
+    await _forceRecreateDatabase(path);
+
+    // Reset internal state
+    _db = null;
+    _opening = null;
+
+    print(
+      '✅ DatabaseHelper: Force recreation complete - next access will create fresh DB',
+    );
   }
 
   /// Delete database (for development/testing)
+  /// This is the old method - kept for backward compatibility
   Future<void> deleteDatabase() async {
-    final dbDir = await getDatabasesPath();
-    final path = p.join(dbDir, _dbName);
-    await databaseFactory.deleteDatabase(path);
-    _db = null;
-    _opening = null;
+    await forceRecreate();
   }
 
   Future<void> close() async {
@@ -318,5 +480,34 @@ class DatabaseHelper {
       _db = null;
     }
     _opening = null;
+  }
+
+  // ⭐ NEW: Get current schema info (useful for debugging)
+  Future<Map<String, dynamic>> getSchemaInfo() async {
+    try {
+      final db = await database;
+
+      final result = await db.rawQuery(
+        'SELECT signature, created_at, db_version FROM _schema_metadata LIMIT 1',
+      );
+
+      if (result.isEmpty) {
+        return {
+          'signature': 'unknown',
+          'created_at': 'unknown',
+          'db_version': 0,
+        };
+      }
+
+      return {
+        'signature': result.first['signature'] as String,
+        'created_at': result.first['created_at'] as String,
+        'db_version': result.first['db_version'] as int,
+        'expected_signature': _schemaSignature,
+        'matches': result.first['signature'] == _schemaSignature,
+      };
+    } catch (e) {
+      return {'error': e.toString()};
+    }
   }
 }

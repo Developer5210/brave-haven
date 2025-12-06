@@ -21,13 +21,6 @@ class WakeWordDetector: NSObject {
     private var lastFuzzyTime: TimeInterval = 0
     private var lastFuzzyKey: String?
 
-    // ⭐ NEW: Confidence thresholds (matching Android)
-    private static let MIN_CONFIDENCE_SOS: Double = 1.0      // 100% for SOS (safety critical)
-    private static let MIN_CONFIDENCE_EVIDENCE: Double = 0.8  // 80% for Evidence (more lenient)
-
-    // ⭐ NEW: Store last transcription for confidence checking
-    private var lastTranscription: SFTranscription?
-
     var onWakeWordDetected: ((String, String) -> Void)?
     var onModelReady: (() -> Void)?
 
@@ -70,7 +63,6 @@ class WakeWordDetector: NSObject {
         lastTriggerKey = nil
         lastFuzzyTime = 0
         lastFuzzyKey = nil
-        lastTranscription = nil  // ⭐ NEW: Reset transcription
 
         do {
             try setupAudioSession()
@@ -102,7 +94,6 @@ class WakeWordDetector: NSObject {
         recognitionTask?.cancel()
         recognitionTask = nil
         recognitionRequest = nil
-        lastTranscription = nil  // ⭐ NEW: Clear transcription
 
         print("WakeWordDetector: Listening stopped")
     }
@@ -144,9 +135,6 @@ class WakeWordDetector: NSObject {
                 let transcript = result.bestTranscription.formattedString
                 let isFinal = result.isFinal
 
-                // ⭐ NEW: Store transcription for confidence checking
-                self.lastTranscription = result.bestTranscription
-
                 // Real-time logging
                 if isFinal {
                     print("WakeWordDetector: 📝 FINAL: '\(transcript)'")
@@ -155,7 +143,7 @@ class WakeWordDetector: NSObject {
                 }
 
                 // Process both partial and final results
-                self.processTranscript(transcript, transcription: result.bestTranscription)
+                self.processTranscript(transcript, segments: result.bestTranscription.segments)
             }
         }
 
@@ -179,12 +167,11 @@ class WakeWordDetector: NSObject {
         try audioEngine.start()
     }
 
-    // ⭐ UPDATED: Now accepts transcription for confidence checking
-    private func processTranscript(_ transcript: String, transcription: SFTranscription) {
+    private func processTranscript(_ transcript: String, segments: [SFTranscriptionSegment]) {
         let normalized = TextMatcher.normalize(transcript)
 
         // Try exact match first (instant trigger)
-        if let hit = findExactMatch(text: normalized, transcription: transcription) {
+        if let hit = findExactMatch(text: normalized, segments: segments) {
             triggerIfNotCoolingDown(phrase: hit, fuzzy: false)
             return
         }
@@ -195,22 +182,11 @@ class WakeWordDetector: NSObject {
         }
     }
 
-    // ⭐ UPDATED: Now checks confidence before accepting match
-    private func findExactMatch(text: String, transcription: SFTranscription) -> TextMatcher.Phrase? {
+    private func findExactMatch(text: String, segments: [SFTranscriptionSegment]) -> TextMatcher.Phrase? {
         for phrase in phrases {
             if TextMatcher.wordBoundaryMatch(text: text, phrase: phrase) {
-                // ⭐ NEW: Check confidence before accepting
-                let confidence = getConfidenceForText(text: phrase.normalized, transcription: transcription)
-                let minConfidence = phrase.category.lowercased() == "sos"
-                    ? Self.MIN_CONFIDENCE_SOS
-                    : Self.MIN_CONFIDENCE_EVIDENCE
-
-                if confidence >= minConfidence {
-                    print("WakeWordDetector: ✅ EXACT MATCH '\(phrase.original)' - INSTANT TRIGGER (confidence: \(String(format: "%.1f%%", confidence * 100)))")
-                    return phrase
-                } else {
-                    print("WakeWordDetector: ⚠️ Low confidence rejected: '\(phrase.original)' (confidence: \(String(format: "%.1f%%", confidence * 100)) < \(String(format: "%.1f%%", minConfidence * 100)))")
-                }
+                print("WakeWordDetector: ✅ EXACT MATCH '\(phrase.original)' - INSTANT TRIGGER")
+                return phrase
             }
         }
         return nil
@@ -248,55 +224,12 @@ class WakeWordDetector: NSObject {
             } else {
                 lastFuzzyKey = key
                 lastFuzzyTime = now
-                print("WakeWordDetector: 🤔 FUZZY CANDIDATE '\(phrase.original)' distance=\(bestDistance) ≤ \(threshold) (await confirm)")
+                print("WakeWordDetector: 🤏 FUZZY CANDIDATE '\(phrase.original)' distance=\(bestDistance) ≤ \(threshold) (await confirm)")
                 return nil
             }
         }
 
         return nil
-    }
-
-    // ⭐ NEW: Extract confidence for specific text from transcription
-    private func getConfidenceForText(text: String, transcription: SFTranscription) -> Double {
-        let normalizedTarget = TextMatcher.normalize(text)
-
-        // Build a map of segment words to their confidence
-        var segmentConfidences: [(word: String, confidence: Float)] = []
-
-        for segment in transcription.segments {
-            let normalizedSegment = TextMatcher.normalize(segment.substring)
-            segmentConfidences.append((word: normalizedSegment, confidence: segment.confidence))
-        }
-
-        // Split target into tokens
-        let targetTokens = normalizedTarget.components(separatedBy: " ").filter { !$0.isEmpty }
-
-        // Find matching segments and calculate average confidence
-        var matchingConfidences: [Float] = []
-
-        for token in targetTokens {
-            // Find segments that contain this token
-            for segment in segmentConfidences {
-                if segment.word.contains(token) || token.contains(segment.word) {
-                    matchingConfidences.append(segment.confidence)
-                    break
-                }
-            }
-        }
-
-        // If we found matching segments, return average confidence
-        if !matchingConfidences.isEmpty {
-            let avgConfidence = matchingConfidences.reduce(0, +) / Float(matchingConfidences.count)
-            return Double(avgConfidence)
-        }
-
-        // Fallback: use overall transcription confidence (average of all segments)
-        if !transcription.segments.isEmpty {
-            let overallConfidence = transcription.segments.map { $0.confidence }.reduce(0, +) / Float(transcription.segments.count)
-            return Double(overallConfidence)
-        }
-
-        return 0.0
     }
 
     private func triggerIfNotCoolingDown(phrase: TextMatcher.Phrase, fuzzy: Bool) {
@@ -330,7 +263,7 @@ class WakeWordDetector: NSObject {
         restartRecognition()
     }
 
-    // ✅ METHOD: Restart recognition to clear transcript
+    // ✅ NEW METHOD: Restart recognition to clear transcript
     private func restartRecognition() {
         guard isListening else { return }
 
@@ -341,7 +274,6 @@ class WakeWordDetector: NSObject {
         recognitionTask?.cancel()
         recognitionTask = nil
         recognitionRequest = nil
-        lastTranscription = nil  // ⭐ NEW: Clear transcription
 
         // Small delay then restart
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
