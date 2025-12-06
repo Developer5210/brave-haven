@@ -12,9 +12,14 @@ class WakeWordService {
 
     private var isRunning = false
     private var selectedProfileId: String?
-    private var currentSosMessage: String = ""
     private var currentTtlMinutes: Int = 15
     private var stopTimer: Timer?
+
+    // ⭐ NEW: User context fields
+    private var userId: String = ""
+    private var userName: String = ""
+    private var userEmail: String?
+    private var userPhone: String?
 
     private let prefsName = "wakeword_service"
 
@@ -32,20 +37,41 @@ class WakeWordService {
         NotificationCenter.default.removeObserver(self)
     }
 
-    func startService(ttlMinutes: Int, profileId: String, sosMessage: String) {
+    // ⭐ UPDATED: Now accepts user context parameters
+    func startService(
+        ttlMinutes: Int,
+        profileId: String,
+        userId: String,
+        userName: String,
+        userEmail: String?,
+        userPhone: String?
+    ) {
         guard !isRunning else {
             print("WakeWordService: Already running")
             return
         }
 
-        print("WakeWordService: 🚀 Starting service: ttl=\(ttlMinutes), profileId=\(profileId), sosMsg='\(sosMessage)'")
+        print("WakeWordService: 🚀 Starting service:")
+        print("   ttl=\(ttlMinutes)")
+        print("   profileId=\(profileId)")
+        print("   👤 User Info:")
+        print("      ID: \(userId)")
+        print("      Name: \(userName)")
+        print("      Email: \(userEmail ?? "")")
+        print("      Phone: \(userPhone ?? "")")
 
         currentTtlMinutes = ttlMinutes
         selectedProfileId = profileId
-        currentSosMessage = sosMessage
+
+        // ⭐ NEW: Store user context
+        self.userId = userId
+        self.userName = userName
+        self.userEmail = userEmail
+        self.userPhone = userPhone
+
         isRunning = true
 
-        // Save service status
+        // Save service status with user context
         saveServiceStatus(ttlMinutes: ttlMinutes, profileId: profileId)
 
         // Initialize components
@@ -53,7 +79,14 @@ class WakeWordService {
         evidenceRecorder?.setProfileId(profileId)
 
         wakeWordDetector = WakeWordDetector(evidenceRecorder: evidenceRecorder!)
-        sosHandler = SosHandler()
+
+        // ⭐ NEW: Initialize SosHandler with user context
+        sosHandler = SosHandler(
+            userId: userId,
+            userName: userName,
+            userEmail: userEmail,
+            userPhone: userPhone
+        )
 
         // Set up wake word detection callback
         wakeWordDetector?.onWakeWordDetected = { [weak self] wakeWord, category in
@@ -224,8 +257,7 @@ class WakeWordService {
             print("WakeWordService: 🚨 Triggering SOS handler (no recording)")
             sosHandler?.handleSos(
                 wakeWord: wakeWord,
-                profileId: selectedProfileId,
-                sosMessage: currentSosMessage
+                profileId: selectedProfileId
             )
 
         case "evidence":
@@ -263,7 +295,7 @@ class WakeWordService {
         }
     }
 
-    // ✅ NEW: General service notification
+    // ✅ General service notification
     private func showServiceNotification(title: String, body: String) {
         let content = UNMutableNotificationContent()
         content.title = title
@@ -306,6 +338,12 @@ class WakeWordService {
         defaults.set(profileId, forKey: "\(prefsName).profileId")
         defaults.set(now, forKey: "\(prefsName).startedAt")
         defaults.set(endsAt, forKey: "\(prefsName).endsAt")
+
+        // ⭐ NEW: Save user context to SharedPreferences
+        defaults.set(userId, forKey: "\(prefsName).userId")
+        defaults.set(userName, forKey: "\(prefsName).userName")
+        defaults.set(userEmail, forKey: "\(prefsName).userEmail")
+        defaults.set(userPhone, forKey: "\(prefsName).userPhone")
     }
 
     private func clearServiceStatus() {
@@ -315,9 +353,15 @@ class WakeWordService {
         defaults.removeObject(forKey: "\(prefsName).profileId")
         defaults.removeObject(forKey: "\(prefsName).startedAt")
         defaults.removeObject(forKey: "\(prefsName).endsAt")
+
+        // ⭐ NEW: Clear user context
+        defaults.removeObject(forKey: "\(prefsName).userId")
+        defaults.removeObject(forKey: "\(prefsName).userName")
+        defaults.removeObject(forKey: "\(prefsName).userEmail")
+        defaults.removeObject(forKey: "\(prefsName).userPhone")
     }
 
-    // ✅ NEW: Handle audio interruption end (calls, alarms, etc.)
+    // ✅ Handle audio interruption end (calls, alarms, etc.)
     @objc private func handleAudioInterruptionEnded(notification: Notification) {
         guard isRunning else { return }
 

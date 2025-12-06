@@ -12,6 +12,7 @@ class DatabaseHelper {
         let audioPath: String
     }
 
+    // ✅ UPDATED: Added sosMessage and shareable fields
     struct TrustedContact {
         let id: String
         let name: String?
@@ -19,6 +20,8 @@ class DatabaseHelper {
         let contactType: String?
         let shareLocation: Bool
         let shareProfileDetails: Bool
+        let sosMessage: String?      // ⭐ NEW: Individual SOS message per contact
+        let shareable: Bool           // ⭐ NEW: Filter for shareable contacts
     }
 
     struct SocialLink {
@@ -96,12 +99,22 @@ class DatabaseHelper {
 
     // MARK: - Trusted Contacts
 
+    // ✅ UPDATED: Now fetches sos_message and shareable, filters by shareable='true'
     func getAllTrustedContacts() -> [TrustedContact] {
         var contacts: [TrustedContact] = []
 
         let query = """
-        SELECT contact_id, name, phone, contact_type, share_live_location, share_interest_profile
+        SELECT
+            contact_id,
+            name,
+            phone,
+            contact_type,
+            share_live_location,
+            share_interest_profile,
+            sos_message,
+            shareable
         FROM trusted_contacts
+        WHERE shareable = 'true'
         ORDER BY name COLLATE NOCASE ASC
         """
         var statement: OpaquePointer?
@@ -119,6 +132,14 @@ class DatabaseHelper {
             let shareLoc = String(cString: sqlite3_column_text(statement, 4)) == "true"
             let shareProfile = String(cString: sqlite3_column_text(statement, 5)) == "true"
 
+            // ⭐ NEW: Fetch sosMessage field
+            let sosMessage = sqlite3_column_text(statement, 6).flatMap { String(cString: $0) }
+
+            // ⭐ NEW: Fetch shareable field
+            let shareable = String(cString: sqlite3_column_text(statement, 7)) == "true"
+
+            print("DatabaseHelper:   📋 Fetched contact: id=\(id), name=\(name ?? ""), sosMessage='\(sosMessage ?? "")', shareable=\(shareable)")
+
             if !id.isEmpty {
                 contacts.append(TrustedContact(
                     id: id,
@@ -126,13 +147,15 @@ class DatabaseHelper {
                     phone: phone,
                     contactType: contactType ?? "sms",
                     shareLocation: shareLoc,
-                    shareProfileDetails: shareProfile
+                    shareProfileDetails: shareProfile,
+                    sosMessage: sosMessage,      // ⭐ NEW
+                    shareable: shareable          // ⭐ NEW
                 ))
             }
         }
 
         sqlite3_finalize(statement)
-        print("DatabaseHelper: Loaded \(contacts.count) trusted contacts")
+        print("DatabaseHelper: Loaded \(contacts.count) shareable trusted contacts")
         return contacts
     }
 
@@ -203,22 +226,33 @@ class DatabaseHelper {
 
     // MARK: - Insert SOS History
 
+    // ✅ UPDATED: Removed 'message' parameter (now stored in sentToJson per contact)
     func insertSosHistory(
         userId: String,
         profileId: String,
-        message: String,
         wakeWord: String,
         sentToJson: String,
         lat: Double,
         lng: Double,
         address: String?
     ) -> Bool {
+        print("DatabaseHelper:   ══════════════════════════════════════")
+        print("DatabaseHelper:   📝 insertSosHistory() CALLED")
+        print("DatabaseHelper:      userId: '\(userId)'")
+        print("DatabaseHelper:      profileId: '\(profileId)'")
+        print("DatabaseHelper:      wakeWord: '\(wakeWord)'")
+        print("DatabaseHelper:      lat: \(lat), lng: \(lng)")
+        print("DatabaseHelper:      address: '\(address ?? "")'")
+        print("DatabaseHelper:      sentToJson length: \(sentToJson.count) chars")
+        print("DatabaseHelper:      sentToJson preview (first 300 chars):")
+        print("DatabaseHelper:         \(String(sentToJson.prefix(300)))")
+
         let query = """
         INSERT INTO sos_history (
-            sos_id, user_id, profile_id, message, wake_word, sent_to,
+            sos_id, user_id, profile_id, wake_word, sent_to,
             location_lat, location_lng, location_address, delivered, is_synced,
             last_modified_at, sync_error
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
         var statement: OpaquePointer?
 
@@ -233,21 +267,21 @@ class DatabaseHelper {
         sqlite3_bind_text(statement, 1, (sosId as NSString).utf8String, -1, nil)
         sqlite3_bind_text(statement, 2, (userId as NSString).utf8String, -1, nil)
         sqlite3_bind_text(statement, 3, (profileId as NSString).utf8String, -1, nil)
-        sqlite3_bind_text(statement, 4, (message as NSString).utf8String, -1, nil)
-        sqlite3_bind_text(statement, 5, (wakeWord as NSString).utf8String, -1, nil)
-        sqlite3_bind_text(statement, 6, (sentToJson as NSString).utf8String, -1, nil)
-        sqlite3_bind_double(statement, 7, lat)
-        sqlite3_bind_double(statement, 8, lng)
-        sqlite3_bind_text(statement, 9, (address as NSString?)?.utf8String, -1, nil)
+        sqlite3_bind_text(statement, 4, (wakeWord as NSString).utf8String, -1, nil)
+        sqlite3_bind_text(statement, 5, (sentToJson as NSString).utf8String, -1, nil)
+        sqlite3_bind_double(statement, 6, lat)
+        sqlite3_bind_double(statement, 7, lng)
+        sqlite3_bind_text(statement, 8, (address as NSString?)?.utf8String, -1, nil)
+        sqlite3_bind_text(statement, 9, ("false" as NSString).utf8String, -1, nil)
         sqlite3_bind_text(statement, 10, ("false" as NSString).utf8String, -1, nil)
-        sqlite3_bind_text(statement, 11, ("false" as NSString).utf8String, -1, nil)
-        sqlite3_bind_text(statement, 12, (timestamp as NSString).utf8String, -1, nil)
-        sqlite3_bind_null(statement, 13)
+        sqlite3_bind_text(statement, 11, (timestamp as NSString).utf8String, -1, nil)
+        sqlite3_bind_null(statement, 12)
 
         let result = sqlite3_step(statement) == SQLITE_DONE
         sqlite3_finalize(statement)
 
-        print("DatabaseHelper: SOS insert \(result ? "succeeded" : "failed")")
+        print("DatabaseHelper:      ✅ SOS Insert: \(result ? "SUCCESS" : "FAILED")")
+        print("DatabaseHelper:   ══════════════════════════════════════")
         return result
     }
 

@@ -7,47 +7,97 @@ class SosHandler: NSObject, CLLocationManagerDelegate {
     private let locationManager = CLLocationManager()
     private var currentLocation: CLLocation?
 
-    override init() {
+    // ⭐ NEW: User context fields
+    private let userId: String
+    private let userName: String
+    private let userEmail: String?
+    private let userPhone: String?
+
+    // ⭐ NEW: Initialize with user context
+    init(userId: String, userName: String, userEmail: String?, userPhone: String?) {
+        self.userId = userId
+        self.userName = userName
+        self.userEmail = userEmail
+        self.userPhone = userPhone
         super.init()
         locationManager.delegate = self
         locationManager.desiredAccuracy = kCLLocationAccuracyBest
     }
 
-    func handleSos(wakeWord: String, profileId: String?, sosMessage: String) {
+    // ⭐ UPDATED: Removed global sosMessage parameter (now per-contact)
+    func handleSos(wakeWord: String, profileId: String?) {
+        print("SosHandler: ══════════════════════════════════════════════════")
+        print("SosHandler: 🚨 handleSos() CALLED")
+        print("SosHandler:    wakeWord: '\(wakeWord)'")
+        print("SosHandler:    profileId: '\(profileId ?? "nil")'")
+        print("SosHandler:    userName: '\(userName)'")
+        print("SosHandler: ══════════════════════════════════════════════════")
+
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
 
+            print("SosHandler: 📋 Step 1: Initializing DB and fetching shareable trusted contacts...")
             let db = DatabaseHelper()
             let contacts = db.getAllTrustedContacts().filter { !($0.phone ?? "").isEmpty }
 
+            print("SosHandler: 📞 Total shareable contacts with phone numbers: \(contacts.count)")
+            for (index, contact) in contacts.enumerated() {
+                print("SosHandler:    Contact[\(index)]: id=\(contact.id), name=\(contact.name ?? ""), phone=\(self.maskPhone(contact.phone)), type=\(contact.contactType ?? ""), shareable=\(contact.shareable), sosMessage='\(contact.sosMessage ?? "")'")
+            }
+
             guard !contacts.isEmpty else {
-                print("SosHandler: No trusted contacts found")
+                print("SosHandler: ⚠️ SOS triggered but no shareable trusted contacts found - ABORTING")
                 return
             }
 
-            // Get location
+            print("SosHandler: 📍 Step 2: Getting location...")
             self.requestLocation()
-
-            // Wait a bit for location
             Thread.sleep(forTimeInterval: 2.0)
 
             let lat = self.currentLocation?.coordinate.latitude ?? 0.0
             let lng = self.currentLocation?.coordinate.longitude ?? 0.0
+            print("SosHandler:    Location: lat=\(lat), lng=\(lng) (location object: \(self.currentLocation != nil))")
+
             let address = self.getAddressFromLocation(lat: lat, lng: lng)
+            print("SosHandler:    Address: '\(address ?? "")'")
 
-            let message = sosMessage.isEmpty ? "Emergency assistance needed!" : sosMessage
-            let profileDetails = profileId.flatMap { db.getInterestProfile(byId: $0) }
+            // ⭐ NEW: Check if manual SOS (no profile lookup needed)
+            let profileDetails: DatabaseHelper.InterestProfile?
+            if profileId == "manual-sos" {
+                print("SosHandler:    ⚠️ Manual SOS detected - skipping profile lookup (no DB record)")
+                profileDetails = nil
+            } else if let pid = profileId {
+                profileDetails = db.getInterestProfile(byId: pid)
+                print("SosHandler:    Profile details loaded: \(profileDetails != nil)")
+            } else {
+                profileDetails = nil
+            }
 
-            print("SosHandler: Preparing messages for \(contacts.count) contacts")
+            print("SosHandler: 📝 Step 3: Building individual messages for \(contacts.count) contacts...")
 
+            // ⭐ NEW: Build individual messages per contact
             var messages: [[String: Any]] = []
+            var recipientMessages: [(contact: DatabaseHelper.TrustedContact, message: String)] = []
 
-            for contact in contacts {
+            for (index, contact) in contacts.enumerated() {
                 let includeLocation = contact.shareLocation
                 let includeProfile = contact.shareProfileDetails
 
+                // ⭐ NEW: Use contact's individual SOS message or fallback
+                let sosMessage = contact.sosMessage?.trimmingCharacters(in: .whitespaces).isEmpty == false
+                    ? contact.sosMessage!
+                    : "Emergency assistance needed!"
+
+                print("SosHandler:    ╔════════════════════════════════════════")
+                print("SosHandler:    Building message for contact[\(index)]: \(contact.name ?? "")")
+                print("SosHandler:       recipientId: \(contact.id)")
+                print("SosHandler:       phone: \(self.maskPhone(contact.phone))")
+                print("SosHandler:       includeLocation: \(includeLocation)")
+                print("SosHandler:       includeProfile: \(includeProfile)")
+                print("SosHandler:       ⭐ Individual sosMessage: '\(sosMessage)'")
+
                 let messageBody = self.buildSosMessage(
-                    sosMessage: message,
+                    sosMessage: sosMessage,
                     wakeWord: wakeWord,
                     latitude: lat,
                     longitude: lng,
@@ -57,30 +107,36 @@ class SosHandler: NSObject, CLLocationManagerDelegate {
                     includeProfile: includeProfile
                 )
 
-                print("SosHandler: SOS → id=\(contact.id) phone=\(contact.phone ?? "") type=\(contact.contactType ?? "") location=\(includeLocation) profile=\(includeProfile)")
+                print("SosHandler:       ✅ Message built. Length: \(messageBody.count) chars")
+                print("SosHandler:       📄 First 150 chars of message:")
+                print("SosHandler:          \(String(messageBody.prefix(150).replacingOccurrences(of: "\n", with: "\\n")))")
+                print("SosHandler:    ╚════════════════════════════════════════")
 
                 messages.append([
                     "recipientId": contact.id,
                     "recipientName": contact.name ?? "",
                     "phone": contact.phone ?? "",
                     "contactType": contact.contactType ?? "sms",
-                    "message": messageBody
+                    "message": messageBody  // ⭐ NEW: Individual message per contact
                 ])
+
+                recipientMessages.append((contact: contact, message: messageBody))
             }
 
-            // Store local SOS history
+            print("SosHandler: 💾 Step 4: Storing local SOS history WITH individual messages...")
             self.storeLocalSosHistory(
                 db: db,
                 profileId: profileId ?? "",
-                message: message,
                 wakeWord: wakeWord,
-                contacts: contacts,
+                recipientMessages: recipientMessages,
                 lat: lat,
                 lng: lng,
                 address: address
             )
 
-            // Send via Firebase
+            print("SosHandler: 📤 Step 5: Preparing Firebase Function payload...")
+            print("SosHandler: 🔥 Step 6: Sending SOS via Firebase Function...")
+            print("SosHandler:    Total messages to send: \(messages.count)")
             self.sendSosViaFirebase(messages: messages, profileId: profileId, wakeWord: wakeWord)
         }
     }
@@ -102,6 +158,7 @@ class SosHandler: NSObject, CLLocationManagerDelegate {
 
     // MARK: - Message Building
 
+    // ⭐ UPDATED: Now includes user context (name, email, phone)
     private func buildSosMessage(
         sosMessage: String,
         wakeWord: String,
@@ -112,11 +169,29 @@ class SosHandler: NSObject, CLLocationManagerDelegate {
         profileDetails: DatabaseHelper.InterestProfile?,
         includeProfile: Bool
     ) -> String {
+        print("SosHandler:          → buildSosMessage() called")
         var message = "🚨 EMERGENCY ALERT 🚨\n\n"
+
+        // ⭐ NEW: Add user name
+        message += "\(userName) needs help!\n\n"
+
         message += sosMessage
         message += "\n\nTriggered by: \"\(wakeWord)\""
 
+        // ⭐ NEW: Add user contact info
+        let hasContactInfo = (userEmail != nil && !userEmail!.isEmpty) || (userPhone != nil && !userPhone!.isEmpty)
+        if hasContactInfo {
+            message += "\n\n👤 Contact:\n"
+            if let email = userEmail, !email.isEmpty {
+                message += "📧 \(email)\n"
+            }
+            if let phone = userPhone, !phone.isEmpty {
+                message += "📱 \(phone)\n"
+            }
+        }
+
         if includeLocation && latitude != 0.0 && longitude != 0.0 {
+            print("SosHandler:             Adding location to message")
             message += "\n\n📍 LOCATION:\n"
             message += "Coordinates: \(latitude), \(longitude)\n"
             message += "Google Maps: https://www.google.com/maps?q=\(latitude),\(longitude)"
@@ -126,7 +201,10 @@ class SosHandler: NSObject, CLLocationManagerDelegate {
             }
         }
 
-        if includeProfile, let profile = profileDetails {
+        // ⭐ NEW: Profile will be nil for "manual-sos" profileId
+        if includeProfile && profileDetails != nil {
+            print("SosHandler:             Adding profile details to message")
+            let profile = profileDetails!
             message += "\n\n👤 PROFILE DETAILS:\n"
 
             if let name = profile.name, !name.isEmpty {
@@ -155,9 +233,10 @@ class SosHandler: NSObject, CLLocationManagerDelegate {
             if let imageUrl = profile.imageUrl, !imageUrl.isEmpty {
                 message += "Image: \(imageUrl)\n"
             }
+        } else if includeProfile && profileDetails == nil {
+            // Profile was requested but not found (e.g., manual-sos)
+            print("SosHandler:             Profile details requested but not available (likely manual SOS)")
         }
-
-        message += "\n\n⚠️ This is an automated emergency alert."
 
         return message
     }
@@ -199,26 +278,42 @@ class SosHandler: NSObject, CLLocationManagerDelegate {
 
     // MARK: - Database Storage
 
+    // ⭐ UPDATED: Store individual messages in sentTo JSON
     private func storeLocalSosHistory(
         db: DatabaseHelper,
         profileId: String,
-        message: String,
         wakeWord: String,
-        contacts: [DatabaseHelper.TrustedContact],
+        recipientMessages: [(contact: DatabaseHelper.TrustedContact, message: String)],
         lat: Double,
         lng: Double,
         address: String?
     ) {
-        // Build recipients JSON
+        print("SosHandler:    → storeLocalSosHistory() called")
+        print("SosHandler:       profileId: '\(profileId)'")
+        print("SosHandler:       wakeWord: '\(wakeWord)'")
+        print("SosHandler:       recipients count: \(recipientMessages.count)")
+
+        // ⭐ UPDATED: Build recipients JSON with individual messages
         var recipientsArray: [[String: String]] = []
 
-        for contact in contacts {
+        for (index, rm) in recipientMessages.enumerated() {
+            print("SosHandler:       ┌─────────────────────────────────────")
+            print("SosHandler:       Building JSON for recipient[\(index)]:")
+            print("SosHandler:          id: \(rm.contact.id)")
+            print("SosHandler:          name: \(rm.contact.name ?? "")")
+            print("SosHandler:          phone: \(maskPhone(rm.contact.phone))")
+            print("SosHandler:          contactType: \(rm.contact.contactType ?? "")")
+            print("SosHandler:          message length: \(rm.message.count)")
+            print("SosHandler:          message preview: \(String(rm.message.prefix(100).replacingOccurrences(of: "\n", with: "\\n")))")
+
             recipientsArray.append([
-                "id": contact.id,
-                "name": contact.name ?? "",
-                "phone": contact.phone ?? "",
-                "contactType": contact.contactType ?? "sms"
+                "id": rm.contact.id,
+                "name": rm.contact.name ?? "",
+                "phone": rm.contact.phone ?? "",
+                "contactType": rm.contact.contactType ?? "sms",
+                "message": rm.message  // ⭐ NEW: Store individual message here
             ])
+            print("SosHandler:       └─────────────────────────────────────")
         }
 
         guard let jsonData = try? JSONSerialization.data(withJSONObject: recipientsArray),
@@ -227,10 +322,13 @@ class SosHandler: NSObject, CLLocationManagerDelegate {
             return
         }
 
+        print("SosHandler:       📦 Full Recipients JSON (first 500 chars):")
+        print("SosHandler:          \(String(jsonString.prefix(500)))")
+
+        // ⭐ UPDATED: Removed 'message' parameter, now using userId
         let success = db.insertSosHistory(
-            userId: "user-id",
+            userId: userId,          // ⭐ NEW: Use actual userId
             profileId: profileId,
-            message: message,
             wakeWord: wakeWord,
             sentToJson: jsonString,
             lat: lat,
@@ -238,12 +336,16 @@ class SosHandler: NSObject, CLLocationManagerDelegate {
             address: address
         )
 
-        print("SosHandler: Local SOS stored: \(success ? "✅" : "❌")")
+        print("SosHandler:       Local SOS stored: \(success ? "✅ SUCCESS" : "❌ FAILED")")
     }
 
     // MARK: - Firebase Function
 
     private func sendSosViaFirebase(messages: [[String: Any]], profileId: String?, wakeWord: String) {
+        print("SosHandler:    ═══════════════════════════════════════════")
+        print("SosHandler:    🔥 sendSosViaFirebaseFunction() STARTED")
+        print("SosHandler:    ═══════════════════════════════════════════")
+
         let functions = Functions.functions(region: "us-central1")
 
         let summary = messages.map { msg -> String in
@@ -252,50 +354,84 @@ class SosHandler: NSObject, CLLocationManagerDelegate {
             return "\(phone):\(type)"
         }.joined(separator: ", ")
 
-        print("SosHandler: sendSosViaFirebase → \(messages.count) msg(s): \(summary)")
+        print("SosHandler:       Messages summary: \(summary)")
+        print("SosHandler:       Total messages: \(messages.count)")
+
+        for (index, msg) in messages.enumerated() {
+            print("SosHandler:       Message[\(index)]:")
+            print("SosHandler:          recipientId: \(msg["recipientId"] ?? "")")
+            print("SosHandler:          recipientName: \(msg["recipientName"] ?? "")")
+            print("SosHandler:          phone: \(maskPhone(msg["phone"] as? String))")
+            print("SosHandler:          contactType: \(msg["contactType"] ?? "")")
+            print("SosHandler:          message length: \((msg["message"] as? String)?.count ?? 0)")
+        }
 
         let data: [String: Any] = ["messages": messages]
+        print("SosHandler:       Data payload prepared. Keys: \(data.keys)")
+        print("SosHandler:       🚀 Calling Firebase Function 'sendSosAlert'...")
 
         functions.httpsCallable("sendSosAlert").call(data) { result, error in
             if let error = error {
-                print("SosHandler: ❌ Firebase Function Failed: \(error)")
+                print("SosHandler:       ❌❌❌ Firebase Function FAILURE CALLBACK")
+                print("SosHandler:       Exception: \(error.localizedDescription)")
                 return
             }
 
-            guard let data = result?.data as? [String: Any] else {
-                print("SosHandler: ❌ Invalid response data")
-                return
-            }
+            print("SosHandler:       ✅✅✅ Firebase Function SUCCESS CALLBACK")
+            self.handleFunctionSuccess(result: result, profileId: profileId, wakeWord: wakeWord)
+        }
 
-            let totalSent = data["totalSent"] as? Int ?? 0
-            let totalFailed = data["totalFailed"] as? Int ?? 0
+        print("SosHandler:       Firebase Function call initiated (async)")
+        print("SosHandler:    ═══════════════════════════════════════════")
+        print("SosHandler:    🔥 sendSosViaFirebaseFunction() ENDED")
+        print("SosHandler:    ═══════════════════════════════════════════")
+    }
 
-            print("SosHandler: Function result: sent=\(totalSent) failed=\(totalFailed)")
+    private func handleFunctionSuccess(result: HTTPSCallableResult?, profileId: String?, wakeWord: String) {
+        print("SosHandler:          ▶▶▶ handleFunctionSuccess() CALLED")
 
-            if let results = data["results"] as? [[String: Any]] {
-                for (index, result) in results.enumerated() {
-                    let phone = result["phone"] as? String
-                    let sms = result["sms"] as? [String: Any]
-                    let whatsapp = result["whatsapp"] as? [String: Any]
+        guard let data = result?.data as? [String: Any] else {
+            print("SosHandler:          ❌ Invalid response data")
+            return
+        }
 
-                    print("SosHandler:   [\(index)] phone=\(self.maskPhone(phone))")
-                    self.logChannelResult(label: "SMS", result: sms)
-                    self.logChannelResult(label: "WA", result: whatsapp)
-                }
-            }
+        print("SosHandler:          Raw result data: \(data)")
 
-            if totalSent > 0 {
-                print("SosHandler: ✅ SOS sent to \(totalSent) contact(s)")
-                self.updateLocalSosAsDelivered(profileId: profileId ?? "", wakeWord: wakeWord)
-            } else {
-                print("SosHandler: ⚠️ All SOS sends failed. Failed: \(totalFailed)")
+        let totalSent = data["totalSent"] as? Int ?? 0
+        let totalFailed = data["totalFailed"] as? Int ?? 0
+
+        print("SosHandler:          ✉️ Function result: totalSent=\(totalSent), totalFailed=\(totalFailed)")
+
+        if let results = data["results"] as? [[String: Any]] {
+            print("SosHandler:          Results array size: \(results.count)")
+
+            for (idx, result) in results.enumerated() {
+                print("SosHandler:          ┌────────────────────────────────")
+                print("SosHandler:          Result[\(idx)]:")
+                let phone = result["phone"] as? String
+                let sms = result["sms"] as? [String: Any]
+                let whatsapp = result["whatsapp"] as? [String: Any]
+
+                print("SosHandler:             phone: \(maskPhone(phone))")
+                logChannelResult(label: "SMS", result: sms)
+                logChannelResult(label: "WhatsApp", result: whatsapp)
+                print("SosHandler:          └────────────────────────────────")
             }
         }
+
+        if totalSent > 0 {
+            print("SosHandler:          ✅✅✅ SOS successfully sent to \(totalSent) contact(s)")
+            updateLocalSosAsDelivered(profileId: profileId ?? "", wakeWord: wakeWord)
+        } else {
+            print("SosHandler:          ⚠️⚠️⚠️ ALL SOS sends FAILED. Failed count: \(totalFailed)")
+        }
+
+        print("SosHandler:          ▶▶▶ handleFunctionSuccess() COMPLETED")
     }
 
     private func logChannelResult(label: String, result: [String: Any]?) {
         guard let result = result else {
-            print("SosHandler:     \(label): null")
+            print("SosHandler:                \(label): null")
             return
         }
 
@@ -304,17 +440,25 @@ class SosHandler: NSObject, CLLocationManagerDelegate {
         let status = result["status"] as? String ?? ""
         let error = result["error"] as? String ?? ""
 
-        print("SosHandler:     \(label): success=\(success) sid=\(sid) status=\(status) error=\(error)")
+        print("SosHandler:                \(label):")
+        print("SosHandler:                   success: \(success)")
+        print("SosHandler:                   sid: \(sid)")
+        print("SosHandler:                   status: \(status)")
+        print("SosHandler:                   error: \(error)")
     }
 
     private func updateLocalSosAsDelivered(profileId: String, wakeWord: String) {
+        print("SosHandler:             → updateLocalSosAsDelivered() called")
+        print("SosHandler:                profileId: '\(profileId)'")
+        print("SosHandler:                wakeWord: '\(wakeWord)'")
+
         let db = DatabaseHelper()
         let success = db.markSosAsDelivered(profileId: profileId, wakeWord: wakeWord)
 
         if success {
-            print("SosHandler: ✅ Marked SOS as delivered")
+            print("SosHandler:                ✅ Marked SOS as delivered")
         } else {
-            print("SosHandler: ❌ Failed to mark SOS as delivered")
+            print("SosHandler:                ❌ Failed to mark SOS as delivered")
         }
     }
 

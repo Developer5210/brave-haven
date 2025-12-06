@@ -11,6 +11,7 @@ import UserNotifications
 
     private var methodChannel: FlutterMethodChannel?
     private var permissionChannel: FlutterMethodChannel?
+    private var manualSosChannel: FlutterMethodChannel?  // ⭐ NEW: Manual SOS channel
     private var audioRecorder: AudioRecorder?
     private var permissionManager: PermissionManager?
 
@@ -42,6 +43,12 @@ import UserNotifications
             binaryMessenger: controller.binaryMessenger
         )
 
+        // ⭐ NEW: Manual SOS method channel
+        manualSosChannel = FlutterMethodChannel(
+            name: "com.mybravehaven.app/manual_sos",
+            binaryMessenger: controller.binaryMessenger
+        )
+
         // Initialize helpers
         audioRecorder = AudioRecorder()
         permissionManager = PermissionManager()
@@ -54,6 +61,11 @@ import UserNotifications
         // Setup method call handler for permissions
         permissionChannel?.setMethodCallHandler { [weak self] (call, result) in
             self?.handlePermissionMethodCall(call: call, result: result)
+        }
+
+        // ⭐ NEW: Setup method call handler for manual SOS
+        manualSosChannel?.setMethodCallHandler { [weak self] (call, result) in
+            self?.handleManualSosMethodCall(call: call, result: result)
         }
 
         // ✅ Check if service was running before app closed/crashed
@@ -89,15 +101,30 @@ import UserNotifications
             }
 
         case "startListeningService":
+            // ⭐ UPDATED: Now extracts and passes user context
             if let args = call.arguments as? [String: Any] {
                 let ttlMinutes = args["ttlMinutes"] as? Int ?? 15
                 let profileId = args["profileId"] as? String ?? ""
-                let message = args["message"] as? String ?? ""
+
+                // ⭐ NEW: Extract user context
+                let userId = args["userId"] as? String ?? ""
+                let userName = args["userName"] as? String ?? "Unknown User"
+                let userEmail = args["userEmail"] as? String
+                let userPhone = args["userPhone"] as? String
+
+                print("AppDelegate: Starting service with user context:")
+                print("   userId: \(userId)")
+                print("   userName: \(userName)")
+                print("   userEmail: \(userEmail ?? "")")
+                print("   userPhone: \(userPhone ?? "")")
 
                 WakeWordService.shared.startService(
                     ttlMinutes: ttlMinutes,
                     profileId: profileId,
-                    sosMessage: message
+                    userId: userId,
+                    userName: userName,
+                    userEmail: userEmail,
+                    userPhone: userPhone
                 )
                 result(nil)
             } else {
@@ -121,6 +148,55 @@ import UserNotifications
                 DispatchQueue.main.async {
                     result(recordingResult)
                 }
+            }
+
+        default:
+            result(FlutterMethodNotImplemented)
+        }
+    }
+
+    // ⭐ NEW: Handle manual SOS method calls
+    private func handleManualSosMethodCall(call: FlutterMethodCall, result: @escaping FlutterResult) {
+        switch call.method {
+        case "triggerManualSos":
+            do {
+                guard let args = call.arguments as? [String: Any] else {
+                    result(FlutterError(code: "INVALID_ARGS", message: "Invalid arguments", details: nil))
+                    return
+                }
+
+                let userId = args["userId"] as? String ?? ""
+                let userName = args["userName"] as? String ?? "Unknown User"
+                let userEmail = args["userEmail"] as? String
+                let userPhone = args["userPhone"] as? String
+
+                print("AppDelegate: Manual SOS triggered:")
+                print("   userId: \(userId)")
+                print("   userName: \(userName)")
+
+                // Create SOS handler with user context
+                let sosHandler = SosHandler(
+                    userId: userId,
+                    userName: userName,
+                    userEmail: userEmail,
+                    userPhone: userPhone
+                )
+
+                // Trigger SOS with "manual-sos" profileId
+                sosHandler.handleSos(
+                    wakeWord: "MANUAL_SOS",
+                    profileId: "manual-sos"
+                )
+
+                result([
+                    "success": true,
+                    "message": "SOS triggered successfully"
+                ])
+
+                print("AppDelegate: ✅ Manual SOS handler invoked successfully")
+            } catch {
+                print("AppDelegate: ❌ Manual SOS error: \(error)")
+                result(FlutterError(code: "SOS_ERROR", message: error.localizedDescription, details: nil))
             }
 
         default:
@@ -177,7 +253,7 @@ import UserNotifications
         }
     }
 
-    // ✅ NEW: Request notification permissions
+    // ✅ Request notification permissions
     private func requestNotificationPermissions() {
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
@@ -191,7 +267,7 @@ import UserNotifications
         }
     }
 
-    // ✅ NEW: Check if service was running and offer to resume
+    // ✅ Check if service was running and offer to resume
     private func checkAndResumeService() {
         let status = WakeWordService.shared.getServiceStatus()
 
@@ -215,7 +291,7 @@ import UserNotifications
         }
     }
 
-    // ✅ NEW: Show notification to resume service
+    // ✅ Show notification to resume service
     private func showResumeServiceNotification(remainingMinutes: Int) {
         let content = UNMutableNotificationContent()
         content.title = "🛡️ Protection Paused"
