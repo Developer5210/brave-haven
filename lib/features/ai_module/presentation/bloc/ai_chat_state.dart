@@ -16,11 +16,19 @@ class AiChatLoaded extends AiChatState {
   final String? retryingMessageId;
   final bool isSendingMessage;
 
+  // Audio playback state - same pattern as EvidenceAndSosHistoryCubit
+  final String? playingAudioPath;
+  final Map<String, int> audioPositions;
+  final Map<String, int> audioDurations;
+
   const AiChatLoaded({
     required this.messages,
     this.errorMessage,
     this.retryingMessageId,
     this.isSendingMessage = false,
+    this.playingAudioPath,
+    this.audioPositions = const {},
+    this.audioDurations = const {},
   });
 
   AiChatLoaded copyWith({
@@ -28,12 +36,21 @@ class AiChatLoaded extends AiChatState {
     String? errorMessage,
     String? retryingMessageId,
     bool? isSendingMessage,
+    String? playingAudioPath,
+    Map<String, int>? audioPositions,
+    Map<String, int>? audioDurations,
+    bool clearPlaying = false,
   }) {
     return AiChatLoaded(
       messages: messages ?? this.messages,
       errorMessage: errorMessage,
       retryingMessageId: retryingMessageId,
       isSendingMessage: isSendingMessage ?? this.isSendingMessage,
+      playingAudioPath: clearPlaying
+          ? null
+          : (playingAudioPath ?? this.playingAudioPath),
+      audioPositions: audioPositions ?? this.audioPositions,
+      audioDurations: audioDurations ?? this.audioDurations,
     );
   }
 }

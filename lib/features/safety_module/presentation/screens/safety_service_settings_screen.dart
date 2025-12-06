@@ -4,8 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
-import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
+import '../../../../core/native_permission_service.dart';
 import '../../../../shared/widgets/app_bar_old.dart';
 import '../bloc/safety_service_settings_cubit.dart';
 import '../bloc/safety_service_settings_state.dart';
@@ -107,6 +108,12 @@ class SafetyServiceSettingsScreen extends StatelessWidget {
                             .read<SafetyServiceSettingsCubit>()
                             .requestAllPermissions();
                       },
+                      onOpenSettings: () async {
+                        await PermissionService.openAppSettings();
+                        if (context.mounted) {
+                          context.read<SafetyServiceSettingsCubit>().refresh();
+                        }
+                      },
                     ),
 
                     const SizedBox(height: 16),
@@ -145,7 +152,7 @@ class SafetyServiceSettingsScreen extends StatelessWidget {
 
                     const SizedBox(height: 16),
 
-                    // 5. Interest Profiles Card
+                    // 5. Partner Profiles Card
                     InterestProfilesStatusCard(
                       count: state.interestProfilesCount,
                       onTap: () =>

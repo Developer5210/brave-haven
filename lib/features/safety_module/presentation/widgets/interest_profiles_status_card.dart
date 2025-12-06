@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../shared/widgets/card_widget.dart';
 
 class InterestProfilesStatusCard extends StatelessWidget {
@@ -46,14 +46,14 @@ class InterestProfilesStatusCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Interest Profiles',
+                  'Partner(s) Profile',
                   style: AppStyles.body(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   hasProfiles
                       ? '$count profile${count > 1 ? 's' : ''} created'
-                      : 'No interest profiles',
+                      : 'No Partner(s) Profile',
                   style: AppStyles.body4(
                     color: hasProfiles
                         ? MyAppColors.textPrimary

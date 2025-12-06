@@ -24,7 +24,7 @@ abstract class MyRouteNames {
   /// Trusted Contacts
   static const trustedEditorScreen = '/trusted-contact-editor';
 
-  /// Interest Profiles
+  /// Partner Profiles
   static const interestProfileEditor = '/interest-profile-editor';
   static const interestProfileView = '/interest-profile-view';
 

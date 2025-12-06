@@ -2,7 +2,9 @@
 
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../../app/themes/app_colors.dart';
@@ -14,7 +16,9 @@ import '../../../../../shared/widgets/ai_module/app_audio_player.dart';
 import '../../../../../shared/widgets/app_avatar.dart';
 import '../../../../../shared/widgets/app_badge.dart';
 import '../../../../../shared/widgets/app_snackbar.dart';
+import '../../../../../shared/widgets/show_image.dart';
 import '../../../domain/entities/evidence_entity.dart';
+import '../../bloc/safety_record_cubit.dart';
 
 class EvidenceCard extends StatelessWidget {
   final EvidenceEntity evidence;
@@ -24,7 +28,6 @@ class EvidenceCard extends StatelessWidget {
   final int currentPosition;
   final int totalDuration;
   final VoidCallback onPlayPause;
-  final VoidCallback onDelete;
   final Function(double, BuildContext) onSeek;
 
   const EvidenceCard({
@@ -36,7 +39,6 @@ class EvidenceCard extends StatelessWidget {
     required this.currentPosition,
     required this.totalDuration,
     required this.onPlayPause,
-    required this.onDelete,
     required this.onSeek,
   }) : super(key: key);
 
@@ -52,12 +54,12 @@ class EvidenceCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppAvatar(
-            name: evidence.profileName ?? 'Unknown',
+          MyShowImage(
+            width: 56,
+            height: 56,
+            imageText: evidence.profileName ?? 'Unknown',
             imageUrl: evidence.profileImageUrl,
             imagePath: evidence.profileImageLocalPath,
-            size: 56,
-            backgroundColor: AppColors.primaryLight,
             onTap: () => _showProfileDialog(context),
           ),
           const SizedBox(width: AppSpacings.md),
@@ -102,7 +104,7 @@ class EvidenceCard extends StatelessWidget {
             children: [
               Text(
                 name.isNotEmpty ? name : 'Profile: ${evidence.profileId}',
-                style: AppTextStyles.h4,
+                style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.normal),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -146,14 +148,15 @@ class EvidenceCard extends StatelessWidget {
         if (evidence.wakeWord.isNotEmpty)
           Row(
             children: [
-              Icon(Icons.check_circle, size: 16, color: AppColors.success),
+              Icon(
+                CupertinoIcons.checkmark_seal,
+                size: 16,
+                color: AppColors.success,
+              ),
               const SizedBox(width: AppSpacings.xs),
               Text(
                 evidence.wakeWord,
-                style: AppTextStyles.label.copyWith(
-                  color: AppColors.success,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTextStyles.label.copyWith(color: AppColors.success),
               ),
             ],
           )
@@ -290,6 +293,13 @@ class EvidenceCard extends StatelessWidget {
           'Audio file not available locally. Please download first.',
         );
         return;
+      }
+
+      // Pause audio if it's currently playing
+      if (isPlaying) {
+        await context.read<EvidenceAndSosHistoryCubit>().pauseAudio();
+        // Small delay to ensure audio is fully paused
+        await Future.delayed(const Duration(milliseconds: 200));
       }
 
       final dt = evidence.lastModifiedAt;

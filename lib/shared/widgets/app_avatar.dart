@@ -10,7 +10,6 @@ class AppAvatar extends StatelessWidget {
   final String? imageUrl;
   final String? imagePath;
   final double size;
-  final Color? backgroundColor;
   final Color? textColor;
   final Widget? badge;
   final VoidCallback? onTap;
@@ -21,7 +20,6 @@ class AppAvatar extends StatelessWidget {
     this.imageUrl,
     this.imagePath,
     this.size = 56,
-    this.backgroundColor,
     this.textColor,
     this.badge,
     this.onTap,
@@ -30,7 +28,6 @@ class AppAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
-    final bgColor = backgroundColor ?? AppColors.primaryLight;
     final txtColor = textColor ?? Colors.white;
 
     return GestureDetector(
@@ -40,7 +37,10 @@ class AppAvatar extends StatelessWidget {
           Container(
             width: size,
             height: size,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: bgColor),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.primaryLight,
+            ),
             child: imagePath != null || imageUrl != null
                 ? ClipOval(
                     child: Image.network(

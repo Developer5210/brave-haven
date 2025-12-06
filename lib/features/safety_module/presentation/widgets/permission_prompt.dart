@@ -1,8 +1,7 @@
 //
 
+import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
-
-import '../../../../shared/widgets/button.dart';
 
 class PermissionPromptWidget extends StatelessWidget {
   final VoidCallback onRequestPermission;
@@ -13,8 +12,8 @@ class PermissionPromptWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10.0),
-      child: MyButtons.basic(
-        title: 'Grant Microphone',
+      child: AppButtons.custom(
+        text: 'Grant Microphone',
         onPressed: onRequestPermission,
       ),
     );

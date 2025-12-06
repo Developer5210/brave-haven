@@ -4,7 +4,7 @@ import 'package:dartz/dartz.dart';
 import '../../../../core/errors/error.dart';
 import '../models/interest_profile_model.dart';
 
-/// Local data source interface for interest profile operations
+/// Local data source interface for Partner Profile operations
 abstract class InterestProfileLocalDatasource {
   /// Save a new profile to local database
   Future<Either<MyError, void>> save(InterestProfileModel profile);

@@ -1,14 +1,14 @@
 import 'dart:async';
 
+import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../shared/widgets/auth_bg_widget.dart';
-import '../../../../shared/widgets/button.dart';
 import '../../../../shared/widgets/custom_field_widget.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../bloc/profile_bloc.dart';
@@ -240,8 +240,9 @@ class _LoginTabState extends State<LoginTab> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                MyButtons.basic(
+                AppButtons.custom(
                   height: 55,
+                  text: isLoading ? 'Logging in...' : 'Sign in',
                   onPressed: isLoading
                       ? () {}
                       : () {
@@ -254,7 +255,6 @@ class _LoginTabState extends State<LoginTab> {
                             );
                           }
                         },
-                  title: isLoading ? 'Logging in...' : 'Sign in',
                 ),
               ],
             ),
@@ -513,8 +513,9 @@ class _SignupTabState extends State<SignupTab> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                MyButtons.basic(
+                AppButtons.custom(
                   height: 55,
+                  text: isLoading ? 'Creating account...' : 'Sign Up',
                   onPressed: () {
                     if (!isLoading) {
                       if (!_agreedToTerms) {
@@ -541,7 +542,6 @@ class _SignupTabState extends State<SignupTab> {
                       }
                     }
                   },
-                  title: isLoading ? 'Creating account...' : 'Sign Up',
                 ),
               ],
             ),
@@ -670,12 +670,9 @@ class _ForgotPasswordTabState extends State<ForgotPasswordTab> {
                   const SpaceH40(),
 
                   // Resend Button with Timer
-                  MyButtons.outline(
+                  AppButtons.custom(
                     height: 55,
-                    borderColor: MyAppColors.primary,
-                    textColor: _remainingSeconds > 0
-                        ? MyAppColors.textGrey
-                        : MyAppColors.primary,
+                    isOutlined: true,
                     onPressed: _remainingSeconds > 0 || isLoading
                         ? () {}
                         : () {
@@ -685,22 +682,22 @@ class _ForgotPasswordTabState extends State<ForgotPasswordTab> {
                               ),
                             );
                           },
-                    title: _remainingSeconds > 0
+                    text: _remainingSeconds > 0
                         ? 'Resend Link (0:${_remainingSeconds.toString().padLeft(2, '0')})'
                         : 'Resend Link',
                   ),
                   const SpaceH16(),
 
                   // Back to Login Button
-                  MyButtons.basic(
+                  AppButtons.custom(
                     height: 55,
+                    text: 'Back to Login',
                     onPressed: () {
                       setState(() {
                         _emailSent = false;
                       });
                       widget.onBackToLogin();
                     },
-                    title: 'Back to Login',
                   ),
                 ],
               ),
@@ -763,7 +760,7 @@ class _ForgotPasswordTabState extends State<ForgotPasswordTab> {
                       ),
                       const SizedBox(height: 32),
 
-                      MyButtons.basic(
+                      AppButtons.custom(
                         height: 55,
                         onPressed: isLoading
                             ? () {}
@@ -776,7 +773,7 @@ class _ForgotPasswordTabState extends State<ForgotPasswordTab> {
                                   );
                                 }
                               },
-                        title: isLoading ? 'Sending...' : 'Send Reset Link',
+                        text: isLoading ? 'Sending...' : 'Send Reset Link',
                       ),
                       const SizedBox(height: 16),
 

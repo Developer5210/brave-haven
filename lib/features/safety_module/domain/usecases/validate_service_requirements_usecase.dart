@@ -112,7 +112,7 @@ class ValidateServiceRequirementsUseCase
         missingItems.add('At least one shareable trusted contact is required');
       }
 
-      // 5. Check Interest Profiles
+      // 5. Check Partner Profiles
       bool hasProfiles = false;
       int profilesCount = 0;
       final profilesResult = await getAllInterestProfiles(param: null);
@@ -121,7 +121,7 @@ class ValidateServiceRequirementsUseCase
         hasProfiles = profiles.isNotEmpty;
       });
       if (!hasProfiles) {
-        missingItems.add('At least one interest profile is required');
+        missingItems.add('At least one Partner Profile is required');
       }
 
       final isReady = missingItems.isEmpty;

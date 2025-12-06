@@ -95,7 +95,7 @@ void setupServiceLocator() {
   // ========== Trusted Contacts Feature ==========
   _trustedContacts();
 
-  // ========== Interest Profile Feature ==========
+  // ========== Partner Profile Feature ==========
   _interestProfile();
 
   // ========== Wake Words Feature ==========

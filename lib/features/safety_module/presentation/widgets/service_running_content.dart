@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 
 class ServiceRunningContent extends StatelessWidget {
   final String profileName;
@@ -101,7 +101,7 @@ class ServiceRunningContent extends StatelessWidget {
         // Time Display
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 14),
           decoration: BoxDecoration(
             color: Colors.grey.shade50,
             borderRadius: BorderRadius.circular(8),

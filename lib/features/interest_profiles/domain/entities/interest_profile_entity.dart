@@ -2,7 +2,7 @@
 
 import 'social_link_entity.dart';
 
-/// Domain entity representing an interest profile
+/// Domain entity representing an Partner Profile
 class InterestProfileEntity {
   final String profileId;
   final String userId;

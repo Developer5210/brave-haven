@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/routes/route_names.dart';
 import '../../../../core/native_permission_service.dart';
+import '../../../../core/service_locator.dart';
+import '../../../interest_profiles/domain/usecases/interest_profile_usecases.dart';
 import '../../../profile/domain/entities/profile_entity.dart';
+import '../../../safety_module/domain/usecases/safety_words_and_services_usecases.dart';
+import '../../../trusted_contacts/domain/usecases/trusted_contacts_usecases.dart';
 
 /// Native SOS Service
 class NativeSosService {
@@ -30,53 +36,121 @@ class NativeSosService {
   }
 }
 
+/// Requirements Check Result
+class SosRequirementsResult {
+  final bool isValid;
+  final String? missingRequirement;
+
+  const SosRequirementsResult({required this.isValid, this.missingRequirement});
+}
+
 /// Generic Manual SOS Handler - Use from anywhere
 abstract class ManualSosHandler {
-  /// Show SOS Dialog with User (checks location permission first)
+  static final _getAllSafetyWords = sl<GetAllSafetyWordsUseCase>();
+  static final _getAllTrustedContacts = sl<GetAllTrustedContactsUseCase>();
+  static final _getAllInterestProfiles = sl<GetAllInterestProfilesUseCase>();
+
   static Future<void> showSosDialog({
     required BuildContext context,
     required MyUserEntity? user,
   }) async {
-    if (user == null) {
-      _showError(context, 'Please update your profile first!');
+    // Check all requirements
+    final requirementsCheck = await _checkAllRequirements(user: user);
+
+    if (!requirementsCheck.isValid) {
+      if (context.mounted) {
+        _showRequirementsDialog(context, requirementsCheck.missingRequirement!);
+      }
       return;
     }
 
-    // Check location permission
-    final hasLocationPermission =
-        await PermissionService.checkLocationWhenInUsePermission();
-
-    if (!hasLocationPermission) {
-      final shouldRequest = await _showLocationPermissionDialog(context);
-
-      if (shouldRequest == true) {
-        final granted =
-            await PermissionService.requestLocationWhenInUsePermission();
-
-        if (!granted) {
-          _showError(context, 'Location permission is required for SOS');
-          return;
-        }
-      } else {
-        return;
-      }
-    }
-
-    // Show SOS dialog
+    // All requirements met - show SOS confirmation
     if (context.mounted) {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (dialogContext) => _SosDialog(user: user),
+        builder: (dialogContext) => _SosDialog(user: user!),
       );
     }
   }
 
-  /// Show location permission dialog
-  static Future<bool?> _showLocationPermissionDialog(BuildContext context) {
-    return showDialog<bool>(
+  /// Check all safety service requirements
+  static Future<SosRequirementsResult> _checkAllRequirements({
+    required MyUserEntity? user,
+  }) async {
+    // 1. Check user profile
+    if (user == null || user.name.isEmpty) {
+      return const SosRequirementsResult(
+        isValid: false,
+        missingRequirement:
+            'Complete your profile with name, email, and phone number',
+      );
+    }
+
+    // 2. Check permissions
+    final hasMic = await PermissionService.checkMicrophonePermission();
+    final hasLocation =
+        await PermissionService.checkLocationWhenInUsePermission();
+
+    if (!hasMic || !hasLocation) {
+      return const SosRequirementsResult(
+        isValid: false,
+        missingRequirement: 'Grant Microphone and Location permissions',
+      );
+    }
+
+    // 3. Check safety words
+    final wordsResult = await _getAllSafetyWords(param: null);
+    final hasWords = wordsResult.fold(
+      (failure) => false,
+      (words) => words.isNotEmpty,
+    );
+
+    if (!hasWords) {
+      return const SosRequirementsResult(
+        isValid: false,
+        missingRequirement: 'Add at least one safety word',
+      );
+    }
+
+    // 4. Check trusted contacts
+    final contactsResult = await _getAllTrustedContacts(param: null);
+    final hasShareableContacts = contactsResult.fold(
+      (failure) => false,
+      (contacts) => contacts.any((c) => c.shareable),
+    );
+
+    if (!hasShareableContacts) {
+      return const SosRequirementsResult(
+        isValid: false,
+        missingRequirement: 'Add at least one shareable trusted contact',
+      );
+    }
+
+    // 5. Check Partner Profiles
+    final profilesResult = await _getAllInterestProfiles(param: null);
+    final hasProfiles = profilesResult.fold(
+      (failure) => false,
+      (profiles) => profiles.isNotEmpty,
+    );
+
+    if (!hasProfiles) {
+      return const SosRequirementsResult(
+        isValid: false,
+        missingRequirement: 'Add at least one Partner Profile',
+      );
+    }
+
+    return const SosRequirementsResult(isValid: true);
+  }
+
+  /// Show requirements not met dialog
+  static void _showRequirementsDialog(
+    BuildContext context,
+    String missingRequirement,
+  ) {
+    showDialog(
       context: context,
-      barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
@@ -84,35 +158,73 @@ abstract class ManualSosHandler {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.blue.shade50,
+                color: Colors.orange.shade50,
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                Icons.location_on,
-                color: Colors.blue.shade700,
+                Icons.warning_amber_rounded,
+                color: Colors.orange.shade700,
                 size: 24,
               ),
             ),
             const SizedBox(width: 12),
             const Expanded(
               child: Text(
-                'Location Required',
+                'Setup Required',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
           ],
         ),
-        content: const Text(
-          'SOS needs your location to share with emergency contacts. Please grant location permission.',
-          style: TextStyle(fontSize: 15, height: 1.4),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Please complete the safety service setup before sending SOS:',
+              style: TextStyle(fontSize: 15, height: 1.4),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    color: Colors.red.shade700,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      missingRequirement,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.red.shade900,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            onPressed: () => Navigator.pop(ctx),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () {
+              Navigator.pop(ctx);
+              context.pushNamed(MyRouteNames.safetyServiceSettingsScreen);
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blue,
               foregroundColor: Colors.white,
@@ -120,7 +232,7 @@ abstract class ManualSosHandler {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            child: const Text('Grant Permission'),
+            child: const Text('Okay'),
           ),
         ],
       ),

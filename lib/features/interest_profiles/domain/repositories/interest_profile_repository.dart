@@ -4,7 +4,7 @@ import 'package:dartz/dartz.dart';
 import '../../../../core/errors/error.dart';
 import '../entities/interest_profile_entity.dart';
 
-/// Repository interface defining all interest profile operations
+/// Repository interface defining all Partner Profile operations
 abstract class InterestProfileRepository {
   /// Save a new profile
   Future<Either<MyError, void>> saveProfile(InterestProfileEntity profile);

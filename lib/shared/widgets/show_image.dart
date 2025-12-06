@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../app/themes/app_colors.dart';
+
 class MyShowImage extends StatelessWidget {
   final String? imagePath;
   final String? imageUrl;
@@ -51,20 +53,7 @@ class MyShowImage extends StatelessWidget {
           height: height,
           decoration: BoxDecoration(
             shape: shape,
-            gradient: transparentBackground
-                ? null
-                : const LinearGradient(
-                    colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                  ),
-            boxShadow: transparentBackground
-                ? null
-                : [
-                    BoxShadow(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.25),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+            color: AppColors.primaryLight,
           ),
           alignment: Alignment.center,
           child: _buildImage(),
@@ -137,57 +126,16 @@ class MyShowImage extends StatelessWidget {
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(
-        shape: shape,
-        gradient: transparentBackground
-            ? null
-            : const LinearGradient(
-                colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-              ),
-        boxShadow: transparentBackground
-            ? null
-            : [
-                BoxShadow(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.25),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
+      decoration: BoxDecoration(shape: shape, color: AppColors.primaryLight),
       alignment: Alignment.center,
       child: Text(
         _getInitials(),
         style: const TextStyle(
           color: Colors.white,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w500,
           fontSize: 20,
         ),
       ),
     );
   }
 }
-
-// Example usage:
-// CircularImage(
-//   imagePath: '/path/to/local/image.jpg',
-//   size: 60,
-//   onTap: () => print('Image tapped'),
-// )
-//
-// CircularImage(
-//   imageUrl: 'https://example.com/avatar.jpg',
-//   size: 60,
-//   onTap: () => Navigator.push(...),
-// )
-//
-// CircularImage(
-//   imageText: 'John Doe',
-//   size: 60,
-//   backgroundColor: Colors.purple,
-//   onTap: () => showDialog(...),
-// )
-//
-// CircularImage(
-//   size: 60,
-//   backgroundColor: Colors.grey,
-// )

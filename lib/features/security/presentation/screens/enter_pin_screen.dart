@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
+import '../../../../app/themes/app_colors.dart';
 import '../bloc/security_cubit.dart';
 import '../bloc/security_state.dart';
 import '../widgets/pin_input_widget.dart';
@@ -98,12 +99,12 @@ class _EnterPinScreenState extends State<EnterPinScreen> {
               Center(
                 child: TextButton(
                   onPressed: _onForgotPin,
-                  child: const Text(
+                  child: Text(
                     'Forgot PIN?',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF6A4C9C),
+                      color: AppColors.primary,
                     ),
                   ),
                 ),

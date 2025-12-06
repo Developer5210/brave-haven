@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../core/service_locator.dart';
-import '../../../../shared/widgets/button.dart';
+import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../../../profile/domain/usecases/auth_usecases.dart';
 import '../../../profile/presentation/bloc/profile_bloc.dart';
@@ -177,12 +177,12 @@ class _SyncTabContentState extends State<_SyncTabContent> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 40),
-          MyButtons.basic(
+          AppButtons.custom(
             height: 55,
             onPressed: () {
               context.read<SyncBloc>().add(LoadSyncStatusEvent());
             },
-            title: 'Continue',
+            text: 'Continue',
           ),
         ],
       ),
@@ -229,7 +229,7 @@ class _SyncTabContentState extends State<_SyncTabContent> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
-                      MyButtons.basic(
+                      AppButtons.custom(
                         height: 50,
                         onPressed: () async {
                           final userId = await sl<GetCurrentUserIdUseCase>()
@@ -240,7 +240,7 @@ class _SyncTabContentState extends State<_SyncTabContent> {
                             );
                           }
                         },
-                        title: 'Download Now',
+                        text: 'Download Now',
                       ),
                     ],
                   ),
@@ -249,7 +249,7 @@ class _SyncTabContentState extends State<_SyncTabContent> {
               ],
 
               _buildSectionWithStatus(
-                title: 'Interest Profiles',
+                title: 'Partner(s) Profile',
                 subtitle:
                     'Sync data from your saved profiles to get the latest analysis.',
                 unsyncedCount: counts['interest_profiles'] ?? 0,
@@ -279,17 +279,16 @@ class _SyncTabContentState extends State<_SyncTabContent> {
                     (counts['sos_history'] ?? 0),
               ),
               const SizedBox(height: 40),
-              MyButtons.outline(
+              AppButtons.custom(
                 height: 55,
-                textColor: MyAppColors.error,
-                borderColor: MyAppColors.error,
+                isOutlined: true,
                 onPressed: () async {
                   await _showLogoutConfirmation(context);
                 },
-                title: 'Log out',
+                text: 'Log out',
               ),
               const SizedBox(height: 16),
-              MyButtons.basic(
+              AppButtons.custom(
                 height: 55,
                 onPressed: needsDownload
                     ? () async {
@@ -360,7 +359,7 @@ class _SyncTabContentState extends State<_SyncTabContent> {
 
                         context.read<SyncBloc>().add(StartSyncEvent());
                       },
-                title: needsDownload ? 'Download First' : 'Start Sync',
+                text: needsDownload ? 'Download First' : 'Start Sync',
               ),
               const SizedBox(height: 20),
             ],
@@ -631,7 +630,7 @@ class _SyncTabContentState extends State<_SyncTabContent> {
         children: [
           const SizedBox(height: 40),
           _buildSection(
-            title: 'Interest Profiles',
+            title: 'Partner(s) Profile',
             subtitle:
                 'Sync data from your saved profiles to get the latest analysis, insights, and flag updates.',
             statusIcon: Icons.access_time,
@@ -663,17 +662,16 @@ class _SyncTabContentState extends State<_SyncTabContent> {
             statusText: 'Not synced yet',
           ),
           const Spacer(),
-          MyButtons.outline(
+          AppButtons.custom(
             height: 55,
-            textColor: MyAppColors.error,
-            borderColor: MyAppColors.error,
+            isOutlined: true,
             onPressed: () async {
               await _showLogoutConfirmation(context);
             },
-            title: 'Log out',
+            text: 'Log out',
           ),
           const SizedBox(height: 16),
-          MyButtons.basic(
+          AppButtons.custom(
             height: 55,
             onPressed: () async {
               final isLoggedIn = await sl<CheckAuthStateUseCase>().call(
@@ -695,7 +693,7 @@ class _SyncTabContentState extends State<_SyncTabContent> {
 
               context.read<SyncBloc>().add(StartSyncEvent());
             },
-            title: 'Start Sync',
+            text: 'Start Sync',
           ),
           const SizedBox(height: 20),
         ],
@@ -754,14 +752,13 @@ class _SyncTabContentState extends State<_SyncTabContent> {
             textAlign: TextAlign.center,
           ),
           const Spacer(),
-          MyButtons.outline(
+          AppButtons.custom(
             height: 55,
-            textColor: MyAppColors.error,
-            borderColor: MyAppColors.error,
+            isOutlined: true,
             onPressed: () {
               context.read<SyncBloc>().add(CancelSyncEvent());
             },
-            title: 'Cancel Sync',
+            text: 'Cancel Sync',
           ),
           const SizedBox(height: 20),
         ],
@@ -785,12 +782,12 @@ class _SyncTabContentState extends State<_SyncTabContent> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 40),
-          MyButtons.basic(
+          AppButtons.custom(
             height: 55,
             onPressed: () {
               Navigator.pop(context);
             },
-            title: 'Done',
+            text: 'Done',
           ),
         ],
       ),
@@ -813,7 +810,7 @@ class _SyncTabContentState extends State<_SyncTabContent> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 40),
-          MyButtons.basic(
+          AppButtons.custom(
             height: 55,
             onPressed: () async {
               final hasNetwork = await _checkNetwork(context);
@@ -821,7 +818,7 @@ class _SyncTabContentState extends State<_SyncTabContent> {
                 context.read<SyncBloc>().add(RetrySyncEvent());
               }
             },
-            title: 'Retry',
+            text: 'Retry',
           ),
         ],
       ),
@@ -941,7 +938,7 @@ class _SyncTabContentState extends State<_SyncTabContent> {
 
   String _getTableName(String collection) {
     switch (collection) {
-      case 'Interest Profiles':
+      case 'Partner(s) Profile':
         return 'interest_profiles';
       case 'AI Messages':
         return 'ai_messages';
@@ -962,7 +959,7 @@ class _SyncTabContentState extends State<_SyncTabContent> {
 
   String _getIdColumn(String collection) {
     switch (collection) {
-      case 'Interest Profiles':
+      case 'Partner(s) Profile':
         return 'profile_id';
       case 'AI Messages':
         return 'message_id';

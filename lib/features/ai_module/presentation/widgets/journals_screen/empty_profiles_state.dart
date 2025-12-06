@@ -39,7 +39,7 @@ class EmptyProfilesState extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacings.xl),
-                      Text('No Interest Profiles Yet', style: AppTextStyles.h3),
+                      Text('No Partner Profiles Yet', style: AppTextStyles.h3),
                       const SizedBox(height: AppSpacings.sm),
                       Text(
                         'Create profiles to start journaling',

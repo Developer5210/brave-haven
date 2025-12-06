@@ -33,7 +33,7 @@ class SyncRepositoryImpl implements SyncRepository {
   @override
   Stream<SyncProgress> syncAllData() async* {
     try {
-      // 1. Sync Interest Profiles
+      // 1. Sync Partner Profiles
       yield* _syncInterestProfiles();
 
       // 2. Sync Journals (AI Messages)
@@ -83,10 +83,10 @@ class SyncRepositoryImpl implements SyncRepository {
     return allowed.contains(ext) ? ext : fallback;
   }
 
-  // ========== Interest Profiles ==========
+  // ========== Partner Profiles ==========
   Stream<SyncProgress> _syncInterestProfiles() async* {
     yield SyncProgress(
-      currentCollection: 'Interest Profiles',
+      currentCollection: 'Partner(s) Profile',
       totalRecords: 0,
       syncedRecords: 0,
       percentage: 0,
@@ -98,7 +98,7 @@ class SyncRepositoryImpl implements SyncRepository {
     await for (final progress in result.fold(
       (error) async* {
         yield SyncProgress(
-          currentCollection: 'Interest Profiles',
+          currentCollection: 'Partner(s) Profile',
           totalRecords: 0,
           syncedRecords: 0,
           percentage: 0,
@@ -625,7 +625,7 @@ class SyncRepositoryImpl implements SyncRepository {
         status: DownloadStatus.checking,
       );
 
-      // 1. Download Interest Profiles
+      // 1. Download Partner Profiles
       yield* _downloadInterestProfiles(userId);
 
       // 2. Download Journals (AI Messages)
@@ -666,10 +666,10 @@ class SyncRepositoryImpl implements SyncRepository {
     }
   }
 
-  // ========== Download Interest Profiles ==========
+  // ========== Download Partner Profiles ==========
   Stream<DownloadProgress> _downloadInterestProfiles(String userId) async* {
     yield DownloadProgress(
-      currentCollection: 'Interest Profiles',
+      currentCollection: 'Partner(s) Profile',
       totalRecords: 0,
       downloadedRecords: 0,
       percentage: 0,
@@ -699,7 +699,7 @@ class SyncRepositoryImpl implements SyncRepository {
 
         downloaded++;
         yield DownloadProgress(
-          currentCollection: 'Interest Profiles',
+          currentCollection: 'Partner(s) Profile',
           totalRecords: total,
           downloadedRecords: downloaded,
           percentage: total > 0 ? (downloaded / total) * 100 : 100,
@@ -708,7 +708,7 @@ class SyncRepositoryImpl implements SyncRepository {
       }
     } catch (e) {
       yield DownloadProgress(
-        currentCollection: 'Interest Profiles',
+        currentCollection: 'Partner(s) Profile',
         totalRecords: 0,
         downloadedRecords: 0,
         percentage: 0,

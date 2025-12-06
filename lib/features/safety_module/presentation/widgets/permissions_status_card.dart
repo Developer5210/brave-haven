@@ -1,10 +1,10 @@
 // lib/features/safety_module/presentation/widgets/permissions_status_card.dart
 
+import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
-import '../../../../shared/widgets/button.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../shared/widgets/card_widget.dart';
 
 class PermissionsStatusCard extends StatelessWidget {
@@ -12,6 +12,7 @@ class PermissionsStatusCard extends StatelessWidget {
   final bool hasLocationPermission;
   final bool hasBackgroundLocationPermission;
   final VoidCallback onRequestPermissions;
+  final VoidCallback onOpenSettings;
 
   const PermissionsStatusCard({
     super.key,
@@ -19,6 +20,7 @@ class PermissionsStatusCard extends StatelessWidget {
     required this.hasLocationPermission,
     required this.hasBackgroundLocationPermission,
     required this.onRequestPermissions,
+    required this.onOpenSettings,
   });
 
   bool get allGranted => hasMicrophonePermission && hasLocationPermission;
@@ -77,10 +79,24 @@ class PermissionsStatusCard extends StatelessWidget {
           ),
           if (!allGranted) ...[
             const SizedBox(height: 16),
-            MyButtons.basic(
-              height: 45,
-              onPressed: onRequestPermissions,
-              title: 'Grant Permissions',
+            Row(
+              children: [
+                Expanded(
+                  child: AppButtons.custom(
+                    height: 45,
+                    onPressed: onRequestPermissions,
+                    text: 'Request',
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: AppButtons.custom(
+                    height: 45,
+                    onPressed: onOpenSettings,
+                    text: 'Settings',
+                  ),
+                ),
+              ],
             ),
           ],
         ],

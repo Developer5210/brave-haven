@@ -11,10 +11,10 @@ import '../../../../app/themes/colors.dart';
 import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
+import '../../../../shared/widgets/app_confirmation_dialog.dart';
 import '../../domain/entities/trusted_contact_entity.dart';
 import '../widgets/channel_selector.dart';
 import '../widgets/contact_picker_button.dart';
-import '../widgets/delete_dialog.dart';
 import '../widgets/sharing_toggle_card.dart';
 
 class ContactEditorResult {
@@ -78,7 +78,7 @@ class _TrustedContactEditorScreenState
   void _handleDelete() async {
     final shouldDelete = await showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmDeleteDialog(),
+      builder: (context) => AppConfirmationDialog(type: DialogType.delete),
     );
 
     if (shouldDelete == true && mounted) {
@@ -199,8 +199,8 @@ class _TrustedContactEditorScreenState
         const SizedBox(height: 8),
         SharingToggleCard(
           icon: Icons.person_2,
-          title: 'Interest Profile',
-          subtitle: 'Share your interest profile',
+          title: 'Partner Profile',
+          subtitle: 'Share your Partner Profile',
           value: _shareInterestProfile,
           color: MyAppColors.yellow,
           onChanged: (value) {

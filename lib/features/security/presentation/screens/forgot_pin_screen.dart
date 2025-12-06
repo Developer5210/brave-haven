@@ -1,4 +1,5 @@
 // lib/features/security/presentation/screens/forgot_pin_screen.dart
+import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -214,27 +215,7 @@ class _ForgotPinScreenState extends State<ForgotPinScreen> {
           const SizedBox(height: 32),
           ..._buildQuestionFields(),
           const SizedBox(height: 32),
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
-              onPressed: _onVerify,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6A4C9C),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text(
-                'Verify Answers',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
+          AppButtons.custom(text: 'Verify Answers', onPressed: _onVerify),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: _onClear,

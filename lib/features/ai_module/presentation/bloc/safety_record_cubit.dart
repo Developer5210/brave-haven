@@ -1,4 +1,5 @@
 // lib/features/safety_module/presentation/cubits/evidence_history/safety_record_cubit.dart
+// FIXED: No more empty state flash
 
 import 'dart:io';
 
@@ -30,79 +31,112 @@ class EvidenceAndSosHistoryCubit extends Cubit<EvidenceAndSosHistoryState> {
     required this.downloadAudio,
   }) : super(const EvidenceHistoryInitial()) {
     _audioPlayer = ja.AudioPlayer();
+    _setupAudioListeners();
+  }
 
-    // Listen to player state
+  void _setupAudioListeners() {
+    // Listen to player state changes
     _audioPlayer.playerStateStream.listen((playerState) {
       final currentState = state;
       if (currentState is! EvidenceHistoryLoaded) return;
 
       if (currentState.playingAudioPath != null) {
-        final shouldClearState =
-            !playerState.playing ||
+        final isCompleted =
             playerState.processingState == ja.ProcessingState.completed;
+        final isNotPlaying = !playerState.playing;
 
-        if (shouldClearState) {
+        if (isCompleted) {
+          _audioPlayer.seek(Duration.zero);
+          _audioPlayer.pause();
+          emit(currentState.copyWith(clearPlaying: true));
+        } else if (isNotPlaying &&
+            playerState.processingState != ja.ProcessingState.buffering) {
           emit(currentState.copyWith(clearPlaying: true));
         }
       }
     });
 
+    // Listen to duration changes
+    _audioPlayer.durationStream.listen((duration) {
+      final currentState = state;
+      if (currentState is! EvidenceHistoryLoaded) return;
+      if (currentState.playingAudioPath == null) return;
+
+      final durationMs = duration?.inMilliseconds ?? 0;
+      final newDurations = Map<String, int>.from(currentState.audioDurations);
+      newDurations[currentState.playingAudioPath!] = durationMs;
+
+      debugPrint(
+        '🎵 DURATION UPDATE: ${currentState.playingAudioPath} → $durationMs ms',
+      );
+      emit(currentState.copyWith(audioDurations: newDurations));
+    });
+
     // Listen to position updates
     _audioPlayer.positionStream.listen((position) {
       final currentState = state;
-      if (currentState is EvidenceHistoryLoaded &&
-          currentState.playingAudioPath != null) {
-        final newPositions = Map<String, int>.from(currentState.audioPositions);
-        newPositions[currentState.playingAudioPath!] = position.inMilliseconds;
+      if (currentState is! EvidenceHistoryLoaded) return;
+      if (currentState.playingAudioPath == null) return;
 
-        emit(currentState.copyWith(audioPositions: newPositions));
-      }
-    });
+      final newPositions = Map<String, int>.from(currentState.audioPositions);
+      newPositions[currentState.playingAudioPath!] = position.inMilliseconds;
 
-    // Listen to duration
-    _audioPlayer.durationStream.listen((duration) {
-      final currentState = state;
-      if (currentState is EvidenceHistoryLoaded &&
-          currentState.playingAudioPath != null &&
-          duration != null) {
-        final newDurations = Map<String, int>.from(currentState.audioDurations);
-        newDurations[currentState.playingAudioPath!] = duration.inMilliseconds;
-
-        emit(currentState.copyWith(audioDurations: newDurations));
-      }
+      emit(currentState.copyWith(audioPositions: newPositions));
     });
   }
 
-  // ADD THESE TWO METHODS TO YOUR EvidenceAndSosHistoryCubit CLASS
-  // lib/features/safety_module/presentation/cubits/evidence_history/safety_record_cubit.dart
-
-  /// Initialize for a specific profile (no dropdown needed)
+  /// Initialize for a specific profile - FIXED VERSION
   Future<void> initializeForProfile(String profileId) async {
     emit(const EvidenceHistoryLoading());
 
     final profilesResult = await getAllInterestProfiles(param: null);
 
-    profilesResult.fold(
-      (failure) {
+    await profilesResult.fold(
+      (failure) async {
         emit(EvidenceHistoryError(failure.message));
       },
-      (profiles) {
-        emit(
-          EvidenceHistoryLoaded(
-            profiles: profiles,
-            selectedProfileId: profileId,
-            evidence: const [],
-            sos: const [],
-            playingAudioPath: null,
-            downloadProgress: const {},
-            downloadingAudios: const {},
-            audioPositions: const {},
-            audioDurations: const {},
-          ),
-        );
+      (profiles) async {
+        // Load evidence and SOS data FIRST
+        final evidenceResult = await getAllEvidence(param: null);
+        final sosResult = await getAllSos(param: null);
 
-        // Load data for this specific profile
-        loadDataForProfile(profileId);
+        // Handle results
+        await evidenceResult.fold(
+          (failure) async {
+            emit(EvidenceHistoryError(failure.message));
+          },
+          (allEvidence) async {
+            await sosResult.fold(
+              (failure) async {
+                emit(EvidenceHistoryError(failure.message));
+              },
+              (allSos) async {
+                // Filter by profile
+                final filteredEvidence = allEvidence
+                    .where((e) => e.profileId == profileId)
+                    .toList();
+                final filteredSos = allSos
+                    .where((s) => s.profileId == profileId)
+                    .toList();
+
+                // NOW emit with actual data
+                emit(
+                  EvidenceHistoryLoaded(
+                    profiles: profiles,
+                    selectedProfileId: profileId,
+                    evidence: filteredEvidence,
+                    sos: filteredSos,
+                    playingAudioPath: null,
+                    downloadProgress: const {},
+                    downloadingAudios: const {},
+                    audioPositions: const {},
+                    audioDurations: const {},
+                  ),
+                );
+              },
+            );
+          },
+        );
       },
     );
   }
@@ -115,37 +149,76 @@ class EvidenceAndSosHistoryCubit extends Cubit<EvidenceAndSosHistoryState> {
     await loadDataForProfile(profileId);
   }
 
-  /// Initialize - load profiles
+  /// Initialize - load profiles - FIXED VERSION
   Future<void> initialize() async {
     emit(const EvidenceHistoryLoading());
 
     final profilesResult = await getAllInterestProfiles(param: null);
 
-    profilesResult.fold(
-      (failure) {
+    await profilesResult.fold(
+      (failure) async {
         emit(EvidenceHistoryError(failure.message));
       },
-      (profiles) {
-        emit(
-          EvidenceHistoryLoaded(
-            profiles: profiles,
-            selectedProfileId: profiles.isNotEmpty
-                ? profiles.first.profileId
-                : null,
-            evidence: const [],
-            sos: const [],
-            playingAudioPath: null,
-            downloadProgress: const {},
-            downloadingAudios: const {},
-            audioPositions: const {},
-            audioDurations: const {},
-          ),
-        );
-
-        // Load data for first profile
-        if (profiles.isNotEmpty) {
-          loadDataForProfile(profiles.first.profileId);
+      (profiles) async {
+        if (profiles.isEmpty) {
+          // No profiles, emit with empty data
+          emit(
+            EvidenceHistoryLoaded(
+              profiles: profiles,
+              selectedProfileId: null,
+              evidence: const [],
+              sos: const [],
+              playingAudioPath: null,
+              downloadProgress: const {},
+              downloadingAudios: const {},
+              audioPositions: const {},
+              audioDurations: const {},
+            ),
+          );
+          return;
         }
+
+        // Load data for first profile BEFORE emitting
+        final firstProfileId = profiles.first.profileId;
+        final evidenceResult = await getAllEvidence(param: null);
+        final sosResult = await getAllSos(param: null);
+
+        await evidenceResult.fold(
+          (failure) async {
+            emit(EvidenceHistoryError(failure.message));
+          },
+          (allEvidence) async {
+            await sosResult.fold(
+              (failure) async {
+                emit(EvidenceHistoryError(failure.message));
+              },
+              (allSos) async {
+                // Filter by first profile
+                final filteredEvidence = allEvidence
+                    .where((e) => e.profileId == firstProfileId)
+                    .toList();
+                final filteredSos = allSos
+                    .where((s) => s.profileId == firstProfileId)
+                    .toList();
+
+                // Emit with actual data
+                emit(
+                  EvidenceHistoryLoaded(
+                    profiles: profiles,
+                    selectedProfileId: firstProfileId,
+                    evidence: filteredEvidence,
+                    sos: filteredSos,
+                    playingAudioPath: null,
+                    downloadProgress: const {},
+                    downloadingAudios: const {},
+                    audioPositions: const {},
+                    audioDurations: const {},
+                  ),
+                );
+              },
+            );
+          },
+        );
       },
     );
   }
@@ -235,6 +308,30 @@ class EvidenceAndSosHistoryCubit extends Cubit<EvidenceAndSosHistoryState> {
     }
   }
 
+  /// Pause currently playing audio
+  Future<void> pauseAudio() async {
+    try {
+      if (_audioPlayer.playing) {
+        await _audioPlayer.pause();
+      }
+    } catch (e) {
+      debugPrint('Error pausing audio: $e');
+    }
+  }
+
+  /// Stop audio completely
+  Future<void> stopAudio() async {
+    try {
+      await _audioPlayer.stop();
+      final currentState = state;
+      if (currentState is EvidenceHistoryLoaded) {
+        emit(currentState.copyWith(clearPlaying: true));
+      }
+    } catch (e) {
+      debugPrint('Error stopping audio: $e');
+    }
+  }
+
   /// Play/pause audio
   Future<void> playAudio(
     String? audioPath,
@@ -275,10 +372,32 @@ class EvidenceAndSosHistoryCubit extends Cubit<EvidenceAndSosHistoryState> {
         return;
       }
 
-      // Play new audio
+      // Stop current audio and play new one
       await _audioPlayer.stop();
+
+      // Set new audio source
       await _audioPlayer.setFilePath(audioPath);
-      emit(currentState.copyWith(playingAudioPath: audioPath));
+
+      // Get duration immediately after setting file
+      final duration = _audioPlayer.duration;
+      final durationMs = duration?.inMilliseconds ?? 0;
+
+      debugPrint('🎵 PLAYING NEW AUDIO: $audioPath');
+      debugPrint('🎵 INITIAL DURATION: $durationMs ms');
+
+      // Update state with new playing path and initial duration
+      emit(
+        currentState.copyWith(
+          playingAudioPath: audioPath,
+          audioPositions: {...currentState.audioPositions, audioPath: 0},
+          audioDurations: {
+            ...currentState.audioDurations,
+            audioPath: durationMs,
+          },
+        ),
+      );
+
+      // Start playing
       await _audioPlayer.play();
     } catch (e) {
       emit(EvidenceHistoryError('Playback error: $e'));
@@ -351,10 +470,12 @@ class EvidenceAndSosHistoryCubit extends Cubit<EvidenceAndSosHistoryState> {
     double dx,
     BuildContext context,
   ) async {
-    if (audioPath != _audioPlayer.audioSource?.toString()) return;
+    final currentState = state;
+    if (currentState is! EvidenceHistoryLoaded) return;
+    if (currentState.playingAudioPath != audioPath) return;
 
     final duration = _audioPlayer.duration;
-    if (duration == null) return;
+    if (duration == null || duration.inMilliseconds == 0) return;
 
     final box = context.findRenderObject() as RenderBox?;
     if (box == null) return;

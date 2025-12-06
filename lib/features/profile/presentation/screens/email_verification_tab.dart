@@ -1,11 +1,11 @@
 import 'dart:async';
 
+import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
-import '../../../../shared/widgets/button.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../bloc/profile_bloc.dart';
 import '../bloc/profile_event.dart';
@@ -180,7 +180,7 @@ class _EmailVerificationWidgetState extends State<EmailVerificationWidget> {
                 const SpaceH40(),
 
                 // Check Verification Button
-                MyButtons.basic(
+                AppButtons.custom(
                   height: 55,
                   onPressed: isLoading
                       ? () {}
@@ -189,21 +189,16 @@ class _EmailVerificationWidgetState extends State<EmailVerificationWidget> {
                             CheckEmailVerificationEvent(),
                           );
                         },
-                  title: isLoading
+                  text: isLoading
                       ? 'Checking...'
                       : 'I\'ve Verified - Check Now',
                 ),
                 const SpaceH16(),
 
                 // Resend Button with Timer
-                MyButtons.outline(
+                AppButtons.custom(
                   height: 55,
-                  borderColor: _remainingSeconds > 0
-                      ? MyAppColors.textGrey
-                      : MyAppColors.primary,
-                  textColor: _remainingSeconds > 0
-                      ? MyAppColors.textGrey
-                      : MyAppColors.primary,
+                  isOutlined: true,
                   onPressed: _remainingSeconds > 0 || isLoading
                       ? () {}
                       : () {
@@ -211,7 +206,7 @@ class _EmailVerificationWidgetState extends State<EmailVerificationWidget> {
                             SendEmailVerificationEvent(),
                           );
                         },
-                  title: _remainingSeconds > 0
+                  text: _remainingSeconds > 0
                       ? 'Resend Email (0:${_remainingSeconds.toString().padLeft(2, '0')})'
                       : 'Resend Email',
                 ),

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:app/core/constants/assets.dart';
 import 'package:app/core/errors/error.dart';
-import 'package:app/shared/widgets/button.dart';
+import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -341,17 +341,16 @@ class InterestProfileEditorScreenState
               child: Row(
                 children: [
                   Expanded(
-                    child: MyButtons.outline(
-                      height: 50,
-                      title: Strings.cancel,
+                    child: AppButtons.custom(
+                      isOutlined: true,
+                      text: Strings.cancel,
                       onPressed: () => Navigator.pop(context),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: MyButtons.basic(
-                      height: 50,
-                      title: Strings.save,
+                    child: AppButtons.custom(
+                      text: Strings.save,
                       onPressed: _isUploadingImage ? () {} : _onSave,
                     ),
                   ),

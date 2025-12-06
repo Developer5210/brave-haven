@@ -267,7 +267,7 @@ abstract class AppRouter {
       ),
 
       // ============================================================
-      // INTEREST PROFILES ROUTES
+      // Partner ProfileS ROUTES
       // ============================================================
       GoRoute(
         name: MyRouteNames.interestProfileEditor,

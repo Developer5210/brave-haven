@@ -1,3 +1,4 @@
+import 'package:app/app/themes/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/service_locator.dart';
@@ -54,18 +55,18 @@ class _CustomFabWithSosState extends State<CustomFabWithSos> {
         width: 56,
         height: 56,
         decoration: BoxDecoration(
-          color: const Color(0xFF6A4C9C),
+          color: AppColors.primary,
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: AppColors.black.withOpacity(0.2),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Material(
-          color: Colors.transparent,
+          color: AppColors.transparent,
           child: InkWell(
             onTap: _isLoading ? null : widget.onPressed,
             borderRadius: BorderRadius.circular(28),

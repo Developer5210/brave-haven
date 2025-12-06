@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
 import '../../../../core/service_locator.dart';
+import '../../../../shared/widgets/app_confirmation_dialog.dart';
 import '../../../safety_module/presentation/bloc/service_control_cubit.dart';
 import '../../../safety_module/presentation/bloc/service_control_state.dart';
 import '../../../safety_module/presentation/widgets/active_recording_status_banner.dart';
@@ -42,57 +43,27 @@ class _ServiceHomeCardsLoader extends StatelessWidget {
     );
   }
 
-  void _showStopConfirmation(BuildContext context) {
-    showDialog(
+  void _showStopConfirmation(BuildContext context) async {
+    final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Stop Service?'),
-        content: const Text(
-          'Are you sure you want to stop the wake word service?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.read<ServiceControlCubit>().stopServiceAction();
-            },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Stop'),
-          ),
-        ],
-      ),
+      builder: (_) => AppConfirmationDialog(type: DialogType.stop),
     );
+
+    if (ok != true || !context.mounted) return;
+
+    context.read<ServiceControlCubit>().stopServiceAction();
   }
 
-  void _showSaveRecordingConfirmation(BuildContext context) {
-    showDialog(
+  void _showSaveRecordingConfirmation(BuildContext context) async {
+    final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Save Recording?'),
-        content: const Text(
-          'This will stop the current recording and save it. Do you want to continue?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.read<ServiceControlCubit>().saveCurrentRecording();
-              _showSnackBar(context, 'Recording saved successfully!');
-            },
-            style: TextButton.styleFrom(foregroundColor: Colors.green),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
+      builder: (_) => AppConfirmationDialog(type: DialogType.save),
     );
+
+    if (ok != true || !context.mounted) return;
+
+    context.read<ServiceControlCubit>().saveCurrentRecording();
+    _showSnackBar(context, 'Recording saved successfully!');
   }
 
   @override

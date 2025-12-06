@@ -78,7 +78,7 @@ class DatabaseHelper {
       ''');
 
       // ========================================================================
-      // INTEREST PROFILES TABLE
+      // Partner ProfileS TABLE
       // ========================================================================
       b.execute('''
         CREATE TABLE interest_profiles (
@@ -245,7 +245,7 @@ class DatabaseHelper {
         'CREATE INDEX idx_notes_user_secret ON notes(user_id, is_secret)',
       );
 
-      // Interest profiles indexes
+      // Partner Profiles indexes
       b.execute('CREATE INDEX idx_ip_user ON interest_profiles(user_id)');
       b.execute(
         'CREATE INDEX idx_ip_modified ON interest_profiles(last_modified_at)',

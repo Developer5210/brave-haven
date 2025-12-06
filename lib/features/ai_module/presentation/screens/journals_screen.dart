@@ -10,7 +10,6 @@ import '../../../../app/themes/app_spacings.dart';
 import '../../../../app/themes/app_text_styles.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../shared/widgets/app_bar.dart';
-import '../../../../shared/widgets/app_buttons.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../../../shared/widgets/app_error_state.dart';
 import '../../../../shared/widgets/app_loading.dart';
@@ -105,7 +104,6 @@ class MyDailyJournalProfilesScreen extends StatelessWidget {
             ),
           ),
         ),
-        _buildAddButton(context),
       ],
     );
   }
@@ -160,30 +158,7 @@ class MyDailyJournalProfilesScreen extends StatelessWidget {
             ),
           ),
         ),
-
-        // Fixed Add Button
-        _buildAddButton(context),
       ],
-    );
-  }
-
-  Widget _buildAddButton(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacings.xl),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: AppButtons.custom(
-        text: '+ Add Partner',
-        onPressed: () => context.pushNamed(MyRouteNames.interestProfileEditor),
-      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:app/app/themes/app_colors.dart';
+import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,7 +10,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../app/app_lifecycle_manager.dart';
 import '../../../../app/themes/colors.dart';
 import '../../../../app/themes/text_styles.dart';
-import '../../../../shared/widgets/button.dart';
 import '../../../../shared/widgets/custom_field_widget.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../../data/models/profile_model.dart';
@@ -471,7 +471,7 @@ class _ProfileContentState extends State<_ProfileContent> {
                 const SpaceH40(),
 
                 // Save Button
-                MyButtons.basic(
+                AppButtons.custom(
                   height: 55,
                   onPressed: isLoading
                       ? () {}
@@ -496,7 +496,7 @@ class _ProfileContentState extends State<_ProfileContent> {
                             );
                           }
                         },
-                  title: isLoading ? 'Saving...' : 'Save',
+                  text: isLoading ? 'Saving...' : 'Save',
                 ),
               ],
             ),

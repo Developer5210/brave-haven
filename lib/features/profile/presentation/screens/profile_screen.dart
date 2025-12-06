@@ -1,13 +1,12 @@
+import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
 import '../../../../app/themes/text_styles.dart';
-import '../../../../app/themes/colors.dart';
 import '../../../../core/constants/assets.dart';
 import '../../../../shared/widgets/auth_bg_widget.dart';
-import '../../../../shared/widgets/button.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../../../sync/presentation/screens/sync_tab.dart';
 import '../bloc/profile_bloc.dart';
@@ -167,9 +166,9 @@ class GateWayTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: MyButtons.basic(
+                child: AppButtons.custom(
                   height: 50,
-                  title: 'Sign In',
+                  text: 'Sign In',
                   onPressed: () async {
                     final result = await context.pushNamed<bool>(
                       MyRouteNames.loginSignup,
@@ -187,11 +186,10 @@ class GateWayTab extends StatelessWidget {
               ),
               const SpaceW10(),
               Flexible(
-                child: MyButtons.outline(
+                child: AppButtons.custom(
                   height: 50,
-                  borderColor: MyAppColors.primary,
-                  textColor: MyAppColors.primary,
-                  title: 'Create Account',
+                  isOutlined: true,
+                  text: 'Create Account',
                   onPressed: () async {
                     final result = await context.pushNamed<bool>(
                       MyRouteNames.loginSignup,

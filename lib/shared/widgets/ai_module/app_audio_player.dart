@@ -1,4 +1,5 @@
 // lib/shared/widgets/media/app_audio_player.dart
+// DEBUG VERSION - Add this temporarily to see what values are being passed
 
 import 'package:flutter/material.dart';
 
@@ -29,6 +30,7 @@ class AppAudioPlayer extends StatelessWidget {
   }) : super(key: key);
 
   String _formatDuration(int milliseconds) {
+    if (milliseconds <= 0) return '0:00';
     final seconds = milliseconds ~/ 1000;
     final minutes = seconds ~/ 60;
     final secs = seconds % 60;
@@ -37,6 +39,20 @@ class AppAudioPlayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // DEBUG: Print values - Show EVERY update
+    print('🎵 AUDIO PLAYER DEBUG:');
+    print('   isPlaying: $isPlaying');
+    print(
+      '   currentPosition: $currentPosition ms (${_formatDuration(currentPosition)})',
+    );
+    print(
+      '   totalDuration: $totalDuration ms (${_formatDuration(totalDuration)})',
+    );
+    print(
+      '   progress: ${totalDuration > 0 ? (currentPosition / totalDuration * 100).toStringAsFixed(1) : 0}%',
+    );
+    print('   ---');
+
     return Row(
       children: [
         _buildPlayButton(),
@@ -57,7 +73,7 @@ class AppAudioPlayer extends StatelessWidget {
             width: 48,
             height: 48,
             child: CircularProgressIndicator(
-              value: downloadProgress,
+              value: downloadProgress.clamp(0.0, 1.0),
               strokeWidth: 3,
               color: AppColors.primary,
             ),
@@ -98,21 +114,24 @@ class AppAudioPlayer extends StatelessWidget {
         builder: (seekContext, constraints) {
           const radius = 6.0;
           final trackW = constraints.maxWidth - (radius * 2);
-          final max = totalDuration;
-          final cur = currentPosition;
-          final prog = max > 0 ? (cur / max).clamp(0.0, 1.0) : 0.0;
+
+          // Ensure valid values - use max of 1 if duration is 0
+          final max = totalDuration > 0 ? totalDuration.toDouble() : 1.0;
+          final cur = currentPosition.toDouble().clamp(0.0, max);
+          final prog = (cur / max).clamp(0.0, 1.0);
           final thumbX = radius + (trackW * prog);
 
           return GestureDetector(
-            onTapDown: isLocallyAvailable
+            onTapDown: isLocallyAvailable && totalDuration > 0
                 ? (details) => onSeek(details.localPosition.dx, seekContext)
                 : null,
-            onHorizontalDragUpdate: isLocallyAvailable
+            onHorizontalDragUpdate: isLocallyAvailable && totalDuration > 0
                 ? (details) => onSeek(details.localPosition.dx, seekContext)
                 : null,
             child: Stack(
               alignment: Alignment.centerLeft,
               children: [
+                // Background track
                 Positioned(
                   left: radius,
                   right: radius,
@@ -124,10 +143,11 @@ class AppAudioPlayer extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Progress track
                 Positioned(
                   left: radius,
                   child: Container(
-                    width: trackW * prog,
+                    width: (trackW * prog).clamp(0.0, trackW),
                     height: 6,
                     decoration: BoxDecoration(
                       color: AppColors.primary,
@@ -135,9 +155,13 @@ class AppAudioPlayer extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (max > 0)
+                // Thumb
+                if (totalDuration > 0)
                   Positioned(
-                    left: thumbX - radius,
+                    left: (thumbX - radius).clamp(
+                      0.0,
+                      constraints.maxWidth - (radius * 2),
+                    ),
                     child: Container(
                       width: radius * 2,
                       height: radius * 2,
@@ -163,13 +187,19 @@ class AppAudioPlayer extends StatelessWidget {
   }
 
   Widget _buildDuration() {
-    return Text(
-      totalDuration > 0
-          ? _formatDuration(totalDuration)
-          : _formatDuration(currentPosition),
-      style: AppTextStyles.caption.copyWith(
-        color: AppColors.textSecondary,
-        fontWeight: FontWeight.w500,
+    final displayTime = totalDuration > 0
+        ? _formatDuration(totalDuration)
+        : _formatDuration(currentPosition);
+
+    return SizedBox(
+      width: 40,
+      child: Text(
+        displayTime,
+        style: AppTextStyles.caption.copyWith(
+          color: AppColors.textSecondary,
+          fontWeight: FontWeight.w500,
+        ),
+        textAlign: TextAlign.end,
       ),
     );
   }

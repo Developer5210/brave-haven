@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../app/themes/app_colors.dart';
 import '../../../../../app/themes/app_spacings.dart';
 import '../../../../../app/themes/app_text_styles.dart';
-import '../../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../../../../shared/widgets/app_empty_state.dart';
 import '../../../../../shared/widgets/app_error_state.dart';
 import '../../../../../shared/widgets/app_loading.dart';
@@ -146,8 +145,6 @@ class _SafetyRecordsTabState extends State<SafetyRecordsTab>
                   item.evidenceData!.evidenceId,
                 );
               },
-              onDelete: () =>
-                  _showDeleteDialog('evidence', item.evidenceData!.evidenceId),
               onSeek: (dx, ctx) {
                 if (item.evidenceData!.recordingPath != null) {
                   context.read<EvidenceAndSosHistoryCubit>().seekAudio(
@@ -162,10 +159,7 @@ class _SafetyRecordsTabState extends State<SafetyRecordsTab>
         } else {
           return Padding(
             padding: const EdgeInsets.only(bottom: AppSpacings.lg),
-            child: SosCard(
-              sos: item.sosData!,
-              onDelete: () => _showDeleteDialog('sos', item.sosData!.sosId),
-            ),
+            child: SosCard(sos: item.sosData!),
           );
         }
       },
@@ -186,25 +180,6 @@ class _SafetyRecordsTabState extends State<SafetyRecordsTab>
             '• Trigger SOS alerts in emergency situations',
         backgroundColor: AppColors.infoLight,
         iconColor: AppColors.info,
-      ),
-    );
-  }
-
-  void _showDeleteDialog(String type, String id) {
-    showDialog(
-      context: context,
-      builder: (ctx) => ConfirmDialog(
-        title: 'Delete ${type == 'evidence' ? 'Evidence' : 'SOS'}?',
-        message: 'This action cannot be undone.',
-        confirmText: 'Delete',
-        confirmColor: AppColors.error,
-        onConfirm: () {
-          if (type == 'evidence') {
-            context.read<EvidenceAndSosHistoryCubit>().deleteEvidenceById(id);
-          } else {
-            context.read<EvidenceAndSosHistoryCubit>().deleteSosById(id);
-          }
-        },
       ),
     );
   }

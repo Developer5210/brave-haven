@@ -256,7 +256,7 @@ class SyncLocalDatasourceImpl implements SyncLocalDatasource {
       final db = await _dbOrOpen();
       final details = <String, List<String>>{};
 
-      // Interest Profiles
+      // Partner Profiles
       final profiles = await db.query(
         'interest_profiles',
         columns: ['name'],
@@ -264,7 +264,7 @@ class SyncLocalDatasourceImpl implements SyncLocalDatasource {
         whereArgs: ['false'],
       );
       if (profiles.isNotEmpty) {
-        details['Interest Profiles'] = profiles
+        details['Partner(s) Profile'] = profiles
             .map((p) => p['name'] as String? ?? 'Unnamed')
             .toList();
       }

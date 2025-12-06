@@ -129,7 +129,7 @@ class _ManualSosListScreenState extends State<ManualSosListScreen> {
         final sos = _sosList![index];
         return Padding(
           padding: const EdgeInsets.only(bottom: 16),
-          child: SosCard(sos: sos, onDelete: () {}),
+          child: SosCard(sos: sos),
         );
       },
     );

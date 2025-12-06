@@ -8,7 +8,7 @@ import '../../domain/entities/interest_profile_entity.dart';
 import '../../domain/entities/social_link_entity.dart';
 import 'social_link_model.dart';
 
-/// Data model for interest profile with JSON serialization and validation
+/// Data model for Partner Profile with JSON serialization and validation
 class InterestProfileModel {
   final String? profileId;
   final String? userId;

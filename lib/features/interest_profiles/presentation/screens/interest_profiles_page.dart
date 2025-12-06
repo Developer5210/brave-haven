@@ -10,7 +10,7 @@ import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/service_locator.dart';
 import '../../../../shared/widgets/app_buttons.dart';
-import '../../../../shared/widgets/app_confirm_dialog.dart';
+import '../../../../shared/widgets/app_confirmation_dialog.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../../domain/entities/interest_profile_entity.dart';
 import '../bloc/interest_profile_cubit.dart';
@@ -146,7 +146,7 @@ class _InterestProfilesContent extends StatelessWidget {
           data: list[i],
           onView: () => _openView(context, list[i]),
           onEdit: () => _openAddEdit(context, existing: list[i]),
-          onDelete: () => _confirmDelete(context, list[i].profileId),
+          onDelete: () => _confirmDelete(context, list[i]),
         ),
       ),
     );
@@ -179,21 +179,18 @@ class _InterestProfilesContent extends StatelessWidget {
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, String profileId) async {
+  Future<void> _confirmDelete(
+    BuildContext context,
+    InterestProfileEntity entity,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => ConfirmDialog(
-        title: 'Delete Interest Profile',
-        message: 'Do you want to delete this Interest Profile?',
-        confirmText: 'Delete',
-        confirmColor: Colors.red,
-        onConfirm: () {},
-      ),
+      builder: (_) => AppConfirmationDialog(type: DialogType.delete),
     );
 
     if (ok != true || !context.mounted) return;
 
-    context.read<InterestProfileCubit>().deleteProfile(profileId);
+    context.read<InterestProfileCubit>().deleteProfile(entity.profileId);
   }
 
   void _snack(BuildContext context, String msg, {bool isError = false}) {
@@ -240,7 +237,7 @@ class _Empty extends StatelessWidget {
             Text('No profile(s) yet', style: AppStyles.subHeading()),
             const SizedBox(height: 8),
             Text(
-              'Create your first interest profile to get started.',
+              'Create your first Partner Profile to get started.',
               textAlign: TextAlign.center,
               style: AppStyles.body2(color: MyAppColors.textGrey),
             ),

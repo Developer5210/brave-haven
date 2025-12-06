@@ -1,7 +1,8 @@
+import 'package:app/app/themes/app_colors.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 
 class ServiceNotReadyContent extends StatelessWidget {
   final List<String> missingRequirements;
@@ -62,59 +63,59 @@ class ServiceNotReadyContent extends StatelessWidget {
         const SizedBox(height: 14),
 
         // Missing Requirements
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.grey.shade50,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey.shade200, width: 0.5),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Missing Requirements (${missingRequirements.length}):',
-                style: AppStyles.body3(
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey.shade700,
-                  fontSize: 11,
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade50,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey.shade200, width: 0.5),
+            ),
+            child: ListView(
+              children: [
+                Text(
+                  'Missing Requirements (${missingRequirements.length}):',
+                  style: AppStyles.body3(
+                    fontWeight: FontWeight.w500,
+                    color: Colors.grey.shade700,
+                    fontSize: 11,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              ...missingRequirements.map((req) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.only(top: 2),
-                        width: 4,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.amber.shade600,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          req,
-                          style: AppStyles.body3(
-                            color: Colors.grey.shade700,
-                            fontSize: 12,
+                const SizedBox(height: 8),
+                ...missingRequirements.map((req) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          margin: const EdgeInsets.only(top: 2),
+                          width: 4,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.amber.shade600,
+                            shape: BoxShape.circle,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ],
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            req,
+                            style: AppStyles.body3(
+                              color: Colors.grey.shade700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ],
+            ),
           ),
         ),
 
-        const Spacer(),
         const SizedBox(height: 12),
 
         // Action Button at bottom
@@ -133,13 +134,17 @@ class ServiceNotReadyContent extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.settings_outlined, size: 16),
+                Icon(
+                  Icons.settings_outlined,
+                  color: AppColors.primary,
+                  size: 16,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   'Complete Setup',
                   style: AppStyles.body3(
                     fontWeight: FontWeight.w500,
-                    color: MyAppColors.primary,
+                    color: AppColors.primary,
                     fontSize: 13,
                   ),
                 ),

@@ -153,7 +153,7 @@ class ServiceControlCubit extends Cubit<ServiceControlState> {
     if (currentState is! ServiceControlReady) return;
 
     if (currentState.selectedProfileId == null) {
-      emit(const ServiceControlError('Please select an interest profile'));
+      emit(const ServiceControlError('Please select an Partner Profile'));
       await initialize();
       return;
     }

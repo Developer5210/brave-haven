@@ -6,7 +6,7 @@ import '../../../../core/usecases/usecase.dart';
 import '../entities/interest_profile_entity.dart';
 import '../repositories/interest_profile_repository.dart';
 
-/// Save a new interest profile
+/// Save a new Partner Profile
 class SaveInterestProfileUseCase
     implements MyUseCase<Either<MyError, void>, InterestProfileEntity> {
   final InterestProfileRepository _repository;
@@ -21,7 +21,7 @@ class SaveInterestProfileUseCase
   }
 }
 
-/// Update an existing interest profile
+/// Update an existing Partner Profile
 class UpdateInterestProfileUseCase
     implements MyUseCase<Either<MyError, void>, InterestProfileEntity> {
   final InterestProfileRepository _repository;
@@ -36,7 +36,7 @@ class UpdateInterestProfileUseCase
   }
 }
 
-/// Delete an interest profile
+/// Delete an Partner Profile
 class DeleteInterestProfileUseCase
     implements MyUseCase<Either<MyError, void>, String> {
   final InterestProfileRepository _repository;
@@ -49,7 +49,7 @@ class DeleteInterestProfileUseCase
   }
 }
 
-/// Get all interest profiles
+/// Get all Partner Profiles
 class GetAllInterestProfilesUseCase
     implements MyUseCase<Either<MyError, List<InterestProfileEntity>>, void> {
   final InterestProfileRepository _repository;

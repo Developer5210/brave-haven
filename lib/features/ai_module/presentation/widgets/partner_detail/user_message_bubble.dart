@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../app/themes/app_colors.dart';
 import '../../../../../app/themes/app_spacings.dart';
 import '../../../../../app/themes/app_text_styles.dart';
 import '../../../../../core/utils/time_formatter.dart';
+import '../../../../../shared/widgets/ai_module/app_audio_player.dart';
 import '../../../domain/entities/ai_message_entity.dart';
-import 'voice_player_widget.dart';
+import '../../bloc/ai_chat_cubit.dart';
+import '../../bloc/ai_chat_state.dart';
 
 class UserMessageBubble extends StatelessWidget {
   final AiMessageEntity message;
@@ -56,7 +59,38 @@ class UserMessageBubble extends StatelessWidget {
             children: [
               // Voice player or text content
               if (message.isVoiceMessage && message.voicePath != null)
-                VoicePlayerWidget(audioPath: message.voicePath!),
+                BlocBuilder<AiChatCubit, AiChatState>(
+                  builder: (context, state) {
+                    if (state is! AiChatLoaded) {
+                      return const SizedBox.shrink();
+                    }
+
+                    final audioPath = message.voicePath!;
+                    final isPlaying = state.playingAudioPath == audioPath;
+                    final currentPosition =
+                        state.audioPositions[audioPath] ?? 0;
+                    final totalDuration = state.audioDurations[audioPath] ?? 0;
+
+                    return AppAudioPlayer(
+                      isPlaying: isPlaying,
+                      isDownloading: false,
+                      isLocallyAvailable: true,
+                      downloadProgress: 0.0,
+                      currentPosition: currentPosition,
+                      totalDuration: totalDuration,
+                      onPlayPause: () {
+                        context.read<AiChatCubit>().playAudio(audioPath);
+                      },
+                      onSeek: (dx, seekContext) {
+                        context.read<AiChatCubit>().seekAudio(
+                          audioPath,
+                          dx,
+                          seekContext,
+                        );
+                      },
+                    );
+                  },
+                ),
 
               if (!message.isVoiceMessage)
                 Text(

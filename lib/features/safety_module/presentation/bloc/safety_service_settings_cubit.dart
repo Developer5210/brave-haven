@@ -106,7 +106,7 @@ class SafetyServiceSettingsCubit extends Cubit<SafetyServiceSettingsState> {
     });
   }
 
-  /// Load interest profiles count
+  /// Load Partner Profiles count
   Future<SafetyServiceSettingsLoaded> _loadProfiles(
     SafetyServiceSettingsLoaded state,
   ) async {

@@ -1,5 +1,6 @@
 // lib/features/ai_module/presentation/widgets/partner_detail/sos_card_redesigned.dart
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -12,15 +13,14 @@ import '../../../../../shared/widgets/app_avatar.dart';
 import '../../../../../shared/widgets/app_badge.dart';
 import '../../../../../shared/widgets/app_buttons.dart';
 import '../../../../../shared/widgets/app_snackbar.dart';
+import '../../../../../shared/widgets/show_image.dart';
 import '../../../data/models/sos_recipient_model.dart';
 import '../../../domain/entities/sos_entity.dart';
 
 class SosCard extends StatelessWidget {
   final SosEntity sos;
-  final VoidCallback onDelete;
 
-  const SosCard({Key? key, required this.sos, required this.onDelete})
-    : super(key: key);
+  const SosCard({Key? key, required this.sos}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -36,26 +36,13 @@ class SosCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppAvatar(
-            name: name.isNotEmpty ? name : 'Unknown',
+          MyShowImage(
+            width: 56,
+            height: 56,
+            imageText: sos.profileName ?? 'Unknown',
             imageUrl: sos.profileImageUrl,
             imagePath: sos.profileImageLocalPath,
-            size: 56,
-            backgroundColor: AppColors.primaryLight,
             onTap: () => _showProfileDialog(context),
-            badge: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: AppColors.warning,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
-              ),
-              child: const Icon(
-                Icons.warning_rounded,
-                color: Colors.white,
-                size: 12,
-              ),
-            ),
           ),
           const SizedBox(width: AppSpacings.md),
           Expanded(
@@ -73,6 +60,7 @@ class SosCard extends StatelessWidget {
                 AppButtons.custom(
                   height: 48,
                   isOutlined: true,
+                  transparentBackground: true,
                   text: 'View Details',
                   onPressed: () => _showDetailsDialog(context),
                 ),
@@ -93,7 +81,7 @@ class SosCard extends StatelessWidget {
             children: [
               Text(
                 name.isNotEmpty ? name : 'Profile: ${sos.profileId}',
-                style: AppTextStyles.h4,
+                style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.normal),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -133,14 +121,15 @@ class SosCard extends StatelessWidget {
   Widget _buildWakeWord() {
     return Row(
       children: [
-        Icon(Icons.warning_rounded, size: 16, color: AppColors.error),
+        Icon(
+          CupertinoIcons.exclamationmark_triangle,
+          size: 16,
+          color: AppColors.error,
+        ),
         const SizedBox(width: AppSpacings.xs),
         Text(
           sos.wakeWord,
-          style: AppTextStyles.label.copyWith(
-            color: AppColors.error,
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTextStyles.label.copyWith(color: AppColors.error),
         ),
       ],
     );

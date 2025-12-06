@@ -1,18 +1,18 @@
 // lib/features/security/presentation/widgets/pin_input_widget.dart
+import 'package:app/app/themes/app_colors.dart';
+import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
 
 class PinInputWidget extends StatefulWidget {
   final Function(String) onPinComplete;
   final VoidCallback onButtonPressed;
   final String buttonText;
-  final Color? primaryColor;
 
   const PinInputWidget({
     super.key,
     required this.onPinComplete,
     required this.onButtonPressed,
     required this.buttonText,
-    this.primaryColor,
   });
 
   @override
@@ -22,7 +22,7 @@ class PinInputWidget extends StatefulWidget {
 class _PinInputWidgetState extends State<PinInputWidget> {
   String _pin = '';
 
-  Color get _primaryColor => widget.primaryColor ?? const Color(0xFF6A4C9C);
+  Color get _primaryColor => AppColors.primary;
 
   void _onNumberPressed(String number) {
     if (_pin.length < 4) {
@@ -48,7 +48,10 @@ class _PinInputWidgetState extends State<PinInputWidget> {
       children: [
         _buildPinDisplay(),
         const SizedBox(height: 32),
-        _buildActionButton(),
+        AppButtons.custom(
+          text: widget.buttonText,
+          onPressed: widget.onButtonPressed,
+        ),
         const SizedBox(height: 24),
         _buildNumberPad(),
       ],
@@ -78,30 +81,6 @@ class _PinInputWidgetState extends State<PinInputWidget> {
           ),
         );
       }),
-    );
-  }
-
-  Widget _buildActionButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: ElevatedButton(
-        onPressed: widget.onButtonPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: _primaryColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: Text(
-          widget.buttonText,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-      ),
     );
   }
 

@@ -1,13 +1,13 @@
 // lib/features/wake_words/presentation/screens/wake_word_recorder_screen.dart
 
+import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../shared/widgets/app_bar_old.dart';
-import '../../../../shared/widgets/button.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../bloc/safety_word_recorder_cubit.dart';
 import '../bloc/safety_word_recorder_state.dart';
@@ -120,20 +120,21 @@ class _SafetyWordRecorderScreenState extends State<SafetyWordRecorderScreen> {
 
                 // Action buttons (shown when done)
                 if (state is SafetyWordRecorderDone) ...[
-                  MyButtons.basic(
+                  AppButtons.custom(
                     height: 55,
                     onPressed: () {
                       context.read<SafetyWordRecorderCubit>().save('user-id');
                     },
-                    title: 'Save',
+                    text: 'Save',
                   ),
                   SpaceH10(),
-                  MyButtons.outline(
+                  AppButtons.custom(
                     height: 55,
+                    isOutlined: true,
                     onPressed: () {
                       context.read<SafetyWordRecorderCubit>().reset();
                     },
-                    title: 'Try Again',
+                    text: 'Try Again',
                   ),
                 ],
               ],

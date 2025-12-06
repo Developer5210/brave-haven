@@ -5,10 +5,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/assets.dart';
-import '../../../../shared/widgets/app_confirm_dialog.dart';
+import '../../../../shared/widgets/app_confirmation_dialog.dart';
 import '../../../../shared/widgets/card_widget.dart';
 import '../../../../shared/widgets/date_icon.dart';
 import '../../../../shared/widgets/gradient_icon.dart';
@@ -125,13 +125,7 @@ class SafetyWordTile extends StatelessWidget {
   Future<void> _handleDelete(BuildContext context) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => ConfirmDialog(
-        title: 'Delete Safety Word',
-        message: 'Delete "${safetyWord.text}"?',
-        confirmText: 'Yes',
-        confirmColor: MyAppColors.red,
-        onConfirm: () {},
-      ),
+      builder: (_) => AppConfirmationDialog(type: DialogType.delete),
     );
 
     if (ok == true && context.mounted) {

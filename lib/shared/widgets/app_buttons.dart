@@ -50,9 +50,13 @@ abstract class AppButtons {
     required String text,
     required VoidCallback onPressed,
     double fontSize = 16,
+    EdgeInsets? padding,
     bool isOutlined = false,
+    bool transparentBackground = false,
   }) {
-    final bgColor = isOutlined
+    final bgColor = transparentBackground
+        ? Colors.transparent
+        : isOutlined
         ? AppColors.primary.withValues(alpha: 0.15)
         : AppColors.primary;
     final txtColor = isOutlined ? AppColors.primary : Colors.white;
@@ -66,7 +70,9 @@ abstract class AppButtons {
           backgroundColor: bgColor,
           foregroundColor: txtColor,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 12),
+          padding: padding == EdgeInsets.zero
+              ? null
+              : EdgeInsets.symmetric(horizontal: 48, vertical: 12),
           side: isOutlined
               ? BorderSide(color: AppColors.primary, width: 1.5)
               : null,
