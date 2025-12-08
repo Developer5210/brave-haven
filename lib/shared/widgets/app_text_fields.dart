@@ -74,7 +74,10 @@ abstract class AppTextFields {
     );
   }
 
-  static Widget phone({required TextEditingController controller}) {
+  static Widget phone({
+    required TextEditingController controller,
+    bool isRequired = true,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -85,6 +88,43 @@ abstract class AppTextFields {
             child: Row(
               children: [
                 Text('Phone Number', style: AppTextStyles.label),
+                if (isRequired) ...[
+                  SizedBox(width: AppSpacings.xxs),
+                  Text(
+                    '*',
+                    style: AppTextStyles.label.copyWith(color: AppColors.error),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          TextFormField(
+            controller: controller,
+            validator: isRequired ? _validatePhone : null,
+            keyboardType: TextInputType.phone,
+            maxLength: 16,
+            inputFormatters: [PhoneNumberFormatter()],
+            decoration: AppDecorations.inputDecoration(
+              hintText: '+92xxxxxxxxxx',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Widget address({required TextEditingController controller}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 5),
+            child: Row(
+              children: [
+                Text('Address', style: AppTextStyles.label),
                 SizedBox(width: AppSpacings.xxs),
                 Text(
                   '*',
@@ -96,13 +136,10 @@ abstract class AppTextFields {
           const SizedBox(height: 4),
           TextFormField(
             controller: controller,
-            validator: _validatePhone,
-            keyboardType: TextInputType.phone,
-            maxLength: 16,
-            inputFormatters: [PhoneNumberFormatter()],
-            decoration: AppDecorations.inputDecoration(
-              hintText: '+92xxxxxxxxxx',
-            ),
+            validator: _addressVal,
+            keyboardType: TextInputType.streetAddress,
+            maxLength: 100,
+            decoration: AppDecorations.inputDecoration(hintText: 'Address'),
           ),
         ],
       ),
@@ -144,6 +181,47 @@ abstract class AppTextFields {
               hintText: 'Enter your emergency message...',
               borderRadius: BorderRadius.circular(16.0),
             ).copyWith(contentPadding: const EdgeInsets.all(16)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Widget gender({
+    required String? value,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 5),
+            child: Row(
+              children: [
+                Text('Gender', style: AppTextStyles.label),
+                SizedBox(width: AppSpacings.xxs),
+                Text(
+                  '*',
+                  style: AppTextStyles.label.copyWith(color: AppColors.error),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          DropdownButtonFormField<String>(
+            value: value,
+            validator: (v) => v == null ? 'Please select gender' : null,
+            decoration: AppDecorations.inputDecoration(
+              hintText: 'Select Gender',
+            ),
+            items: [
+              'Male',
+              'Female',
+              'Other',
+            ].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+            onChanged: onChanged,
           ),
         ],
       ),
@@ -216,6 +294,15 @@ abstract class AppTextFields {
       return 'Message must not exceed 500 characters';
     }
 
+    return null;
+  }
+
+  static String? _addressVal(String? v) {
+    if (v == null || v.trim().isEmpty) return 'Required';
+    if (v.trim().length < 10) return 'Address must be at least 10 characters';
+    if (!RegExp(r'[a-zA-Z]').hasMatch(v)) {
+      return 'Address must contain letters';
+    }
     return null;
   }
 }

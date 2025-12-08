@@ -1,5 +1,6 @@
 // lib/features/wake_words/presentation/widgets/mic_button.dart
 
+import 'package:app/app/themes/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/themes/colors.dart';
@@ -18,7 +19,7 @@ class MicButton extends StatelessWidget {
         width: 250,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: MyAppColors.lightPrimary2,
+          color: AppColors.primaryLight.withValues(alpha: 0.50),
         ),
         child: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -27,7 +28,7 @@ class MicButton extends StatelessWidget {
             width: 240,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: MyAppColors.lightPrimary,
+              color: AppColors.primaryLight,
             ),
             child: Padding(
               padding: const EdgeInsets.all(8.0),
@@ -36,11 +37,7 @@ class MicButton extends StatelessWidget {
                 width: 230,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [MyAppColors.primary, MyAppColors.primaryDark],
-                    begin: AlignmentDirectional.topStart,
-                    end: AlignmentDirectional.bottomEnd,
-                  ),
+                  color: AppColors.primary,
                 ),
                 child: const Icon(
                   Icons.mic_outlined,

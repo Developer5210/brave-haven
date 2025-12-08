@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:app/app/themes/app_colors.dart';
 import 'package:app/shared/widgets/app_buttons.dart';
+import 'package:app/shared/widgets/app_text_fields.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +11,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../app/app_lifecycle_manager.dart';
 import '../../../../app/themes/colors.dart';
 import '../../../../app/themes/text_styles.dart';
-import '../../../../shared/widgets/custom_field_widget.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../../data/models/profile_model.dart';
 import '../bloc/profile_bloc.dart';
@@ -328,124 +328,15 @@ class _ProfileContentState extends State<_ProfileContent> {
                   ),
                 ),
                 const SpaceH20(),
-
-                // Full Name
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text("Full Name", style: TextStyle(fontSize: 14)),
-                    Text(
-                      "$_nameCharCount/50",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: _nameCharCount > 50 ? Colors.red : Colors.grey,
-                      ),
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 8),
-                CustomTextField(
-                  controller: _nameController,
-                  showCustomPrefixIcon: true,
-                  hintText: 'Your Name',
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]')),
-                    LengthLimitingTextInputFormatter(50),
-                  ],
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your name';
-                    }
-                    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value)) {
-                      return 'Name must contain only alphabets';
-                    }
-                    if (value.trim().length < 2) {
-                      return 'Name must be at least 2 characters';
-                    }
-                    return null;
-                  },
-                ),
+                AppTextFields.name(controller: _nameController),
                 const SizedBox(height: 16),
-
-                // Phone Number
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      "Phone Number (Optional)",
-                      style: TextStyle(fontSize: 14),
-                    ),
-                    Text(
-                      "$_phoneCharCount/16",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: _phoneCharCount > 16 ? Colors.red : Colors.grey,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                CustomTextField(
+                AppTextFields.phone(
                   controller: _phoneController,
-                  inputType: TextInputType.phone,
-                  showCustomPrefixIcon: true,
-                  hintText: '+1234567890',
-                  inputFormatters: [
-                    PhoneNumberFormatter(),
-                    LengthLimitingTextInputFormatter(16),
-                  ],
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return null;
-                    }
-
-                    final cleaned = value.replaceAll(' ', '');
-
-                    if (!cleaned.startsWith('+')) {
-                      return 'Phone must start with +';
-                    }
-
-                    if (cleaned.split('+').length - 1 > 1) {
-                      return 'Phone can have only one +';
-                    }
-
-                    final digits = cleaned.substring(1);
-                    if (!RegExp(r'^\d+$').hasMatch(digits)) {
-                      return 'Invalid phone format';
-                    }
-
-                    if (digits.length < 10) {
-                      return 'Phone must be at least 10 digits';
-                    }
-                    if (digits.length > 15) {
-                      return 'Phone must not exceed 15 digits';
-                    }
-
-                    return null;
-                  },
+                  isRequired: false,
                 ),
                 const SizedBox(height: 16),
-
-                // Email
-                const Text("Email Address", style: TextStyle(fontSize: 14)),
-                const SizedBox(height: 8),
-                CustomTextField(
-                  controller: _emailController,
-                  inputType: TextInputType.emailAddress,
-                  showCustomPrefixIcon: true,
-                  hintText: 'Enter Email Address',
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    if (!RegExp(
-                      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                    ).hasMatch(value)) {
-                      return 'Please enter a valid email address';
-                    }
-                    return null;
-                  },
-                ),
+                AppTextFields.email(controller: _emailController),
                 const SizedBox(height: 24),
 
                 // Red Flags Section

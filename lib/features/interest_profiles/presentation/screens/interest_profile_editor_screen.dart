@@ -1,22 +1,20 @@
 import 'dart:io';
 
+import 'package:app/app/themes/app_spacings.dart';
 import 'package:app/core/constants/assets.dart';
 import 'package:app/core/errors/error.dart';
 import 'package:app/shared/widgets/app_buttons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../app/app_lifecycle_manager.dart';
-import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/app_colors.dart';
 import '../../../../app/themes/text_styles.dart';
 import '../../../../core/constants/strings.dart';
-import '../../../../shared/widgets/app_bar_old.dart';
-import '../../../../shared/widgets/app_drop_down.dart';
+import '../../../../shared/widgets/app_bar.dart';
 import '../../../../shared/widgets/app_text_fields.dart';
 import '../../../../shared/widgets/pick_image.dart';
-import '../../../../shared/widgets/spaces.dart';
 import '../../data/models/interest_profile_model.dart';
 import '../../data/models/social_link_model.dart';
 import '../../domain/entities/interest_profile_entity.dart';
@@ -142,7 +140,7 @@ class InterestProfileEditorScreenState
 
   void _showAddSocialSheet() {
     showModalBottomSheet(
-      backgroundColor: MyAppColors.white,
+      backgroundColor: AppColors.white,
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -170,7 +168,10 @@ class InterestProfileEditorScreenState
     final isEdit = widget.entity != null;
 
     return Scaffold(
-      appBar: AppBarWidget(
+      backgroundColor: AppColors.background,
+      appBar: AppBars.simple(
+        context,
+        scrolledUnder: true,
         title: isEdit ? Strings.editPartnerProfile : Strings.addPartnerProfile,
       ),
       body: SafeArea(
@@ -195,13 +196,13 @@ class InterestProfileEditorScreenState
                             children: [
                               CircleAvatar(
                                 radius: 50,
-                                backgroundColor: Colors.grey[200],
+                                backgroundColor: AppColors.primaryLight,
                                 backgroundImage: _getImageProvider(),
                                 child: _getImageProvider() == null
                                     ? const Icon(
                                         Icons.person,
                                         size: 50,
-                                        color: Colors.grey,
+                                        color: AppColors.primaryDark,
                                       )
                                     : null,
                               ),
@@ -210,7 +211,7 @@ class InterestProfileEditorScreenState
                                 Positioned.fill(
                                   child: CircleAvatar(
                                     radius: 50,
-                                    backgroundColor: Colors.black54,
+                                    backgroundColor: AppColors.primaryDark,
                                     child: const SizedBox(
                                       width: 30,
                                       height: 30,
@@ -228,7 +229,7 @@ class InterestProfileEditorScreenState
                                   child: Container(
                                     padding: const EdgeInsets.all(6),
                                     decoration: const BoxDecoration(
-                                      color: MyAppColors.primary,
+                                      color: AppColors.primaryDark,
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(
@@ -244,65 +245,20 @@ class InterestProfileEditorScreenState
                       ),
                       const SizedBox(height: 24),
 
-                      _buildTextField(
-                        _name,
-                        'Full Name',
-                        Icons.person_rounded,
-                        validator: _nameVal,
-                        TextInputType.name,
-                        maxLength: 50,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'^[a-zA-Z\s]*$'),
-                          ),
-                        ],
-                      ),
-                      _buildTextField(
-                        _phone,
-                        'Phone Number',
-                        Icons.phone_rounded,
-                        validator: _phoneVal,
-                        TextInputType.phone,
-                        maxLength: 16,
-                        inputFormatters: [PhoneNumberFormatter()],
-                      ),
-
-                      AppDropdownButton<String>(
-                        label: 'Select Gender',
+                      AppTextFields.name(controller: _name),
+                      SizedBox(height: AppSpacings.xs),
+                      AppTextFields.phone(controller: _phone),
+                      SizedBox(height: AppSpacings.xs),
+                      AppTextFields.email(controller: _email),
+                      SizedBox(height: AppSpacings.xs),
+                      AppTextFields.gender(
                         value: _gender,
-                        isRequired: true,
-                        prefixIcon: const Icon(
-                          Icons.wc_rounded,
-                          color: Colors.grey,
-                        ),
-                        items: ['Male', 'Female', 'Other']
-                            .map(
-                              (e) => DropdownMenuItem(value: e, child: Text(e)),
-                            )
-                            .toList(),
                         onChanged: (v) => setState(() => _gender = v),
-                        validator: (v) =>
-                            v == null ? 'Please select gender' : null,
                       ),
+                      SizedBox(height: AppSpacings.sm),
+                      AppTextFields.address(controller: _address),
 
-                      _buildTextField(
-                        _email,
-                        'Email',
-                        Icons.email_rounded,
-                        validator: _emailVal,
-                        TextInputType.emailAddress,
-                        maxLength: 100,
-                      ),
-                      _buildTextField(
-                        _address,
-                        'Address',
-                        Icons.location_on_rounded,
-                        validator: _addressVal,
-                        TextInputType.streetAddress,
-                        maxLength: 200,
-                      ),
-
-                      const SizedBox(height: 24),
+                      SizedBox(height: AppSpacings.xxl),
 
                       Text('Add social media links', style: AppStyles.body2()),
                       IconButton(
@@ -310,13 +266,13 @@ class InterestProfileEditorScreenState
                         icon: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: MyAppColors.white,
+                            color: AppColors.white,
                             borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: MyAppColors.primary),
+                            border: Border.all(color: AppColors.primary),
                           ),
                           child: const Icon(
                             Icons.add,
-                            color: MyAppColors.primary,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -342,6 +298,7 @@ class InterestProfileEditorScreenState
                 children: [
                   Expanded(
                     child: AppButtons.custom(
+                      height: 50,
                       isOutlined: true,
                       text: Strings.cancel,
                       onPressed: () => Navigator.pop(context),
@@ -350,6 +307,7 @@ class InterestProfileEditorScreenState
                   const SizedBox(width: 12),
                   Expanded(
                     child: AppButtons.custom(
+                      height: 50,
                       text: Strings.save,
                       onPressed: _isUploadingImage ? () {} : _onSave,
                     ),
@@ -370,110 +328,6 @@ class InterestProfileEditorScreenState
       if (file.existsSync()) {
         return FileImage(file);
       }
-    }
-    return null;
-  }
-
-  Widget _buildTextField(
-    TextEditingController controller,
-    String label,
-    IconData icon,
-    TextInputType? keyboardType, {
-    String? Function(String?)? validator,
-    int? maxLength,
-    List<TextInputFormatter>? inputFormatters,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 5),
-            child: Row(
-              children: [
-                Text(
-                  label,
-                  style: AppStyles.body2(color: MyAppColors.themeGrey),
-                ),
-                SpaceW2(),
-                Text('*', style: AppStyles.body3(color: MyAppColors.red)),
-              ],
-            ),
-          ),
-          SpaceH4(),
-          TextFormField(
-            controller: controller,
-            validator: validator,
-            keyboardType: keyboardType,
-            maxLength: maxLength,
-            maxLines: 1,
-            inputFormatters: inputFormatters,
-            decoration: InputDecoration(
-              hintText: label == 'Phone Number' ? '+92xxxxxxxxxx' : label,
-              hintStyle: AppStyles.body2(color: MyAppColors.textLight),
-              prefixIcon: Icon(icon, color: MyAppColors.themeGrey, size: 18),
-              filled: true,
-              fillColor: const Color(0xFFF9FAFB),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 16,
-                horizontal: 12,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String? _nameVal(String? v) {
-    if (v == null || v.trim().isEmpty) return 'Required';
-    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(v)) {
-      return 'Name must contain only alphabets';
-    }
-    if (v.trim().length < 2) return 'Name must be at least 2 characters';
-    return null;
-  }
-
-  String? _phoneVal(String? v) {
-    if (v == null || v.trim().isEmpty) return 'Required';
-    final cleaned = v.replaceAll(' ', '');
-    if (!cleaned.startsWith('+')) {
-      return 'Phone must start with +';
-    }
-    if (cleaned.split('+').length - 1 > 1) {
-      return 'Phone can have only one +';
-    }
-    final digits = cleaned.substring(1);
-    if (!RegExp(r'^\d+$').hasMatch(digits)) {
-      return 'Invalid phone format';
-    }
-    if (digits.length < 10) return 'Phone must be at least 10 digits';
-    if (digits.length > 15) return 'Phone must not exceed 15 digits';
-    return null;
-  }
-
-  String? _emailVal(String? v) {
-    if (v == null || v.trim().isEmpty) return 'Required';
-    if (v.length > 100) return 'Email too long';
-    final emailRegex = RegExp(
-      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-    );
-    if (!emailRegex.hasMatch(v.trim())) {
-      return 'Invalid email format';
-    }
-    return null;
-  }
-
-  String? _addressVal(String? v) {
-    if (v == null || v.trim().isEmpty) return 'Required';
-    if (v.trim().length < 10) return 'Address must be at least 10 characters';
-    if (!RegExp(r'[a-zA-Z]').hasMatch(v)) {
-      return 'Address must contain letters';
     }
     return null;
   }

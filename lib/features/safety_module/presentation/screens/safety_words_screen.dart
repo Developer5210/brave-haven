@@ -1,13 +1,14 @@
+import 'package:app/shared/widgets/app_buttons.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_names.dart';
-import '../../../../app/themes/text_styles.dart';
 import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/text_styles.dart';
 import '../../../../core/native_permission_service.dart';
 import '../../../../shared/widgets/app_bar_old.dart';
-import '../../../../shared/widgets/gradient_icon.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../bloc/safety_words_cubit.dart';
 import '../bloc/safety_words_state.dart';
@@ -163,8 +164,10 @@ class _SafetyWordsScreenState extends State<SafetyWordsScreen>
             : (showHome ? _homeBody() : _permissionBody()),
       ),
       floatingActionButton: showHome
-          ? GradientIconButton(
-              onTap: () async {
+          ? AppButtons.icon(
+              size: 40,
+              icon: CupertinoIcons.mic,
+              onPressed: () async {
                 await context.pushNamed(MyRouteNames.safetyWordsRecorder);
                 if (mounted) {
                   context.read<SafetyWordsCubit>().refreshSafetyWords();

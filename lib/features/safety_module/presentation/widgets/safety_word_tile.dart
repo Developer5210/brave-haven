@@ -2,12 +2,13 @@
 
 import 'dart:io';
 
+import 'package:app/shared/widgets/app_buttons.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../app/themes/colors.dart';
+import '../../../../app/themes/app_colors.dart';
 import '../../../../app/themes/text_styles.dart';
-import '../../../../core/constants/assets.dart';
 import '../../../../shared/widgets/app_confirmation_dialog.dart';
 import '../../../../shared/widgets/card_widget.dart';
 import '../../../../shared/widgets/date_icon.dart';
@@ -40,26 +41,20 @@ class SafetyWordTile extends StatelessWidget {
       child: Column(
         children: [
           Container(
+            padding: EdgeInsets.symmetric(vertical: 12.0),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              color: MyAppColors.lightBlue2,
+              color: AppColors.blueCardBg,
             ),
             child: ListTile(
               leading: _buildActionButton(context),
               title: Text(safetyWord.text, style: AppStyles.body2()),
-              trailing: InkWell(
-                onTap: () => _handleDelete(context),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: MyAppColors.red.withValues(alpha: 0.3),
-                  ),
-                  child: Image.asset(MyAssets.delete, scale: 1.5),
-                ),
+              trailing: AppButtons.icon(
+                isCircle: false,
+                icon: CupertinoIcons.delete,
+                iconColor: AppColors.primaryDark,
+                backgroundColor: AppColors.errorLight,
+                onPressed: () => _handleDelete(context),
               ),
             ),
           ),
@@ -95,10 +90,10 @@ class SafetyWordTile extends StatelessWidget {
     }
 
     if (_isMediaAvailable) {
-      return GradientIconButton(
-        radius: 30,
+      return AppButtons.icon(
+        size: 32,
         icon: isPlaying ? Icons.stop : Icons.play_arrow,
-        onTap: () {
+        onPressed: () {
           context.read<SafetyWordsCubit>().playAudio(
             safetyWord.safetyWordId,
             safetyWord.audioPath,

@@ -1,5 +1,6 @@
 // lib/features/wake_words/presentation/widgets/category_selector.dart
 
+import 'package:app/app/themes/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/themes/text_styles.dart';
@@ -29,6 +30,7 @@ class CategorySelector extends StatelessWidget {
               SizedBox(
                 width: 130,
                 child: RadioListTile<String>(
+                  activeColor: AppColors.primary,
                   contentPadding: EdgeInsets.zero,
                   value: 'sos',
                   groupValue: value,
@@ -40,6 +42,7 @@ class CategorySelector extends StatelessWidget {
               SizedBox(
                 width: 130,
                 child: RadioListTile<String>(
+                  activeColor: AppColors.primary,
                   contentPadding: EdgeInsets.zero,
                   value: 'evidence',
                   groupValue: value,

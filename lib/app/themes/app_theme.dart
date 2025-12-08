@@ -1,25 +1,20 @@
-import 'package:app/app/themes/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'app_colors.dart';
 
 class AppTheme {
   static ThemeData getTheme(BuildContext context) {
     return ThemeData(
       fontFamily: "Inter",
-      primaryColor: MyAppColors.primary,
-      colorScheme: ColorScheme.fromSeed(seedColor: MyAppColors.primary),
+      primaryColor: AppColors.primary,
+      colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
       useMaterial3: true,
-      timePickerTheme: TimePickerThemeData(
-        backgroundColor: MyAppColors.dialogTheme,
-      ),
-      datePickerTheme: DatePickerThemeData(
-        backgroundColor: MyAppColors.dialogTheme,
-      ),
-      scaffoldBackgroundColor: MyAppColors.scaffoldColor,
+      scaffoldBackgroundColor: AppColors.white,
       appBarTheme: AppBarTheme(
-        backgroundColor: MyAppColors.bgColor,
-        shadowColor: MyAppColors.white,
-        surfaceTintColor: MyAppColors.white,
+        // backgroundColor: AppColors.primaryLight,
+        shadowColor: AppColors.white,
+        surfaceTintColor: AppColors.white,
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent, // Change this to transparent
           statusBarIconBrightness: Brightness.dark,

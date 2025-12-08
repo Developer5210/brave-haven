@@ -231,6 +231,7 @@ class _TrustedContactEditorScreenState
         children: [
           Expanded(
             child: AppButtons.custom(
+              height: 50,
               text: Strings.cancel,
               isOutlined: true,
               onPressed: () => Navigator.pop(context),
@@ -239,6 +240,7 @@ class _TrustedContactEditorScreenState
           const SizedBox(width: 12),
           Expanded(
             child: AppButtons.custom(
+              height: 50,
               text: Strings.save,
               onPressed: _handleSave,
             ),

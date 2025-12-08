@@ -10,10 +10,12 @@ import UserNotifications
 @objc class AppDelegate: FlutterAppDelegate {
 
     private var methodChannel: FlutterMethodChannel?
+    private var transcriptionChannel: FlutterMethodChannel?  // ✅ NEW: Add this
     private var permissionChannel: FlutterMethodChannel?
-    private var manualSosChannel: FlutterMethodChannel?  // ⭐ NEW: Manual SOS channel
+    private var manualSosChannel: FlutterMethodChannel?
     private var audioRecorder: AudioRecorder?
     private var permissionManager: PermissionManager?
+    private var fileTranscriptionHandler: FileTranscriptionHandler?  // ✅ NEW: Add this
 
     override func application(
         _ application: UIApplication,
@@ -37,13 +39,19 @@ import UserNotifications
             binaryMessenger: controller.binaryMessenger
         )
 
+        // ✅ NEW: Transcription method channel
+        transcriptionChannel = FlutterMethodChannel(
+            name: "com.wakeword.detector/transcription",
+            binaryMessenger: controller.binaryMessenger
+        )
+
         // Permission method channel
         permissionChannel = FlutterMethodChannel(
             name: "com.wakeword.detector/permissions",
             binaryMessenger: controller.binaryMessenger
         )
 
-        // ⭐ NEW: Manual SOS method channel
+        // Manual SOS method channel
         manualSosChannel = FlutterMethodChannel(
             name: "com.mybravehaven.app/manual_sos",
             binaryMessenger: controller.binaryMessenger
@@ -52,10 +60,16 @@ import UserNotifications
         // Initialize helpers
         audioRecorder = AudioRecorder()
         permissionManager = PermissionManager()
+        fileTranscriptionHandler = FileTranscriptionHandler()  // ✅ NEW: Add this
 
         // Setup method call handler for audio
         methodChannel?.setMethodCallHandler { [weak self] (call, result) in
             self?.handleAudioMethodCall(call: call, result: result)
+        }
+
+        // ✅ NEW: Setup method call handler for transcription
+        transcriptionChannel?.setMethodCallHandler { [weak self] (call, result) in
+            self?.handleTranscriptionMethodCall(call: call, result: result)
         }
 
         // Setup method call handler for permissions
@@ -63,7 +77,7 @@ import UserNotifications
             self?.handlePermissionMethodCall(call: call, result: result)
         }
 
-        // ⭐ NEW: Setup method call handler for manual SOS
+        // Setup method call handler for manual SOS
         manualSosChannel?.setMethodCallHandler { [weak self] (call, result) in
             self?.handleManualSosMethodCall(call: call, result: result)
         }
@@ -84,6 +98,23 @@ import UserNotifications
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
 
+    // ✅ NEW: Handle transcription method calls
+    private func handleTranscriptionMethodCall(call: FlutterMethodCall, result: @escaping FlutterResult) {
+        switch call.method {
+        case "transcribeFile":
+            guard let args = call.arguments as? [String: Any],
+                  let audioPath = args["audioPath"] as? String else {
+                result(FlutterError(code: "INVALID_PATH", message: "Audio path is required", details: nil))
+                return
+            }
+
+            fileTranscriptionHandler?.transcribeFile(audioPath: audioPath, result: result)
+
+        default:
+            result(FlutterMethodNotImplemented)
+        }
+    }
+
     private func handleAudioMethodCall(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "isModelReady":
@@ -101,12 +132,10 @@ import UserNotifications
             }
 
         case "startListeningService":
-            // ⭐ UPDATED: Now extracts and passes user context
             if let args = call.arguments as? [String: Any] {
                 let ttlMinutes = args["ttlMinutes"] as? Int ?? 15
                 let profileId = args["profileId"] as? String ?? ""
 
-                // ⭐ NEW: Extract user context
                 let userId = args["userId"] as? String ?? ""
                 let userName = args["userName"] as? String ?? "Unknown User"
                 let userEmail = args["userEmail"] as? String
@@ -155,7 +184,6 @@ import UserNotifications
         }
     }
 
-    // ⭐ NEW: Handle manual SOS method calls
     private func handleManualSosMethodCall(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "triggerManualSos":
@@ -174,7 +202,6 @@ import UserNotifications
                 print("   userId: \(userId)")
                 print("   userName: \(userName)")
 
-                // Create SOS handler with user context
                 let sosHandler = SosHandler(
                     userId: userId,
                     userName: userName,
@@ -182,7 +209,6 @@ import UserNotifications
                     userPhone: userPhone
                 )
 
-                // Trigger SOS with "manual-sos" profileId
                 sosHandler.handleSos(
                     wakeWord: "MANUAL_SOS",
                     profileId: "manual-sos"
@@ -253,7 +279,6 @@ import UserNotifications
         }
     }
 
-    // ✅ Request notification permissions
     private func requestNotificationPermissions() {
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
@@ -267,12 +292,11 @@ import UserNotifications
         }
     }
 
-    // ✅ Check if service was running and offer to resume
     private func checkAndResumeService() {
         let status = WakeWordService.shared.getServiceStatus()
 
         guard let wasRunning = status["running"] as? Bool,
-              !wasRunning,  // Service not currently running
+              !wasRunning,
               let endsAt = status["endsAt"] as? Int64,
               endsAt > 0 else {
             return
@@ -280,18 +304,13 @@ import UserNotifications
 
         let now = Int64(Date().timeIntervalSince1970 * 1000)
 
-        // Check if service should still be running (TTL not expired)
         if now < endsAt {
             let remainingMinutes = Int((endsAt - now) / 60_000)
-
             print("AppDelegate: ⚠️ Service was running but stopped (remaining: \(remainingMinutes) min)")
-
-            // Show notification to resume
             showResumeServiceNotification(remainingMinutes: remainingMinutes)
         }
     }
 
-    // ✅ Show notification to resume service
     private func showResumeServiceNotification(remainingMinutes: Int) {
         let content = UNMutableNotificationContent()
         content.title = "🛡️ Protection Paused"
@@ -312,16 +331,13 @@ import UserNotifications
         }
     }
 
-    // ✅ Background lifecycle methods
     override func applicationWillResignActive(_ application: UIApplication) {
         print("AppDelegate: 📱 App will resign active (going to background)")
-        // Service continues running via silent audio
     }
 
     override func applicationDidEnterBackground(_ application: UIApplication) {
         print("AppDelegate: 📱 App entered background")
 
-        // ✅ Check if service is running
         let status = WakeWordService.shared.getServiceStatus()
         if let running = status["running"] as? Bool, running {
             print("AppDelegate: ✅ Service running in background with silent audio")
@@ -334,15 +350,12 @@ import UserNotifications
 
     override func applicationDidBecomeActive(_ application: UIApplication) {
         print("AppDelegate: 📱 App became active")
-
-        // ✅ Log audio session state for debugging
         AudioSessionManager.shared.logCurrentState()
     }
 
     override func applicationWillTerminate(_ application: UIApplication) {
         print("AppDelegate: 💀 App will terminate")
 
-        // ✅ Show notification that service stopped
         let status = WakeWordService.shared.getServiceStatus()
         if let running = status["running"] as? Bool, running {
             WakeWordService.shared.stopService()
