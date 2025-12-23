@@ -30,6 +30,7 @@ class InterestProfileCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: CardWidget(
+        onTap: onEdit,
         padding: 10,
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -70,41 +71,46 @@ class InterestProfileCard extends StatelessWidget {
                                 maxLines: 1,
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: synced
-                                    ? MyAppColors.green.withValues(alpha: 0.1)
-                                    : MyAppColors.themeGrey.withValues(
-                                        alpha: 0.1,
-                                      ),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    synced ? Icons.cloud_done : Icons.cloud_off,
-                                    size: 14,
-                                    color: synced
-                                        ? MyAppColors.green
-                                        : MyAppColors.themeGrey,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    synced ? 'Synced' : 'Unsynced',
-                                    style: AppStyles.body3(
-                                      color: synced
-                                          ? MyAppColors.green
-                                          : MyAppColors.themeGrey,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            EditDeleteBn(
+                              isDelete: true,
+                              isView: false,
+                              onTap: onDelete,
                             ),
+                            // Container(
+                            //   padding: const EdgeInsets.symmetric(
+                            //     horizontal: 8,
+                            //     vertical: 4,
+                            //   ),
+                            //   decoration: BoxDecoration(
+                            //     color: synced
+                            //         ? MyAppColors.green.withValues(alpha: 0.1)
+                            //         : MyAppColors.themeGrey.withValues(
+                            //             alpha: 0.1,
+                            //           ),
+                            //     borderRadius: BorderRadius.circular(999),
+                            //   ),
+                            //   child: Row(
+                            //     mainAxisSize: MainAxisSize.min,
+                            //     children: [
+                            //       Icon(
+                            //         synced ? Icons.cloud_done : Icons.cloud_off,
+                            //         size: 14,
+                            //         color: synced
+                            //             ? MyAppColors.green
+                            //             : MyAppColors.themeGrey,
+                            //       ),
+                            //       const SizedBox(width: 4),
+                            //       Text(
+                            //         synced ? 'Synced' : 'Unsynced',
+                            //         style: AppStyles.body3(
+                            //           color: synced
+                            //               ? MyAppColors.green
+                            //               : MyAppColors.themeGrey,
+                            //         ),
+                            //       ),
+                            //     ],
+                            //   ),
+                            // ),
                           ],
                         ),
                       ],
@@ -117,17 +123,17 @@ class InterestProfileCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  if ((data.gender).isNotEmpty)
-                    _InfoChip(icon: Icons.wc_rounded, label: data.gender),
-                  if ((data.address).isNotEmpty)
-                    _InfoChip(
-                      icon: Icons.location_on_outlined,
-                      label: data.address,
-                    ),
+                  // if ((data.gender).isNotEmpty)
+                  //   _InfoChip(icon: Icons.wc_rounded, label: data.gender),
+                  // if ((data.address).isNotEmpty)
+                  //   _InfoChip(
+                  //     icon: Icons.location_on_outlined,
+                  //     label: data.address,
+                  //   ),
                   if ((data.phone).isNotEmpty)
                     _InfoChip(icon: Icons.phone_outlined, label: data.phone),
-                  if ((data.email).isNotEmpty)
-                    _InfoChip(icon: Icons.email_outlined, label: data.email),
+                  // if ((data.email).isNotEmpty)
+                  //   _InfoChip(icon: Icons.email_outlined, label: data.email),
                 ],
               ),
               if ((data.socialLinks).isNotEmpty) ...[
@@ -140,16 +146,16 @@ class InterestProfileCard extends StatelessWidget {
                       .toList(),
                 ),
               ],
-              SpaceH20(),
-              Row(
-                spacing: 10,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  EditDeleteBn(isDelete: false, isView: true, onTap: onView),
-                  EditDeleteBn(isDelete: false, isView: false, onTap: onEdit),
-                  EditDeleteBn(isDelete: true, isView: false, onTap: onDelete),
-                ],
-              ),
+              // SpaceH20(),
+              // Row(
+              //   spacing: 10,
+              //   mainAxisAlignment: MainAxisAlignment.end,
+              //   children: [
+              //     // EditDeleteBn(isDelete: false, isView: true, onTap: onView),
+              //     // EditDeleteBn(isDelete: false, isView: false, onTap: onEdit),
+              //     // EditDeleteBn(isDelete: true, isView: false, onTap: onDelete),
+              //   ],
+              // ),
             ],
           ),
         ),

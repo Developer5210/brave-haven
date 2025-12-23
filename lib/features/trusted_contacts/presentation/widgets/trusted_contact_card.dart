@@ -115,8 +115,8 @@ class TrustedContactCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildInfoRow(Icons.label_outline, _getRelationshipText()),
-        const SizedBox(height: AppSpacings.xs),
+        // _buildInfoRow(Icons.label_outline, _getRelationshipText()),
+        // const SizedBox(height: AppSpacings.xs),
         _buildInfoRow(Icons.phone_outlined, contact.phone),
       ],
     );

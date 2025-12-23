@@ -21,12 +21,18 @@ class EditDeleteBn extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           color: isDelete == true
               ? MyAppColors.red.withValues(alpha: 0.2)
-              : isView == true 
-              ?MyAppColors.blue.withValues(alpha: 0.2)
-              : MyAppColors.yellow.withValues(alpha: 0.2)
+              : isView == true
+              ? MyAppColors.blue.withValues(alpha: 0.2)
+              : MyAppColors.yellow.withValues(alpha: 0.2),
         ),
         child: Image.asset(
-        isDelete == true ? MyAssets.delete : isView == true ? MyAssets.view : MyAssets.edit ,scale: 1.2,),
+          isDelete == true
+              ? MyAssets.delete
+              : isView == true
+              ? MyAssets.view
+              : MyAssets.edit,
+          scale: 1.2,
+        ),
       ),
     );
   }

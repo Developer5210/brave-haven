@@ -11,6 +11,7 @@ import '../../../../app/themes/colors.dart';
 import '../../../../app/themes/text_styles.dart';
 import '../../../../shared/widgets/app_text_fields.dart';
 import '../../../../shared/widgets/custom_field_widget.dart';
+import '../../../../shared/widgets/pick_image.dart';
 import '../../../../shared/widgets/spaces.dart';
 import '../../data/models/profile_model.dart';
 import '../bloc/profile_bloc.dart';
@@ -73,6 +74,26 @@ class _MyProfileTabState extends State<MyProfileTab> {
     });
   }
 
+  // ========== Pick Image (Unified) ==========
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final localPath = await MyPickImage.instance
+          .processImageAndReturnLocalPath(source: source);
+
+      if (localPath != null) {
+        setState(() {
+          _profilePicLocalPath = localPath;
+        });
+        print('✅ Image picked locally at: $localPath');
+      }
+    } catch (e) {
+      print('❌ Error picking image: $e');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error picking image: $e')));
+    }
+  }
+
   // NEW: Simplified image picker - just dispatches event to BLoC
   void _showImagePickerSheet() {
     showModalBottomSheet(
@@ -98,10 +119,7 @@ class _MyProfileTabState extends State<MyProfileTab> {
                 Navigator.pop(context);
                 // Notify lifecycle manager
                 lifecycleManagerKey.currentState?.expectSystemOverlay();
-                // Dispatch event to BLoC
-                context.read<ProfileBloc>().add(
-                  UpdateProfilePictureEvent(source: ImageSource.camera),
-                );
+                _pickImage(ImageSource.camera);
               },
             ),
             ListTile(
@@ -111,10 +129,7 @@ class _MyProfileTabState extends State<MyProfileTab> {
                 Navigator.pop(context);
                 // Notify lifecycle manager
                 lifecycleManagerKey.currentState?.expectSystemOverlay();
-                // Dispatch event to BLoC
-                context.read<ProfileBloc>().add(
-                  UpdateProfilePictureEvent(source: ImageSource.gallery),
-                );
+                _pickImage(ImageSource.gallery);
               },
             ),
             const SizedBox(height: 16),

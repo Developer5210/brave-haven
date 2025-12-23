@@ -20,12 +20,14 @@ class MyPickImage {
     try {
       final XFile? xFile = await _picker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 85,
+        requestFullMetadata: false,
       );
 
       if (xFile == null) return null;
+
       return File(xFile.path);
     } catch (e) {
+      print('Error picking image from gallery: $e');
       return null;
     }
   }
@@ -35,12 +37,14 @@ class MyPickImage {
     try {
       final XFile? xFile = await _picker.pickImage(
         source: ImageSource.camera,
-        imageQuality: 85,
+        requestFullMetadata: false,
       );
 
       if (xFile == null) return null;
+
       return File(xFile.path);
     } catch (e) {
+      print('Error picking image from camera: $e');
       return null;
     }
   }
@@ -66,10 +70,14 @@ class MyPickImage {
         format: CompressFormat.jpeg,
       );
 
-      if (compressedFile == null) return null;
+      if (compressedFile == null) {
+        print('Compression returned null for: ${imageFile.path}');
+        return null;
+      }
 
       return localPath;
     } catch (e) {
+      print('Error compressing and saving image: $e');
       return null;
     }
   }
@@ -83,6 +91,7 @@ class MyPickImage {
       }
       return null;
     } catch (e) {
+      print('Error deleting local image: $e');
       return MyError('Unable to delete local image');
     }
   }
@@ -93,6 +102,7 @@ class MyPickImage {
       final file = File(localPath);
       return await file.exists();
     } catch (e) {
+      print('Error checking if image exists: $e');
       return false;
     }
   }
@@ -117,6 +127,7 @@ class MyPickImage {
 
       return localPath;
     } catch (e) {
+      print('Error processing image: $e');
       return null;
     }
   }

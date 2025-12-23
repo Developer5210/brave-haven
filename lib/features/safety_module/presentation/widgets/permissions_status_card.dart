@@ -23,7 +23,10 @@ class PermissionsStatusCard extends StatelessWidget {
     required this.onOpenSettings,
   });
 
-  bool get allGranted => hasMicrophonePermission && hasLocationPermission;
+  bool get allGranted =>
+      hasMicrophonePermission &&
+      hasLocationPermission &&
+      hasBackgroundLocationPermission;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +95,7 @@ class PermissionsStatusCard extends StatelessWidget {
                 Expanded(
                   child: AppButtons.custom(
                     height: 45,
+
                     onPressed: onOpenSettings,
                     text: 'Settings',
                   ),

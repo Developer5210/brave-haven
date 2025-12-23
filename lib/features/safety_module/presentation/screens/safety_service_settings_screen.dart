@@ -1,8 +1,6 @@
-//
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-
 import '../../../../app/routes/route_names.dart';
 import '../../../../app/themes/colors.dart';
 import '../../../../app/themes/text_styles.dart';

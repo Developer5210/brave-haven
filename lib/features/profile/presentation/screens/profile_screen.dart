@@ -1,213 +1,131 @@
-import 'package:app/shared/widgets/app_buttons.dart';
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../../../shared/widgets/pick_image.dart';
 
-import '../../../../app/routes/route_names.dart';
-import '../../../../app/themes/text_styles.dart';
-import '../../../../core/constants/assets.dart';
-import '../../../../shared/widgets/auth_bg_widget.dart';
-import '../../../../shared/widgets/spaces.dart';
-import '../../../sync/presentation/screens/sync_tab.dart';
-import '../bloc/profile_bloc.dart';
-import '../bloc/profile_event.dart';
-import '../bloc/profile_state.dart';
-import 'email_verification_tab.dart';
-import 'profile_tab.dart';
-
-class MyProfileDetailScreen extends StatelessWidget {
-  const MyProfileDetailScreen({super.key});
+class MyProfileTab extends StatefulWidget {
+  const MyProfileTab({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => ProfileBloc()..add(LoadProfileEvent()),
-      child: const _ProfileDetailContent(),
-    );
-  }
+  State<MyProfileTab> createState() => _MyProfileTabState();
 }
 
-class _ProfileDetailContent extends StatefulWidget {
-  const _ProfileDetailContent();
+class _MyProfileTabState extends State<MyProfileTab> {
+  File? _selectedImage;
+  bool _isLoading = false;
 
-  @override
-  State<_ProfileDetailContent> createState() => _ProfileDetailContentState();
-}
+  // ========== Pick Image (Unified) ==========
+  Future<void> _pickImage(ImageSource source) async {
+    setState(() => _isLoading = true);
 
-class _ProfileDetailContentState extends State<_ProfileDetailContent> {
-  int _selectedTab = 0;
+    try {
+      final localPath = await MyPickImage.instance
+          .processImageAndReturnLocalPath(source: source);
 
-  void _onTabChanged(int index) {
-    setState(() {
-      _selectedTab = index;
-    });
-
-    // Check auth state when switching to Sync tab
-    if (index == 1) {
-      context.read<ProfileBloc>().add(CheckAuthStateEvent());
+      if (localPath != null) {
+        setState(() {
+          _selectedImage = File(localPath);
+        });
+        print('✅ Image saved locally at: $localPath');
+        // Now upload to server if needed
+        // await _uploadToServer(localPath);
+      } else {
+        // Only show error or message if explicitly failed,
+        // silently ignore if user cancelled picker (which returns null)
+        // You might want to distinguish cancel vs error in your service if needed.
+      }
+    } catch (e) {
+      print('❌ Error uploading image: $e');
+      _showError('Error uploading image: $e');
+    } finally {
+      setState(() => _isLoading = false);
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<ProfileBloc, ProfileState>(
-      // listenWhen: (previous, current) {
-      //   // Listen to success and error states for snackbars
-      //   if (current is ProfileSuccess) return true;
-      //   if (current is ProfileError) return true;
-      //   return false;
-      // },
-      // listener: (context, state) {
-      //   // if (state is ProfileSuccess) {
-      //   //   ScaffoldMessenger.of(context).showSnackBar(
-      //   //     SnackBar(
-      //   //       content: Text(state.message),
-      //   //       backgroundColor: Colors.green,
-      //   //       behavior: SnackBarBehavior.floating,
-      //   //     ),
-      //   //   );
-      //   // }
-      //   //
-      //   // if (state is ProfileError) {
-      //   //   ScaffoldMessenger.of(context).showSnackBar(
-      //   //     SnackBar(
-      //   //       content: Text(state.message),
-      //   //       backgroundColor: Colors.red,
-      //   //       behavior: SnackBarBehavior.floating,
-      //   //     ),
-      //   //   );
-      //   // }
-      // },
-      buildWhen: (previous, current) {
-        // Ignore these states - don't rebuild parent
-        if (current is EmailVerificationSent) return false;
-        if (current is EmailVerificationChecked) return false;
-        if (current is ProfileLoading && current.message != null) return false;
-        return true;
-      },
-      builder: (context, state) {
-        final isLoggedIn = _getIsLoggedIn(state);
-        final isEmailVerified = _getIsEmailVerified(state);
-        final userEmail = _getUserEmail(state);
-
-        // Determine what to show in Tab 2 (Data Sync)
-        Widget tab2Content;
-        if (!isLoggedIn) {
-          // Not logged in → show auth gateway
-          tab2Content = const GateWayTab();
-        } else if (!isEmailVerified) {
-          // Logged in but not verified → show verification screen
-          tab2Content = EmailVerificationWidget(email: userEmail ?? '');
-        } else {
-          // Logged in and verified → show sync tab
-          tab2Content = const SyncTab();
-        }
-
-        return AuthBgWidget(
-          showExit: true,
-          isProfile: true,
-          selectedTab: _selectedTab,
-          bnText1: 'My Profile',
-          bnText2: 'Data Sync',
-          pressed1: () => _onTabChanged(0),
-          pressed2: () => _onTabChanged(1),
-          children: [const MyProfileTab(), tab2Content],
-        );
-      },
+  // ========== Show Image Picker Options ==========
+  void _showImagePickerOptions() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text('Camera'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Gallery'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage(ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  bool _getIsLoggedIn(ProfileState state) {
-    if (state is ProfileLoaded) return state.isLoggedIn;
-    if (state is ProfileEmpty) return state.isLoggedIn;
-    if (state is ProfileSuccess) return state.isLoggedIn;
-    if (state is AuthStateChanged) return state.isLoggedIn;
-    return false;
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
-
-  bool _getIsEmailVerified(ProfileState state) {
-    // Also check EmailVerificationChecked state
-    if (state is EmailVerificationChecked && state.isVerified) return true;
-    if (state is ProfileLoaded) return state.isEmailVerified;
-    if (state is ProfileSuccess) return state.isEmailVerified;
-    if (state is AuthStateChanged) return state.isEmailVerified;
-    return false;
-  }
-
-  String? _getUserEmail(ProfileState state) {
-    if (state is ProfileLoaded) return state.user.email;
-    if (state is ProfileSuccess) return state.user?.email;
-    if (state is AuthStateChanged) return state.user.email;
-    return null;
-  }
-}
-
-// ========== Gateway Tab (Not Logged In) ==========
-class GateWayTab extends StatelessWidget {
-  const GateWayTab({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const SpaceH80(),
-          Image.asset(MyAssets.sync),
-          const SpaceH20(),
-          Text(
-            'Please sign in or create an account to access Data Sync. Your account ensures your data stays secure and recoverable.',
-            style: AppStyles.body2(),
-            textAlign: TextAlign.center,
-          ),
-          const SpaceH40(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Scaffold(
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
             children: [
-              Flexible(
-                child: AppButtons.custom(
-                  height: 50,
-                  text: 'Sign In',
-                  onPressed: () async {
-                    final result = await context.pushNamed<bool>(
-                      MyRouteNames.loginSignup,
-                      extra: {
-                        'bloc': context.read<ProfileBloc>(),
-                        'initialTab': 0,
-                      },
-                    );
-
-                    if (result == true && context.mounted) {
-                      context.read<ProfileBloc>().add(LoadProfileEvent());
-                    }
-                  },
+              // Profile Picture Display
+              GestureDetector(
+                onTap: _showImagePickerOptions,
+                child: Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.grey[300],
+                    image: _selectedImage != null
+                        ? DecorationImage(
+                            image: FileImage(_selectedImage!),
+                            fit: BoxFit.cover,
+                          )
+                        : null,
+                  ),
+                  child: _selectedImage == null
+                      ? const Icon(Icons.camera_alt, size: 40)
+                      : _isLoading
+                      ? const CircularProgressIndicator()
+                      : null,
                 ),
               ),
-              const SpaceW10(),
-              Flexible(
-                child: AppButtons.custom(
-                  height: 50,
-                  isOutlined: true,
-                  text: 'Create Account',
-                  onPressed: () async {
-                    final result = await context.pushNamed<bool>(
-                      MyRouteNames.loginSignup,
-                      extra: {
-                        'bloc': context.read<ProfileBloc>(),
-                        'initialTab': 1,
-                      },
-                    );
-
-                    if (result == true && context.mounted) {
-                      context.read<ProfileBloc>().add(LoadProfileEvent());
-                    }
-                  },
+              const SizedBox(height: 16),
+              if (_isLoading)
+                const CircularProgressIndicator()
+              else
+                ElevatedButton(
+                  onPressed: _showImagePickerOptions,
+                  child: const Text('Change Profile Picture'),
                 ),
-              ),
+              // ... rest of your profile fields
             ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -1,4 +1,3 @@
-// lib/features/notes/domain/usecases/notes_usecases.dart
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/errors/error.dart';

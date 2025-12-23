@@ -12,6 +12,7 @@ import '../../../../app/app_lifecycle_manager.dart';
 import '../../../../app/themes/colors.dart';
 import '../../../../app/themes/text_styles.dart';
 import '../../../../shared/widgets/spaces.dart';
+import '../../../../shared/widgets/pick_image.dart';
 import '../../data/models/profile_model.dart';
 import '../bloc/profile_bloc.dart';
 import '../bloc/profile_event.dart';
@@ -92,6 +93,26 @@ class _ProfileContentState extends State<_ProfileContent> {
     });
   }
 
+  // ========== Pick Image (Unified) ==========
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final localPath = await MyPickImage.instance
+          .processImageAndReturnLocalPath(source: source);
+
+      if (localPath != null) {
+        setState(() {
+          _profilePicLocalPath = localPath;
+        });
+        print('✅ Image picked locally at: $localPath');
+      }
+    } catch (e) {
+      print('❌ Error picking image: $e');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error picking image: $e')));
+    }
+  }
+
   void _showImagePickerSheet() {
     showModalBottomSheet(
       context: context,
@@ -115,9 +136,7 @@ class _ProfileContentState extends State<_ProfileContent> {
               onTap: () {
                 Navigator.pop(context);
                 lifecycleManagerKey.currentState?.expectSystemOverlay();
-                context.read<ProfileBloc>().add(
-                  UpdateProfilePictureEvent(source: ImageSource.camera),
-                );
+                _pickImage(ImageSource.camera);
               },
             ),
             ListTile(
@@ -126,9 +145,7 @@ class _ProfileContentState extends State<_ProfileContent> {
               onTap: () {
                 Navigator.pop(context);
                 lifecycleManagerKey.currentState?.expectSystemOverlay();
-                context.read<ProfileBloc>().add(
-                  UpdateProfilePictureEvent(source: ImageSource.gallery),
-                );
+                _pickImage(ImageSource.gallery);
               },
             ),
             const SizedBox(height: 16),
