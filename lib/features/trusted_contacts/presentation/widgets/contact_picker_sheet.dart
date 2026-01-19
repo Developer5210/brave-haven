@@ -70,6 +70,7 @@ class _ContactPickerSheetState extends State<ContactPickerSheet> {
               _buildHandle(),
               _buildHeader(),
               _buildSearchField(),
+              _buildPrivacyNotice(),
               _buildContactList(),
             ],
           ),
@@ -125,6 +126,37 @@ class _ContactPickerSheetState extends State<ContactPickerSheet> {
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPrivacyNotice() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.blue.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.blue.shade100),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline, size: 20, color: Colors.blue.shade700),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'By picking a contact, you agree to upload their name and phone number to our secure servers to enable emergency SOS notifications.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF1E40AF),
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
