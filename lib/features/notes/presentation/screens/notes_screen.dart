@@ -1,4 +1,6 @@
 // lib/features/notes/presentation/screens/notes_screen.dart
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -118,13 +120,19 @@ class _NotesScreenState extends State<NotesScreen> {
       elevation: 0,
       automaticallyImplyLeading: false,
       title: GestureDetector(
-        onLongPress: () => context.goNamed(MyRouteNames.pinFlow),
-        child: Text(
-          widget.isSecret ? 'Secret Notes' : 'Notes',
-          style: const TextStyle(
-            color: Colors.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
+        behavior: HitTestBehavior.translucent,
+        onLongPress: () {
+          context.goNamed(MyRouteNames.pinFlow);
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 10),
+          child: Text(
+            widget.isSecret ? 'Secret Notes' : 'Notes',
+            style: const TextStyle(
+              color: Colors.black,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),

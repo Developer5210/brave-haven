@@ -108,7 +108,7 @@ void setupServiceLocator() {
   _authAndUser();
 }
 
-Future<void> _security() async {
+void _security() {
   // Data sources
   sl.registerSingleton<PinLocalDatasource>(PinLocalDatasourceImpl(sl()));
 
@@ -159,7 +159,7 @@ Future<void> _security() async {
   );
 }
 
-Future<void> _notes() async {
+void _notes() {
   // Data sources
   sl.registerSingleton<NotesLocalDatasource>(NotesLocalDatasourceImpl(sl()));
 
@@ -184,7 +184,7 @@ Future<void> _notes() async {
   );
 }
 
-Future<void> _trustedContacts() async {
+void _trustedContacts() {
   // ==================== Data Layer ====================
 
   // Datasource
@@ -218,7 +218,7 @@ Future<void> _trustedContacts() async {
   );
 }
 
-Future<void> _interestProfile() async {
+void _interestProfile() {
   // Data sources
   sl.registerLazySingleton<InterestProfileLocalDatasource>(
     () => InterestProfileLocalDatasourceImpl(sl()),
@@ -246,7 +246,7 @@ Future<void> _interestProfile() async {
   );
 }
 
-Future<void> _safetyWords() async {
+void _safetyWords() {
   // ============================================================
   // WAKE WORDS - DATA SOURCES
   // ============================================================
@@ -352,7 +352,7 @@ Future<void> _safetyWords() async {
   );
 }
 
-Future<void> _aiModule() async {
+void _aiModule() {
   // ========================================================================
   // DATA SOURCES
   // ========================================================================
@@ -409,7 +409,7 @@ Future<void> _aiModule() async {
   sl.registerFactory(() => AiAnalyticsCubit(getAnalyticsSummaryUseCase: sl()));
 }
 
-Future<void> _authAndUser() async {
+void _authAndUser() {
   // ========== Use Cases - Local ==========
   sl.registerFactory(() => MySaveOrUpdateUserUC());
   sl.registerFactory(() => MyGetUserUC());

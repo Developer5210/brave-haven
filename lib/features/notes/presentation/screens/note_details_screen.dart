@@ -83,6 +83,8 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen> {
   void _deleteNote() {
     if (!_isEditMode) return;
 
+    final notesCubit = context.read<NotesCubit>();
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -96,10 +98,7 @@ class _NoteDetailsScreenState extends State<NoteDetailsScreen> {
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              context.read<NotesCubit>().deleteNote(
-                widget.note!.notesId,
-                widget.isSecret,
-              );
+              notesCubit.deleteNote(widget.note!.notesId, widget.isSecret);
               Navigator.of(context).pop();
             },
             style: TextButton.styleFrom(foregroundColor: AppColors.error),

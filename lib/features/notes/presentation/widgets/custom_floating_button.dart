@@ -30,9 +30,11 @@ class _CustomFabWithSosState extends State<CustomFabWithSos> {
       either.fold(
         (failure) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Failed to load user'),
-              backgroundColor: Colors.red,
+            const SnackBar(
+              content: Text(
+                'Please complete your profile in Settings to enable SOS features.',
+              ),
+              backgroundColor: Colors.orange,
             ),
           );
         },
