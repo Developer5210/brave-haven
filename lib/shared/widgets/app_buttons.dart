@@ -72,7 +72,7 @@ abstract class AppButtons {
           elevation: 0,
           padding: padding == EdgeInsets.zero
               ? null
-              : EdgeInsets.symmetric(horizontal: 48, vertical: 12),
+              : EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           side: isOutlined
               ? BorderSide(color: AppColors.primary, width: 1.5)
               : null,

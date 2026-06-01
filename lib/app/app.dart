@@ -15,6 +15,7 @@ class MyApp extends StatelessWidget {
       scaffoldMessengerKey: GlobalKey<ScaffoldMessengerState>(),
       theme: AppTheme.getTheme(context),
       routerConfig: AppRouter.router,
+      debugShowCheckedModeBanner: false,
       builder: (context, child) {
         return SecureAppLifecycleManager(
           key: lifecycleManagerKey,

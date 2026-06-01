@@ -6,6 +6,7 @@ import '../../../../app/themes/colors.dart';
 import '../../../../app/themes/text_styles.dart';
 import '../../../../core/native_permission_service.dart';
 import '../../../../shared/widgets/app_bar_old.dart';
+import '../../../../shared/widgets/app_location_disclosure_dialog.dart';
 import '../bloc/safety_service_settings_cubit.dart';
 import '../bloc/safety_service_settings_state.dart';
 import '../widgets/interest_profiles_status_card.dart';
@@ -45,127 +46,141 @@ class SafetyServiceSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(title: 'Safety Service Settings'),
-      body:
-          BlocConsumer<SafetyServiceSettingsCubit, SafetyServiceSettingsState>(
-            listener: (context, state) {
-              if (state is SafetyServiceSettingsError) {
-                _showSnackBar(context, state.message, error: true);
-              }
-            },
-            builder: (context, state) {
-              if (state is SafetyServiceSettingsLoading) {
-                return const Center(
-                  child: CircularProgressIndicator(color: MyAppColors.primary),
-                );
-              }
+      body: BlocConsumer<SafetyServiceSettingsCubit, SafetyServiceSettingsState>(
+        listener: (context, state) {
+          if (state is SafetyServiceSettingsError) {
+            _showSnackBar(context, state.message, error: true);
+          }
+        },
+        builder: (context, state) {
+          if (state is SafetyServiceSettingsLoading) {
+            return const Center(
+              child: CircularProgressIndicator(color: MyAppColors.primary),
+            );
+          }
 
-              if (state is SafetyServiceSettingsError) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.error_outline,
-                        size: 64,
-                        color: Colors.red,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(state.message, style: AppStyles.body2()),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: () {
-                          context
-                              .read<SafetyServiceSettingsCubit>()
-                              .initialize();
-                        },
-                        child: const Text('Retry'),
-                      ),
-                    ],
+          if (state is SafetyServiceSettingsError) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text(state.message, style: AppStyles.body2()),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      context.read<SafetyServiceSettingsCubit>().initialize();
+                    },
+                    child: const Text('Retry'),
                   ),
-                );
-              }
+                ],
+              ),
+            );
+          }
 
-              if (state is! SafetyServiceSettingsLoaded) {
-                return const SizedBox();
-              }
+          if (state is! SafetyServiceSettingsLoaded) {
+            return const SizedBox();
+          }
 
-              return RefreshIndicator(
-                onRefresh: () =>
-                    context.read<SafetyServiceSettingsCubit>().refresh(),
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    // 1. Permissions Card
-                    PermissionsStatusCard(
-                      hasMicrophonePermission: state.hasMicrophonePermission,
-                      hasLocationPermission: state.hasLocationPermission,
-                      hasBackgroundLocationPermission:
-                          state.hasBackgroundLocationPermission,
-                      onRequestPermissions: () async {
-                        await context
-                            .read<SafetyServiceSettingsCubit>()
-                            .requestAllPermissions();
-                      },
-                      onOpenSettings: () async {
-                        await PermissionService.openAppSettings();
-                        if (context.mounted) {
-                          context.read<SafetyServiceSettingsCubit>().refresh();
+          return RefreshIndicator(
+            onRefresh: () =>
+                context.read<SafetyServiceSettingsCubit>().refresh(),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                // 1. Permissions Card
+                PermissionsStatusCard(
+                  hasMicrophonePermission: state.hasMicrophonePermission,
+                  hasLocationPermission: state.hasLocationPermission,
+                  hasBackgroundLocationPermission:
+                      state.hasBackgroundLocationPermission,
+                  onRequestPermissions: () async {
+                    final hasInUse =
+                        await PermissionService.checkLocationWhenInUsePermission();
+                    final hasAlways =
+                        await PermissionService.checkLocationAlwaysPermission();
+
+                    if (!hasInUse || !hasAlways) {
+                      if (context.mounted) {
+                        final agreed = await showDialog<bool>(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (context) =>
+                              const AppLocationDisclosureDialog(),
+                        );
+                        if (agreed != true) {
+                          return; // Halt if the user selects 'No Thanks'
                         }
-                      },
-                    ),
+                      }
+                    }
 
-                    const SizedBox(height: 16),
-
-                    // 2. User Profile Status Card
-                    UserProfileStatusCard(
-                      isComplete: state.userProfileComplete,
-                      userName: state.userName,
-                      userEmail: state.userEmail,
-                      userPhone: state.userPhone,
-                      onTapEdit: () => _handleNavigation(
-                        context,
-                        () => context.pushNamed(MyRouteNames.myProfile),
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // 3. Safety Words Card
-                    SafetyWordsStatusCard(
-                      count: state.safetyWordsCount,
-                      onTap: () => _handleNavigation(
-                        context,
-                        () => context.pushNamed(MyRouteNames.safetyWordManager),
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // 4. Trusted Contacts Card
-                    TrustedContactsStatusCard(
-                      shareableCount: state.shareableContactsCount,
-                      onTap: () =>
-                          context.goNamed(MyRouteNames.homeTrustedContacts),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // 5. Partner Profiles Card
-                    InterestProfilesStatusCard(
-                      count: state.interestProfilesCount,
-                      onTap: () =>
-                          context.goNamed(MyRouteNames.homeInterestProfiles),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Info message
-                    _buildInfoMessage(state.allRequirementsMet),
-                  ],
+                    if (context.mounted) {
+                      await context
+                          .read<SafetyServiceSettingsCubit>()
+                          .requestAllPermissions();
+                    }
+                  },
+                  onOpenSettings: () async {
+                    await PermissionService.openAppSettings();
+                    if (context.mounted) {
+                      context.read<SafetyServiceSettingsCubit>().refresh();
+                    }
+                  },
                 ),
-              );
-            },
-          ),
+
+                const SizedBox(height: 16),
+
+                // 2. User Profile Status Card
+                UserProfileStatusCard(
+                  isComplete: state.userProfileComplete,
+                  userName: state.userName,
+                  userEmail: state.userEmail,
+                  userPhone: state.userPhone,
+                  onTapEdit: () => _handleNavigation(
+                    context,
+                    () => context.pushNamed(MyRouteNames.myProfile),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // 3. Safety Words Card
+                SafetyWordsStatusCard(
+                  count: state.safetyWordsCount,
+                  onTap: () => _handleNavigation(
+                    context,
+                    () => context.pushNamed(MyRouteNames.safetyWordManager),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // 4. Trusted Contacts Card
+                TrustedContactsStatusCard(
+                  shareableCount: state.shareableContactsCount,
+                  onTap: () =>
+                      context.goNamed(MyRouteNames.homeTrustedContacts),
+                ),
+
+                const SizedBox(height: 16),
+
+                // 5. Partner Profiles Card
+                InterestProfilesStatusCard(
+                  count: state.interestProfilesCount,
+                  onTap: () =>
+                      context.goNamed(MyRouteNames.homeInterestProfiles),
+                ),
+
+                const SizedBox(height: 24),
+
+                // Info message
+                _buildInfoMessage(state.allRequirementsMet),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 

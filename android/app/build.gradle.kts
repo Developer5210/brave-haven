@@ -17,7 +17,8 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.mybravehaven.app"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    //ndkVersion = flutter.ndkVersion
+    ndkVersion = "27.0.12077973"
 
     // AGP 8.x runs on JDK 17. Align the module's bytecode accordingly.
     compileOptions {
@@ -68,7 +69,8 @@ flutter {
 
 dependencies {
     // Vosk
-    implementation("com.alphacephei:vosk-android:0.3.47")
+    //implementation("com.alphacephei:vosk-android:0.3.47")
+    implementation("com.alphacephei:vosk-android:0.3.75")
 
     // Use the Firebase Android BoM (v34.x+, where KTX artifacts are removed)
     implementation(platform("com.google.firebase:firebase-bom:34.4.0"))

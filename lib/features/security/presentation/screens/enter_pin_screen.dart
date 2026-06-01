@@ -89,7 +89,7 @@ class _EnterPinScreenState extends State<EnterPinScreen> {
                 'Enter PIN to unlock secret notes.',
                 style: TextStyle(fontSize: 14, color: Colors.black54),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 20),
               PinInputWidget(
                 onPinComplete: _onPinComplete,
                 onButtonPressed: _onContinue,

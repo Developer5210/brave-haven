@@ -119,20 +119,18 @@ class _NotesScreenState extends State<NotesScreen> {
       backgroundColor: Colors.white,
       elevation: 0,
       automaticallyImplyLeading: false,
+      centerTitle: true,
       title: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onLongPress: () {
           context.goNamed(MyRouteNames.pinFlow);
         },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 10),
-          child: Text(
-            widget.isSecret ? 'Secret Notes' : 'Notes',
-            style: const TextStyle(
-              color: Colors.black,
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-            ),
+        child: Text(
+          widget.isSecret ? 'Secret Notes' : 'Notes',
+          style: const TextStyle(
+            color: Colors.black,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
